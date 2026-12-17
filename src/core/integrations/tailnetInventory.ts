@@ -70,7 +70,13 @@ export class TailnetInventoryController implements TailnetInventoryAccess {
     this.current = namespace
       ? { namespace, revision: randomUUID(), scope: "devices:core:read" }
       : null;
-    for (const listener of this.listeners) listener(this.selection());
+    for (const listener of this.listeners) {
+      try {
+        listener(this.selection());
+      } catch {
+        // One consumer cannot block revocation or another consumer's notification.
+      }
+    }
   }
 
   async read(selection: TailnetSelection): Promise<TailnetInventoryResult> {

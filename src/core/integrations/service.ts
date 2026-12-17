@@ -76,7 +76,6 @@ import {
 } from "./serviceTypes";
 import type { IntegrationSettings } from "./store";
 import { type TailnetInventoryAccess, unavailableTailnetInventory } from "./tailnetInventory";
-import { type TailnetProvider, unavailableTailnetSetup } from "./tailnetProvider";
 import {
   actionSignature,
   IntegrationYeses,
@@ -132,7 +131,6 @@ function listedAction(spec: IntegrationActionSpec, rule: string): Record<string,
 
 export class IntegrationsService {
   readonly tailnetInventory: TailnetInventoryAccess;
-  readonly tailnetSetup: Pick<TailnetProvider, "setup" | "remove">;
 
   /** The sign-in waiting for the person's browser, at most one at a time. */
   private signingIn: AbortController | undefined;
@@ -155,7 +153,6 @@ export class IntegrationsService {
       options.tailnetProvider?.inventory ??
       options.tailnetInventory ??
       unavailableTailnetInventory();
-    this.tailnetSetup = options.tailnetProvider ?? unavailableTailnetSetup();
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());

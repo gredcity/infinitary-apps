@@ -28,6 +28,19 @@ describe("the approved Tailscale inventory authorization boundary", () => {
     expect(parseTailnetDevices({ devices: [{ id: "123456789", name: "example" }] })).toBeNull();
   });
 
+  it("notifies the other subscribers even when one throws during revocation", () => {
+    const inventory = new TailnetInventoryController(async () => ({ devices: [] }));
+    const received: (string | null)[] = [];
+    inventory.subscribe(() => {
+      throw new Error("Synthetic subscriber failure");
+    });
+    inventory.subscribe((selection) => received.push(selection?.namespace ?? null));
+    inventory.replaceVerified("T1234CNTRL");
+    inventory.replaceVerified(null);
+    expect(received).toEqual(["T1234CNTRL", null]);
+    expect(inventory.selection()).toBeNull();
+  });
+
   it("invalidates late results across revocation and selection changes", async () => {
     let finish!: (value: unknown) => void;
     const calls: string[] = [];

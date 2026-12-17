@@ -4,6 +4,9 @@ import {
   TailnetInventoryController,
   type TailnetInventoryResult,
 } from "./tailnetInventory";
+import { parseTailnetToken } from "./tailnetToken";
+
+class AuthorizationDenied extends Error {}
 
 const ORIGIN = "https://api.tailscale.com";
 const SCOPE = "devices:core:read";
@@ -83,34 +86,19 @@ export class TailnetAuthorization {
           form: { grant_type: "client_credentials", scope: SCOPE },
           redirect: "error",
         });
-        if (this.pending !== pending || response.status !== 200 || response.redirected)
-          throw new Error();
-        if (response.body.includes("\\") || (response.body.match(/"scope"\s*:/g)?.length ?? 0) > 1)
-          throw new Error();
-        const body: unknown = JSON.parse(response.body);
-        if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
-        const fields = body as Record<string, unknown>;
+        if (this.pending !== pending) throw new Error();
         if (
-          typeof fields.access_token !== "string" ||
-          !fields.access_token ||
-          /\s/.test(fields.access_token) ||
-          typeof fields.token_type !== "string" ||
-          fields.token_type.toLowerCase() !== "bearer" ||
-          typeof fields.expires_in !== "number" ||
-          !Number.isFinite(fields.expires_in) ||
-          fields.expires_in <= 0 ||
-          (Object.hasOwn(fields, "scope") && fields.scope !== SCOPE)
+          response.redirected ||
+          (response.status >= 400 && response.status < 500 && response.status !== 429)
         )
-          throw new Error();
-        token = {
-          value: fields.access_token,
-          expires: this.now() + fields.expires_in * 1000,
-          revision: pending.revision,
-        };
-        if (!Number.isSafeInteger(token.expires)) throw new Error();
+          throw new AuthorizationDenied();
+        if (response.status !== 200) throw new Error();
+        const parsed = parseTailnetToken(response.body, this.now());
+        if (!parsed) throw new AuthorizationDenied();
+        token = { ...parsed, revision: pending.revision };
         this.token = token;
       } catch (error) {
-        if (this.pending === pending) this.revoke();
+        if (this.pending === pending && error instanceof AuthorizationDenied) this.revoke();
         throw error;
       }
     }
@@ -119,6 +107,13 @@ export class TailnetAuthorization {
       bearer: token.value,
       redirect: "error",
     });
+    if (
+      this.pending === pending &&
+      (response.redirected || response.status === 401 || response.status === 403)
+    ) {
+      this.revoke();
+      throw new AuthorizationDenied();
+    }
     if (
       this.pending !== pending ||
       this.token !== token ||

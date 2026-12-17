@@ -120,6 +120,31 @@ describe("the approved Tailscale inventory authorization", () => {
     expect(owner.inventory.selection()).toBeNull();
   });
 
+  it("keeps the selected namespace after a transient renewal error and revokes on denial", async () => {
+    let now = 1000;
+    let status = 200;
+    const owner = new TailnetAuthorization(
+      {
+        exchange: async () =>
+          status === 200 ? response(token) : { status, redirected: false, body: "{}" },
+        list: async () => response({ devices: [] }),
+      },
+      () => now,
+    );
+    const first = await owner.optIn("T1234CNTRL", "synthetic-reference");
+    if (first.kind !== "success") throw new Error("Missing synthetic selection");
+    now += 61_000;
+    status = 503;
+    expect(await owner.inventory.read(first.selection)).toEqual({
+      kind: "error",
+      reason: "read-failed",
+    });
+    expect(owner.inventory.selection()).toEqual(first.selection);
+    status = 403;
+    expect((await owner.inventory.read(first.selection)).kind).toBe("unavailable");
+    expect(owner.inventory.selection()).toBeNull();
+  });
+
   it("rejects stale, redirected or malformed first reads and the default shorthand", async () => {
     let finish!: (value: ReturnType<typeof response>) => void;
     const owner = new TailnetAuthorization(
@@ -139,16 +164,16 @@ describe("the approved Tailscale inventory authorization", () => {
     finish(response({ devices: [] }));
     expect((await pending).kind).toBe("unavailable");
     expect(owner.inventory.selection()).toBeNull();
-    for (const result of [
-      { status: 200, redirected: true, body: '{"devices":[]}' },
-      response({ devices: null }),
-      { status: 403, redirected: false, body: '{"devices":[]}' },
-    ]) {
+    for (const [result, expected] of [
+      [{ status: 200, redirected: true, body: '{"devices":[]}' }, "unavailable"],
+      [response({ devices: null }), "error"],
+      [{ status: 403, redirected: false, body: '{"devices":[]}' }, "unavailable"],
+    ] as const) {
       const other = new TailnetAuthorization(
         { exchange: async () => response(token), list: async () => result },
         () => 1000,
       );
-      expect((await other.optIn("T1234CNTRL", "synthetic-reference")).kind).toBe("error");
+      expect((await other.optIn("T1234CNTRL", "synthetic-reference")).kind).toBe(expected);
       expect(other.inventory.selection()).toBeNull();
     }
   });
