@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chromeArguments, chromeMajor, chromeTooOld } from "./chromeEngine";
+import { chromeArguments, chromeMajor, chromeTooOld, isHandOffEcho } from "./chromeEngine";
 
 describe("installed browser compatibility", () => {
   it("reads the version from either Chromium product response", () => {
@@ -41,5 +41,15 @@ describe("installed browser compatibility", () => {
         "--proxy-bypass-list=<-loopback>",
       ]),
     );
+  });
+});
+
+describe("isHandOffEcho", () => {
+  // The captain's report: a reopen after the app's own hand-off started a new Chrome copy every 3 s.
+  it("takes a reopen 3 s after a hand-off as its echo", () => {
+    expect(isHandOffEcho(1_000, 4_000)).toBe(true);
+  });
+  it("lets a real click long after the hand-off through", () => {
+    expect(isHandOffEcho(1_000, 61_000)).toBe(false);
   });
 });

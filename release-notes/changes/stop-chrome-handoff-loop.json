@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "stop-chrome-handoff-loop",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Clicking Chrome in the Mac Dock no longer starts a new Chrome copy every few seconds",
+      "body": "When a click reached a task's Chrome, the app handed it to your own Chrome, which brought the task's Chrome forward again and was read as another click. The app now treats that as the hand-off's own echo and hands over once.",
+      "noPicture": "No screen changes: only the number of Chrome copies the app starts.",
+      "noDocsSite": "The docs site does not describe this hand-off.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

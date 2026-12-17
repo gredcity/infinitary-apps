@@ -81,8 +81,20 @@ const OPENING_QUIET_MS = 1_500;
  * page with that address as the page's own, never one from outside Chrome.
  */
 const ASKED_MS = 10_000;
-/** How long after the person's own browser was handed something a reopen hands it nothing more. */
-const HANDED_MS = 3_000;
+/**
+ * How long after the person's own browser was handed something a reopen is
+ * taken as that hand-off's own echo: the hand-off brings this browser's
+ * Chrome forward again, and the dock watch reads that as a new click.
+ */
+const HANDED_MS = 10_000;
+
+/**
+ * Whether a reopen at `now` is the echo of a hand-off at `handedAt`, so it
+ * hands nothing more. Only a reopen with no link is ever an echo.
+ */
+export function isHandOffEcho(handedAt: number, now: number): boolean {
+  return now - handedAt < HANDED_MS;
+}
 
 /**
  * Why Chrome could not open a browser: the built-in engine opens it instead,
@@ -738,7 +750,12 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
    */
   const handOff = (state: Running, url: string | undefined): void => {
     const now = Date.now();
-    if (!url && now - state.handedAt < HANDED_MS) return;
+    if (!url && isHandOffEcho(state.handedAt, now)) {
+      // The echo extends itself: a window the hand-off keeps bringing out
+      // stays quiet until it stops, so one click never feeds a loop.
+      state.handedAt = now;
+      return;
+    }
     state.handedAt = now;
     options.log(
       // i18n-exempt: a line in the app's log, which no window shows
