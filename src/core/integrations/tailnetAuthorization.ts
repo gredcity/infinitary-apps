@@ -21,6 +21,16 @@ export type TailnetSyntheticTransport = {
 
 type Pending = { namespace: string; credential: string; revision: string };
 
+export function validApiTailnetId(value: string): boolean {
+  if (!value || value.trim() !== value || ["-", ".", ".."].includes(value)) return false;
+  try {
+    encodeURIComponent(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** This owner is not registered for production until credential custody and setup are available. */
 export class TailnetAuthorization {
   private pending: Pending | null = null;
@@ -42,13 +52,7 @@ export class TailnetAuthorization {
 
   async optIn(namespace: string, credential: string): Promise<TailnetInventoryResult> {
     this.revoke();
-    if (
-      !namespace ||
-      namespace.trim() !== namespace ||
-      ["-", ".", ".."].includes(namespace) ||
-      !credential
-    )
-      return this.unavailable();
+    if (!validApiTailnetId(namespace) || !credential) return this.unavailable();
     const pending = { namespace, credential, revision: randomUUID() };
     this.pending = pending;
     try {
