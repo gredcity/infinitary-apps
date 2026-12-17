@@ -13,6 +13,7 @@ import type {
 } from "./binding";
 import type { InsideJobModels } from "./insideJob";
 import type { IntegrationSettingsStore } from "./store";
+import type { TailnetInventoryAccess } from "./tailnetInventory";
 import type { OpenTaskAllowances } from "./yeses";
 
 /**
@@ -24,6 +25,7 @@ import type { OpenTaskAllowances } from "./yeses";
 export type IntegrationsServiceOptions = {
   bindings: readonly IntegrationBinding[];
   store: IntegrationSettingsStore;
+  tailnetInventory?: TailnetInventoryAccess;
   /**
    * The administrator's MCP limits a caller's call is held to
    * (docs/managed-policy.md, "MCP servers"): a task's are its effective

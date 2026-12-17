@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "tailnet-inventory-contract",
+      "reason": "Adds an internal fail-closed inventory interface without enabling a provider."
+    }
+  ]
+}
