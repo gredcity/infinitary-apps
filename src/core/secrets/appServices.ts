@@ -1,8 +1,8 @@
-import type { SecretConsumer } from "@shared/secrets";
 import { type BrokeredUse, type SecretBroker, validBrokeredUse } from "./brokers";
 import type { ProtectedSecrets } from "./protected";
 import { newReference } from "./references";
 import type { SecretRequests, UseReceipt, UseState } from "./requests";
+import { type SignInOwner, signInOwnerSchema } from "./signInOwner";
 
 /** What an app service's use reads of Secrets' protected owner (`SecretsSettings`' own). */
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -31,8 +31,8 @@ export type HiddenEntryInput = {
   value: Buffer;
   /** Kept for a program the service starts (docs/secrets.md, "Programs that keep running"). */
   forProgram?: true;
-  /** The app service it belongs to, when not an Integrations sign-in. */
-  consumer?: SecretConsumer;
+  /** The registered broker ID for automatic sign-in; never supplied by a saved reference. */
+  consumer?: SignInOwner;
 };
 
 /**
@@ -67,7 +67,7 @@ export class SecretAppServices {
   }
 
   /** The references a service's saved settings name for `consumer`; undefined while unknown. */
-  namedFor(consumer: SecretConsumer): readonly string[] | undefined {
+  namedFor(consumer: SignInOwner): readonly string[] | undefined {
     for (const broker of this.brokers.values())
       if (broker.keeps?.consumer === consumer) return broker.keeps.named();
     return undefined;
@@ -160,6 +160,11 @@ export class SecretAppServices {
    */
   async keepHidden(input: HiddenEntryInput): Promise<string | undefined> {
     try {
+      if (
+        input.consumer !== undefined &&
+        (input.forProgram || !signInOwnerSchema.safeParse(input.consumer).success)
+      )
+        return undefined;
       const owner = await this.host.ready(true);
       if (!owner) return undefined;
       const hidden = {
@@ -170,13 +175,17 @@ export class SecretAppServices {
       if (input.ref) {
         const current = (await owner.protected.metadata()).find((entry) => entry.ref === input.ref);
         // A consumer replaces only its own hidden entry, never one the captain added.
-        if (current?.discoverable) return undefined;
-        const written = await owner.protected.putSecret(
-          input.ref,
-          input.label,
-          input.value,
-          hidden,
-        );
+        if (
+          current &&
+          (current.discoverable ||
+            current.consumer !== input.consumer ||
+            current.forProgram !== input.forProgram)
+        )
+          return undefined;
+        const written = await owner.protected.putSecret(input.ref, input.label, input.value, {
+          ...hidden,
+          expectedRevision: current?.revision ?? null,
+        });
         if (written) this.unwritten.delete(written.ref);
         return written?.ref;
       }

@@ -65,7 +65,7 @@ export type SecretBroker = {
    * address its own code names or, for an MCP server's, one that sign-in's
    * documents named and the binding saved with it (docs/secrets.md, "App
    * sign-ins"). That sign-in is the consent: a use naming only hidden
-   * entries runs with no question.
+   * entries sealed for this adapter’s ID runs with no question.
    */
   signIn?: true;
   /**

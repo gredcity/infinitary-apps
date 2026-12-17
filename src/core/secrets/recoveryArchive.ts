@@ -1,7 +1,8 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { secretConsumerSchema, secretHistorySchema, secretRefSchema } from "@shared/secrets";
+import { secretHistorySchema, secretRefSchema } from "@shared/secrets";
 import { z } from "zod";
 import { canonical } from "./custody";
+import { signInOwnerSchema } from "./signInOwner";
 
 // File-format fields, not resource limits. The key is independent of native custody.
 const MAGIC = Buffer.from("infinitary-secrets-recovery/1\n");
@@ -23,7 +24,7 @@ const recoveryValueSchema = z.strictObject({
   discoverable: z.boolean(),
   environment: z.string().optional(),
   forProgram: z.literal(true).optional(),
-  consumer: secretConsumerSchema.optional(),
+  consumer: signInOwnerSchema.optional(),
   value: base64,
 });
 /** Private archive contents. No permission, enrollment, native root or live approval is exported. */

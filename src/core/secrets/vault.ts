@@ -1,8 +1,9 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { type SecretConsumer, secretConsumerSchema, secretRefSchema } from "@shared/secrets";
+import { secretRefSchema } from "@shared/secrets";
 import { canonical, type RootKeys, sha256, writePrivateFile } from "./custody";
+import { type SignInOwner, signInOwnerSchema } from "./signInOwner";
 
 /** Metadata only. A label is the captain's own words; `version` rises on every replacement. */
 export type VaultEntry = {
@@ -22,13 +23,8 @@ export type VaultEntry = {
    * ask and its saved decisions apply, unlike an app sign-in's.
    */
   forProgram?: true;
-  /**
-   * The app service a hidden entry belongs to, when it is not an Integrations
-   * sign-in: the person's reporting connection's header (docs/secrets.md,
-   * "App sign-ins"), so Settings names it and its service can sweep one it
-   * no longer names.
-   */
-  consumer?: SecretConsumer;
+  /** Authenticated service owner. Older integration entries have no owner. */
+  consumer?: SignInOwner;
 };
 
 /**
@@ -46,7 +42,7 @@ export type SecretMetadataInput = {
   discoverable?: boolean;
   environment?: string;
   forProgram?: true;
-  consumer?: SecretConsumer;
+  consumer?: SignInOwner;
 };
 
 /**
@@ -220,7 +216,7 @@ export class SecretVault {
       !Number.isInteger(entry.version) ||
       typeof entry.discoverable !== "boolean" ||
       (entry.forProgram !== undefined && entry.forProgram !== true) ||
-      (entry.consumer !== undefined && !secretConsumerSchema.safeParse(entry.consumer).success) ||
+      (entry.consumer !== undefined && !signInOwnerSchema.safeParse(entry.consumer).success) ||
       typeof parsed.sealed !== "string" ||
       path !== this.path(entry.ref) ||
       !this.keys.verify("entries", canonical(entry), parsed.mac)

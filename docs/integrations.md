@@ -206,7 +206,8 @@ An integration keeps a key it signs in with in [Secrets](secrets.md), never in a
 A binding reaches Secrets through one interface, `IntegrationKeys` (`src/core/integrations/secrets.ts`), which the app's Secrets controller implements ([Secrets](secrets.md#app-services)).
 The key is a hidden entry: Settings -> Secrets lists it by its label, and the crew's catalog never does.
 The binding never reads it back: it registers a broker at its first use, and every use goes through that broker inside the protected owner, which applies the key to one checked request and answers the response to the binding alone.
-Signing in on the row is the captain's consent, so the broker declares the app's own sign-in and no use of that key asks: no card, no system confirmation and no saved decision ([Secrets](secrets.md#app-sign-ins)).
+Signing in on the row is the captain's consent for that service: the binding keeps each sign-in key with its broker's ID as `consumer`, and only that broker's `signIn` use asks nothing ([Secrets](secrets.md#app-sign-ins)).
+A saved reference to a hidden sign-in with no owner or another service's owner cannot renew or revoke it.
 Settings -> Secrets lists the key as kept for a sign-in made here, with Manage in Integrations in place of Replace and Forget.
 The integration's actions keep their own approvals ("The rules").
 A run without Secrets, such as a computer with no system secret store, keeps no key, so a kind that needs one cannot sign in there.

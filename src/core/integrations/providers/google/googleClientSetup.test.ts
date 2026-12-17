@@ -28,6 +28,7 @@ const released = (older?: Parameters<typeof googleWorld>[3]) =>
 const signedInEarlier: Parameters<typeof googleWorld>[3] = async (dir, google, keys) => {
   const { refresh } = google.grantEarlier([...GOOGLE_SCOPES]);
   const key = await keys.keys.keepHidden({
+    consumer: "google-sign-in",
     label: "Google sign-in",
     value: Buffer.from(refresh, "utf8"),
   });

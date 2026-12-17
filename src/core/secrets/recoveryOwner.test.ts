@@ -156,6 +156,7 @@ describe("protected recovery export", () => {
       brokers: [search],
     });
     await owner.putSecret("exa-search-key", "Exa search key", Buffer.from(TOKEN), {
+      consumer: "web-search",
       discoverable: false,
     });
     const requests = new SecretRequests(owner);

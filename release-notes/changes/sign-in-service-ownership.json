@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "sign-in-service-ownership",
+      "kind": "fix",
+      "title": "Each service can use only its own saved sign-in automatically",
+      "body": "If Infinitary cannot tell which service saved an older sign-in, it won’t use it. You may need to remove the connection and set it up again in Settings → Integrations.",
+      "area": "settings",
+      "noPicture": "The check runs before a service uses a saved sign-in and changes no screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

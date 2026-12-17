@@ -172,6 +172,7 @@ test("a computer that cannot confirm the person turns off the crew's part of Sec
       const secrets = fixture.core.services.secrets;
       const refresh = "1//invented-cannot-confirm-refresh";
       const ref = await secrets.keepHidden({
+        consumer: "google-sign-in",
         label: "Calendar sign-in",
         value: Buffer.from(refresh),
       });
@@ -179,7 +180,7 @@ test("a computer that cannot confirm the person turns off the crew's part of Sec
       fixture.readProbe = { deliveries: 0, credentialMatched: true };
       secrets.registerBroker(
         fixture.httpBroker({
-          id: "calendar-sign-in",
+          id: "google-sign-in",
           label: "Calendar sign-in",
           signIn: true,
           resolve: () => ({
@@ -210,7 +211,7 @@ test("a computer that cannot confirm the person turns off the crew's part of Sec
         await secrets.broker({
           id: "renew-calendar",
           reason: "Renew the calendar sign-in",
-          broker: "calendar-sign-in",
+          broker: "google-sign-in",
           input: {},
         })
       ).request;

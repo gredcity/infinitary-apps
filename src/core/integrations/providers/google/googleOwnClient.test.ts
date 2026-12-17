@@ -247,11 +247,13 @@ describe("the person's own Google client", () => {
       false,
       async (dir, google, keys) => {
         const secret = await keys.keys.keepHidden({
+          consumer: "google-sign-in",
           label: "Google client",
           value: Buffer.from(OWN_CLIENT_SECRET, "utf8"),
         });
         const { refresh } = google.grantEarlier([...GOOGLE_SCOPES], OWN_CLIENT_ID);
         const key = await keys.keys.keepHidden({
+          consumer: "google-sign-in",
           label: "Google sign-in",
           value: Buffer.from(refresh, "utf8"),
         });

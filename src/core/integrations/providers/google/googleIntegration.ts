@@ -390,6 +390,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
             store.write(record);
           }
           const kept = await options.keys.keepHidden({
+            consumer: GOOGLE_BROKER,
             ref,
             label: KEY_LABEL,
             value: Buffer.from(value, "utf8"),
@@ -462,6 +463,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       // Google may hand a new lasting key: it replaces the old one in place, under its reference.
       if (issued.refreshToken)
         await options.keys.keepHidden({
+          consumer: GOOGLE_BROKER,
           ref,
           label: KEY_LABEL,
           value: Buffer.from(issued.refreshToken, "utf8"),
@@ -887,6 +889,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     const earlier = clients.read();
     // The same client's new secret replaces the old in place; another client gets its own entry.
     const ref = await options.keys.keepHidden({
+      consumer: GOOGLE_BROKER,
       ...(earlier?.id === id ? { ref: earlier.secret } : {}),
       label: CLIENT_LABEL,
       value: secret,
@@ -986,6 +989,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       const earlier = store.read();
       // A new sign-in keeps its key under a fresh reference, so the captain is asked again.
       const key = await options.keys.keepHidden({
+        consumer: GOOGLE_BROKER,
         label: KEY_LABEL,
         value: Buffer.from(issued.refreshToken, "utf8"),
       });

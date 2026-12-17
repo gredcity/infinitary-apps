@@ -587,8 +587,15 @@ The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers
 
 A sign-in the person makes in the app itself is their consent to the app's own use of it, so that use asks nothing.
 A broker declares it with `signIn` (`SecretBroker`, `httpSecretBroker`): its adapter spends a sign-in made in the app, sent only to an address its own code names or, for an MCP server's sign-in (`mcp-sign-in`), the token or revocation address that sign-in's own documents named when the person signed in, saved with it and checked again on each send.
-`prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when the adapter declares `signIn` and every secret it names is a hidden entry not marked `forProgram`; the journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
-Anything else is evaluated as before: an undeclared broker, a declaring broker that names a crew-visible secret, and every crewmate run.
+`keepHidden` seals the service's registered broker ID as `consumer` (`SignInOwner`), including `google-sign-in` and `mcp-sign-in` for both the lasting key and the client's secret.
+The vault and recovery archive check this closed set; the Settings view exposes only the non-integration consumers that have their own controls.
+A replacement under an existing reference checks its owner, program marker and exact revision before writing.
+`prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when the adapter declares `signIn` and every secret it names is a hidden, non-program entry whose sealed owner matches the adapter's ID.
+The journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
+A sign-in adapter naming even one hidden sign-in with another or unknown owner gets `unavailable` before any decision, read permission or delivery.
+An earlier integration entry with no owner remains readable as metadata but cannot authorize a sign-in; the person can remove the connection and set it up again.
+Neither a saved reference nor a label establishes ownership.
+An undeclared broker, a declaring broker naming only a crew-visible secret or a program key, and every crewmate run keep their ordinary decision checks.
 Signing out where the sign-in was made withdraws the consent: the service forgets its hidden entry.
 A saved decision naming a sign-in's hidden entry no longer applies and is not listed, and the next decision the captain confirms leaves it out of the record (`withoutKept` in `settings.ts`), since every authority write needs a fresh confirmation and none is made silently.
 Settings → Secrets keeps listing a sign-in's hidden entry, with no Replace, Forget or decisions: it is replaced by signing in again and removed by signing out, in Settings → Integrations.

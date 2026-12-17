@@ -680,6 +680,7 @@ export function mcpIntegration(
       // A new lasting key replaces the old one in place, under its reference.
       if (typeof body.refresh_token === "string" && body.refresh_token)
         await keys.keepHidden({
+          consumer: SIGN_IN_BROKER,
           ref: signIn.key,
           label: `${name} sign-in`,
           value: Buffer.from(body.refresh_token, "utf8"),
@@ -811,7 +812,11 @@ export function mcpIntegration(
     });
     const kept: string[] = [];
     const keep = async (label: string, value: string) => {
-      const ref = await keys.keepHidden({ label, value: Buffer.from(value, "utf8") });
+      const ref = await keys.keepHidden({
+        consumer: SIGN_IN_BROKER,
+        label,
+        value: Buffer.from(value, "utf8"),
+      });
       if (ref) kept.push(ref);
       return ref;
     };

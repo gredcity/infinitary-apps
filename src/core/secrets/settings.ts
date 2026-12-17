@@ -30,6 +30,7 @@ import {
   type SecretsInstall,
   type SecretsView,
   type SecretUseAnswer,
+  secretConsumerSchema,
   secretProgramName,
   secretsCrewOff,
   secretsNamedWords,
@@ -581,26 +582,30 @@ export class SecretsSettings {
           environment,
           discoverable,
           forProgram,
-          consumer,
-        }) => ({
-          ref,
-          label,
-          version,
-          revision,
-          updatedAt,
-          environment: environment ?? "",
-          ...this.lastUse(history.filter((item) => item.secrets.includes(ref)).at(-1)),
-          ...(discoverable
-            ? {}
-            : {
-                kept: true as const,
-                ...(forProgram ? { forProgram: true as const } : {}),
-                ...(consumer ? { consumer } : {}),
-                ...(consumer && this.appServices.namedFor(consumer)?.includes(ref) === false
-                  ? { unnamed: true as const }
-                  : {}),
-              }),
-        }),
+          consumer: service,
+        }) => {
+          // Integration broker IDs stay in the vault, outside the published view.
+          const consumer = service && secretConsumerSchema.safeParse(service).data;
+          return {
+            ref,
+            label,
+            version,
+            revision,
+            updatedAt,
+            environment: environment ?? "",
+            ...this.lastUse(history.filter((item) => item.secrets.includes(ref)).at(-1)),
+            ...(discoverable
+              ? {}
+              : {
+                  kept: true as const,
+                  ...(forProgram ? { forProgram: true as const } : {}),
+                  ...(consumer ? { consumer } : {}),
+                  ...(consumer && this.appServices.namedFor(consumer)?.includes(ref) === false
+                    ? { unnamed: true as const }
+                    : {}),
+                }),
+          };
+        },
       ),
       uses: owner.requests
         .receipts()

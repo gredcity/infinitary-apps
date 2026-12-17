@@ -1,4 +1,4 @@
-import type { SecretConsumer } from "@shared/secrets";
+import type { HiddenEntryInput } from "../secrets/appServices";
 import type { BrokeredUse, SecretBroker } from "../secrets/brokers";
 import type { UseState } from "../secrets/requests";
 
@@ -23,14 +23,7 @@ export interface IntegrationKeys {
    * undefined when Secrets cannot now. `forProgram` marks a key a program
    * the binding starts receives.
    */
-  keepHidden(input: {
-    ref?: string;
-    label: string;
-    value: Buffer;
-    forProgram?: true;
-    /** The app service it belongs to, when not an Integrations sign-in. */
-    consumer?: SecretConsumer;
-  }): Promise<string | undefined>;
+  keepHidden(input: HiddenEntryInput): Promise<string | undefined>;
   /** Every key kept for a program, so the binding can forget one nothing names; undefined when Secrets cannot answer now. */
   programKeys(): Promise<string[] | undefined>;
   /** Forget a key the integration kept; answers whether it is gone. */

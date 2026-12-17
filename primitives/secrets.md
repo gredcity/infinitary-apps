@@ -104,7 +104,8 @@ No automatic scan or import of unrelated user files is permitted.
 The complete maintained consumer register and migration obligations are in [`../docs/secrets.md`](../docs/secrets.md).
 The Google integration's sign-in is migrated, as a hidden entry an app service keeps and uses through its own broker ([`../docs/secrets.md`](../docs/secrets.md), "App services").
 MCP server keys are migrated too: each value on a server's Runs line but `PATH` is a hidden entry marked `forProgram`, given to the server's program as it starts through the integration's program broker (`programSecretBroker`, "Programs that keep running"); every other listed consumer remains unmigrated.
-A sign-in the person made in the app is the consent to the app's own use of it: a broker that declares `signIn` and names only hidden entries not marked `forProgram` runs with no card, confirmation or saved decision ("App sign-ins").
+A sign-in the person made in the app is consent for its own service: a broker that declares `signIn` runs without asking only on hidden, non-program entries sealed for its registered ID ("App sign-ins").
+A saved reference cannot supply or change that owner; a hidden sign-in with another or unknown owner refuses the operation.
 A key the person gave with a program is the consent to every start of it in the same way: a broker that declares `givenWithProgram` and names only hidden entries marked `forProgram` runs with no question ("Programs that keep running").
 Possible: approved brokered requests, exact-run shell injection, reviewed reusable scripts, narrow signing and origin-scoped browser session loading through their existing owners.
 

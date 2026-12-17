@@ -110,8 +110,15 @@ export class BrokeredUses {
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
       const entry = await ready.vault.entry(ref);
-      // A registered app service may use hidden credentials; registration alone is not approval.
-      if (!entry) {
+      // A saved reference is not authority. Refuse foreign and unowned sign-ins
+      // before any saved decision or short read can authorize the operation.
+      if (
+        !entry ||
+        (adapter.signIn === true &&
+          !entry.discoverable &&
+          !entry.forProgram &&
+          entry.consumer !== adapter.id)
+      ) {
         await prepared.dispose?.();
         return undefined;
       }

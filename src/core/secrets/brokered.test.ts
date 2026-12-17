@@ -131,7 +131,9 @@ async function fixture() {
   };
   const backend = await ProtectedSecrets.open({ ...options, initialize: true });
   await backend.putSecret("google-access", "Google access", Buffer.from(ACCESS));
-  await backend.putSecret("google-refresh", "Google refresh", Buffer.from(REFRESH));
+  await backend.putSecret("google-refresh", "Google refresh", Buffer.from(REFRESH), {
+    consumer: "google-sign-in",
+  });
   const requests = new SecretRequests(backend, options.now);
   const request = (id: string, path = "/events"): BrokeredUse => ({
     id,
@@ -471,7 +473,7 @@ describe("protected brokered delivery", () => {
     const f = await fixture();
     f.backend.registerBroker(
       httpSecretBroker({
-        id: "app-sign-in",
+        id: "google-sign-in",
         label: "App sign-in",
         signIn: true,
         resolve: (input) =>
@@ -500,7 +502,7 @@ describe("protected brokered delivery", () => {
     const renew = (id: string, ref: string): BrokeredUse => ({
       id,
       reason: "Renew the app's sign-in",
-      broker: "app-sign-in",
+      broker: "google-sign-in",
       input: { ref },
     });
 
@@ -565,7 +567,7 @@ describe("protected brokered delivery", () => {
     );
     f.backend.registerBroker(
       httpSecretBroker({
-        id: "app-sign-in",
+        id: "google-sign-in",
         label: "App sign-in",
         signIn: true,
         resolve: (input) => {
@@ -614,7 +616,7 @@ describe("protected brokered delivery", () => {
         "waiting",
       );
     // So does a program's key that an app sign-in's adapter would spend.
-    expect((await f.requests.broker(use("app-sign-in", "renew-notes", "notes-key"))).state).toBe(
+    expect((await f.requests.broker(use("google-sign-in", "renew-notes", "notes-key"))).state).toBe(
       "waiting",
     );
     expect(started).toHaveLength(1);
