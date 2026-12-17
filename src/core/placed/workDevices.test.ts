@@ -18,6 +18,70 @@ function link(held: (string | null)[]): WorkDeviceLink {
   };
 }
 
+describe("selected work-session binding for the resource dashboard", () => {
+  it("refuses a bound request when the attached link cannot enforce it", async () => {
+    const devices = new WorkDevices();
+    devices.attach(link([]));
+    await expect(
+      devices.ask("work", "inf:session:roster", [], { binding: Symbol() }),
+    ).rejects.toThrow("out of reach");
+  });
+
+  it("invalidates A→B→A and rejects a late answer from the original selection", async () => {
+    const at = await home();
+    const grant = await at.join("work", "Mac mini");
+    let answer!: (value: unknown) => void;
+    const a = await connectClient(grant, {
+      changes: [],
+      answer: () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    });
+    const devices = new WorkDevices();
+    const seen: (symbol | undefined)[] = [];
+    devices.onWorkSession((_id, session) => seen.push(session?.generation));
+    const detach = devices.attach(at.connection);
+    const first = devices.workSession(grant.deviceId)!;
+    const pending = devices.ask(grant.deviceId, "inf:session:roster", [], {
+      binding: first.generation,
+    });
+    await expect.poll(() => a.asked.length).toBe(1);
+    const b = await connectClient(grant, { changes: ["resource-identity"], answer: () => [] });
+    const second = devices.workSession(grant.deviceId)!;
+    expect(second.changes).toEqual(["resource-identity"]);
+    expect(second.generation).not.toBe(first.generation);
+    await expect(devices.ask(grant.deviceId, "inf:session:roster", [])).resolves.toEqual([]);
+    await expect(
+      devices.ask(grant.deviceId, "inf:session:roster", [], { binding: first.generation }),
+    ).rejects.toThrow();
+    await b.close();
+    await expect
+      .poll(() => devices.workSession(grant.deviceId)?.generation)
+      .not.toBe(second.generation);
+    const third = devices.workSession(grant.deviceId)!;
+    expect(third.generation).not.toBe(first.generation);
+    expect(seen).toEqual([first.generation, second.generation, third.generation]);
+    answer([]);
+    await expect(pending).rejects.toThrow();
+    devices.hold("Moving");
+    expect(devices.workSession(grant.deviceId)).toBeUndefined();
+    devices.hold(null);
+    const beforeDetach = devices.workSession(grant.deviceId)!;
+    expect(beforeDetach.generation).not.toBe(third.generation);
+    detach();
+    expect(devices.workSession(grant.deviceId)).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    const detachAgain = devices.attach(at.connection);
+    expect(devices.workSession(grant.deviceId)?.generation).not.toBe(beforeDetach.generation);
+    await expect(
+      devices.ask(grant.deviceId, "inf:session:roster", [], { binding: beforeDetach.generation }),
+    ).rejects.toThrow();
+    detachAgain();
+    await a.close();
+  });
+});
+
 describe("the hold a moving first mate puts on its connection", () => {
   // A home that stopped mid-move and launched again holds before its
   // connection starts (docs/devices.md, "The stop").

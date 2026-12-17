@@ -137,6 +137,11 @@ export type PairedDevices = {
 
 export type WorkDeviceContact = { deviceId: string; contact: "in-reach" | "gone" };
 
+export type WorkSession = {
+  readonly generation: symbol;
+  readonly changes: readonly string[] | undefined;
+};
+
 /** A Mac that controls this Firstmate connected to this home, or its last connection went. */
 export type ViewDeviceContact = { deviceId: string; contact: "in-reach" | "gone" };
 
@@ -359,8 +364,13 @@ export type HomeConnection = {
     deviceId: string,
     channel: string,
     args: unknown,
-    options?: { anyVersion?: boolean; secret?: boolean },
+    options?: { anyVersion?: boolean; secret?: boolean; binding?: symbol },
   ): Promise<unknown>;
+  workSession?(deviceId: string): WorkSession | undefined;
+  invalidateWorkSessions?(): void;
+  onWorkSession?(
+    listener: (deviceId: string, session: WorkSession | undefined) => void,
+  ): () => void;
   /**
    * How `ask` would frame an order on `channel` to a computer that runs work if it went now: the
    * request id it would give and that computer's spelling of the channel; undefined while none in

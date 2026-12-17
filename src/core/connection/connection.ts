@@ -459,6 +459,41 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           (client.takesWork || anyVersion) &&
           !client.closing,
       );
+  const sessions = new Map<
+    string,
+    { client: Client; generation: symbol; changes: readonly string[] | undefined }
+  >();
+  const sessionListeners = new Set<
+    (
+      deviceId: string,
+      session: { generation: symbol; changes: readonly string[] | undefined } | undefined,
+    ) => void
+  >();
+  const updateSession = (deviceId: string) => {
+    const client =
+      moving === null && devices.holds(deviceId) && devices.takesWork(deviceId)
+        ? workClient(deviceId)
+        : undefined;
+    if (sessions.get(deviceId)?.client === client) return;
+    const session = client
+      ? { client, generation: Symbol(), changes: client.changes ? [...client.changes] : undefined }
+      : undefined;
+    if (session) sessions.set(deviceId, session);
+    else sessions.delete(deviceId);
+    for (const listener of [...sessionListeners]) {
+      try {
+        listener(deviceId, session && { generation: session.generation, changes: session.changes });
+      } catch (error) {
+        // i18n-exempt: Diagnostic for developers, not a person-facing message.
+        onProblem(`a work session listener failed: ${(error as Error).message}`);
+      }
+    }
+  };
+  const currentSession = (deviceId: string) => {
+    updateSession(deviceId);
+    const session = sessions.get(deviceId);
+    return session && { generation: session.generation, changes: session.changes };
+  };
   const listenList = (): { key: string; addresses: string[] } => {
     const read = typeof options.address === "function" ? options.address() : options.address;
     const every = Array.isArray(read)
@@ -526,6 +561,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut, localYes);
+    for (const client of run?.clients ?? []) updateSession(client.device.id);
     void reconcile();
   });
   // A yes ended or ran out, or the policy began to ask: each window it no longer covers is cut.
@@ -923,6 +959,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           { seq: entry.seq, channel: replaced ? REPLACED_PUSH_CHANNEL : entry.channel, spelling },
         );
       client.welcomed = true;
+      updateSession(client.device.id);
       if (client.catchUp && !client.catchUp.waiting) settleCatchUp(client);
       if (client.local) return; // The local door is not a paired device.
       if (hello.system || hello.chip || hello.automaticStartup)
@@ -1171,6 +1208,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       });
       ws.on("close", () => {
         clients.delete(client);
+        updateSession(client.device.id);
         client.catchUp?.gone();
         windowAsked.left(client);
         const heard = client.gone;
@@ -1492,6 +1530,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   function cut(client: Client, code: number, reason: string) {
     if (client.closing) return;
     client.closing = true;
+    updateSession(client.device.id);
     const notice = controlOff.noticeFor(code, listsChange(client.changes, REMOVAL_NOTICE_CHANGE));
     if (notice && client.welcomed && client.ws.readyState === WebSocket.OPEN) {
       // A phone's socket loses a close that arrives while its own send is
@@ -1513,6 +1552,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   async function stop(code: number) {
     const ending = run;
     run = null;
+    for (const deviceId of sessions.keys()) updateSession(deviceId);
     if (!ending) return;
     ending.detach();
     clearInterval(ending.heartbeat);
@@ -1597,7 +1637,17 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     },
     ask: (deviceId, channel, args, askOptions) => {
       const client = workClient(deviceId, askOptions?.anyVersion === true);
-      if (!client) return Promise.reject(new DeviceOutOfReachError());
+      if (
+        !client ||
+        (askOptions?.binding !== undefined &&
+          (currentSession(deviceId)?.generation !== askOptions.binding ||
+            workClient(deviceId) !== client))
+      )
+        return Promise.reject(new DeviceOutOfReachError());
+      const bound = () =>
+        askOptions?.binding === undefined ||
+        (currentSession(deviceId)?.generation === askOptions.binding &&
+          workClient(deviceId) === client);
       const id = nextAsk++;
       const frame = () =>
         JSON.stringify({
@@ -1617,13 +1667,21 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const bytes = text === undefined ? 0 : Buffer.byteLength(text, "utf8");
       if (bytes > CONNECTION_MAX_FRAME_BYTES) return Promise.reject(new OrderTooLongError(bytes));
       return new Promise((resolve, reject) => {
-        client.asked.set(id, { resolve, reject });
+        client.asked.set(id, {
+          resolve: (value) => (bound() ? resolve(value) : reject(new DeviceOutOfReachError())),
+          reject: (error) => reject(bound() ? error : new DeviceOutOfReachError()),
+        });
         // An order waits its turn for room rather than piling up behind the
         // others (docs/connection.md, "Pacing and liveness"): many tasks
         // starting at once each send a piece of a file, and together they
         // would pass `maxBufferedBytes` and cut a connection that works.
         client.out.whenClear(() => {
           if (!client.asked.has(id)) return;
+          if (!bound()) {
+            client.asked.delete(id);
+            reject(new DeviceOutOfReachError());
+            return;
+          }
           if (behind(client)) {
             client.asked.delete(id);
             reject(new DeviceOutOfReachError());
@@ -1653,6 +1711,17 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           reject(new Error("A credential's order is longer than SECRET_ORDER_MAX_BYTES."));
         });
       });
+    },
+    workSession: currentSession,
+    invalidateWorkSessions: () => {
+      for (const deviceId of [...sessions.keys()]) {
+        sessions.delete(deviceId);
+        updateSession(deviceId);
+      }
+    },
+    onWorkSession: (listener) => {
+      sessionListeners.add(listener);
+      return () => sessionListeners.delete(listener);
     },
     onWorkDevice: (listener) => {
       workListeners.add(listener);
@@ -1689,6 +1758,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     },
     hold: (why) => {
       moving = why;
+      for (const client of run?.clients ?? []) updateSession(client.device.id);
     },
     moved: (payload) => liveToAll(HOME_MOVED_LIVE, payload),
     goodbye: () => liveToAll(HOME_GOODBYE_LIVE, {}),

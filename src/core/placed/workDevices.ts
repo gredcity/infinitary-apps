@@ -7,6 +7,7 @@ import {
   type WorkDeviceContact,
   type WorkDeviceVersion,
 } from "../connection/connection";
+import type { WorkSession } from "../connection/connectionTypes";
 import { contractChange, listsChange } from "../connection/contractChanges";
 
 /**
@@ -49,6 +50,9 @@ export type WorkDeviceLink = Pick<HomeConnection, "ask" | "onWorkDevice" | "onVi
       | "framing"
       | "viewSupports"
       | "phoneSupports"
+      | "workSession"
+      | "invalidateWorkSessions"
+      | "onWorkSession"
     >
   >;
 
@@ -58,6 +62,10 @@ export class WorkDevices {
   private stopHearing: (() => void) | null = null;
   private readonly listeners = new Set<(contact: WorkDeviceContact) => void>();
   private readonly reached = new Set<string>();
+  private readonly sessions = new Map<string, WorkSession>();
+  private readonly sessionListeners = new Set<
+    (deviceId: string, session: WorkSession | undefined) => void
+  >();
   private readonly viewListeners = new Set<(contact: ViewDeviceContact) => void>();
   private readonly viewing = new Set<string>();
   private readonly versionListeners = new Set<
@@ -77,6 +85,9 @@ export class WorkDevices {
     if (this.holding !== null) link.hold?.(this.holding);
     const stopWork = link.onWorkDevice((contact) => this.hear(contact));
     const stopViews = link.onViewDevice((contact) => this.see(contact));
+    const stopSession = link.onWorkSession?.((deviceId, session) =>
+      this.heardSession(deviceId, session),
+    );
     const stopVersion = link.onWorkVersion?.((deviceId, version) => this.heard(deviceId, version));
     const stopListening = link.onListening?.(() => this.moved());
     const stopSent = link.onAppSent?.((deviceId, bytes) => {
@@ -85,6 +96,7 @@ export class WorkDevices {
     this.stopHearing = () => {
       stopWork();
       stopViews();
+      stopSession?.();
       stopVersion?.();
       stopListening?.();
       stopSent?.();
@@ -94,7 +106,11 @@ export class WorkDevices {
     // as its welcome tells them.
     const welcomed = link.welcomedNow?.();
     for (const [deviceId, version] of welcomed?.versions ?? []) this.heard(deviceId, version);
-    for (const deviceId of welcomed?.work ?? []) this.hear({ deviceId, contact: "in-reach" });
+    for (const deviceId of welcomed?.work ?? []) {
+      const session = link.workSession?.(deviceId);
+      if (session) this.heardSession(deviceId, session);
+      this.hear({ deviceId, contact: "in-reach" });
+    }
     for (const deviceId of welcomed?.views ?? []) this.see({ deviceId, contact: "in-reach" });
     return () => {
       if (this.link === link) this.detach();
@@ -110,12 +126,33 @@ export class WorkDevices {
     deviceId: string,
     channel: string,
     args: unknown,
-    options?: { anyVersion?: boolean; secret?: boolean },
+    options?: { anyVersion?: boolean; secret?: boolean; binding?: symbol },
   ): Promise<unknown> {
     if (!this.link) return Promise.reject(new DeviceOutOfReachError());
+    if (
+      options?.binding !== undefined &&
+      (!this.link.workSession ||
+        !this.link.onWorkSession ||
+        !this.link.invalidateWorkSessions ||
+        this.link.workSession(deviceId)?.generation !== options.binding)
+    )
+      return Promise.reject(new DeviceOutOfReachError());
     return options
       ? this.link.ask(deviceId, channel, args, options)
       : this.link.ask(deviceId, channel, args);
+  }
+
+  workSession(deviceId: string): WorkSession | undefined {
+    return this.link?.workSession?.(deviceId);
+  }
+
+  onWorkSession(
+    listener: (deviceId: string, session: WorkSession | undefined) => void,
+  ): () => void {
+    this.sessionListeners.add(listener);
+    return () => {
+      this.sessionListeners.delete(listener);
+    };
   }
 
   /** How the connection would frame an order on `channel` to `deviceId` now (`HomeConnection.framing`). */
@@ -286,11 +323,25 @@ export class WorkDevices {
     const listened = this.listening().length > 0;
     this.stopHearing?.();
     this.stopHearing = null;
+    this.link?.invalidateWorkSessions?.();
     this.link = null;
+    for (const deviceId of [...this.sessions.keys()]) this.heardSession(deviceId, undefined);
     for (const deviceId of [...this.reached]) this.hear({ deviceId, contact: "gone" });
     for (const deviceId of [...this.viewing]) this.see({ deviceId, contact: "gone" });
     for (const deviceId of [...this.versions.keys()]) this.heard(deviceId, null);
     if (listened) this.moved();
+  }
+
+  private heardSession(deviceId: string, session: WorkSession | undefined): void {
+    if (session) this.sessions.set(deviceId, session);
+    else this.sessions.delete(deviceId);
+    for (const listener of [...this.sessionListeners]) {
+      try {
+        listener(deviceId, session);
+      } catch (caught) {
+        console.warn("[placed] a work session listener failed:", caught);
+      }
+    }
   }
 
   private moved(): void {
