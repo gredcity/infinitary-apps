@@ -1,6 +1,7 @@
 import type { HiddenEntryInput } from "../secrets/appServices";
 import type { BrokeredUse, SecretBroker } from "../secrets/brokers";
 import type { UseState } from "../secrets/requests";
+import type { SignInOwner } from "../secrets/signInOwner";
 
 /**
  * Where an integration keeps a key (docs/integrations.md, "Keys"): in
@@ -26,8 +27,10 @@ export interface IntegrationKeys {
   keepHidden(input: HiddenEntryInput): Promise<string | undefined>;
   /** Every key kept for a program, so the binding can forget one nothing names; undefined when Secrets cannot answer now. */
   programKeys(): Promise<string[] | undefined>;
-  /** Forget a key the integration kept; answers whether it is gone. */
-  forgetHidden(ref: string): Promise<boolean>;
+  /** The caller supplies its own broker id, never one read from saved settings. */
+  forgetHidden(ref: string, owner: SignInOwner): Promise<boolean>;
+  /** Only for a key kept for a program, never for a sign-in. */
+  forgetProgramKey(ref: string): Promise<boolean>;
   /** Code registered once at composition; never data from an agent or a renderer. */
   registerBroker(broker: SecretBroker): void;
   /** One use through a registered broker, awaited to its end, with the broker's private result. */

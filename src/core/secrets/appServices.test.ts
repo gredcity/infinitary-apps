@@ -9,6 +9,7 @@ import { RootKeys } from "./custody";
 import { ProtectedSecrets } from "./protected";
 import { openSecretHome } from "./recoveryHome";
 import { SecretRequests } from "./requests";
+import { signInOwnerSchema } from "./signInOwner";
 import { SecretVault } from "./vault";
 
 // Intent: an app service that keeps two hidden values under one label at the
@@ -129,5 +130,81 @@ describe("an app service's hidden keeps", () => {
       discoverable: false,
       version: 1,
     });
+  });
+});
+
+// docs/secrets.md, App services: saved references grant no authority. Only the
+// hidden entry's owner can remove it, and program cleanup is a separate operation.
+describe("removing a saved key", () => {
+  const owners = signInOwnerSchema.options;
+  for (const caller of [...owners, "program"] as const) {
+    it(`checks the sealed owner and entry kind for ${caller}`, async () => {
+      const { app, backend } = await services();
+      for (const consumer of [...owners, undefined]) {
+        for (const discoverable of [false, true]) {
+          for (const forProgram of [false, true]) {
+            const ref = `${consumer ?? "legacy"}-${Number(discoverable)}-${Number(forProgram)}`;
+            const entry = await backend.putSecret(ref, LABEL, Buffer.from(FIRST), {
+              discoverable,
+              ...(forProgram ? { forProgram: true } : {}),
+              ...(consumer ? { consumer } : {}),
+            });
+            if (!entry) throw new Error(`Could not keep ${ref}.`);
+            const allowed =
+              !discoverable &&
+              (forProgram ? !consumer && caller === "program" : consumer === caller);
+            const removed =
+              caller === "program"
+                ? await app.forgetProgramKey(ref)
+                : await app.forgetHidden(ref, caller);
+            expect(removed, ref).toBe(allowed);
+            expect(
+              (await backend.metadata()).find((item) => item.ref === ref),
+              ref,
+            ).toEqual(allowed ? undefined : entry);
+          }
+        }
+      }
+    });
+  }
+
+  it("sweeps only a registered owner’s unnamed sign-in entries after an interrupted save", async () => {
+    const { app, backend } = await services();
+    for (const ref of ["saved", "interrupted", "mixed"]) {
+      await backend.putSecret(ref, LABEL, Buffer.from(FIRST), {
+        consumer: "web-search",
+        ...(ref === "mixed" ? { forProgram: true } : {}),
+      });
+    }
+    const remaining = async () => (await backend.metadata()).map((entry) => entry.ref);
+    const all = ["interrupted", "mixed", "saved"];
+    expect(await remaining()).toEqual(all);
+    const keeps = { consumer: "web-search" as const, named: () => ["saved"] };
+    const prepare = async () => undefined;
+    app.registerBroker({ id: "usage-report", signIn: true, keeps, prepare });
+    await app.sweeping;
+    expect(await remaining()).toEqual(all);
+    app.registerBroker({ id: "web-search", signIn: true, keeps, prepare });
+    await app.sweeping;
+    expect(await remaining()).toEqual(["mixed", "saved"]);
+    expect(await app.programKeys()).toEqual([]);
+  });
+
+  it("does not remove a different entry recreated at the same version after the ownership check", async () => {
+    const { app, backend } = await services();
+    const ref = "search-key";
+    const first = await backend.putSecret(ref, LABEL, Buffer.from(FIRST), {
+      consumer: "web-search",
+    });
+    if (!first) throw new Error("Missing original entry.");
+    const read = backend.metadata.bind(backend);
+    vi.spyOn(backend, "metadata").mockImplementationOnce(async () => {
+      const checked = await read();
+      await backend.forgetSecret(ref, first.version, first.revision);
+      await backend.putSecret(ref, LABEL, Buffer.from(SECOND), { consumer: "usage-report" });
+      return checked;
+    });
+    expect(await app.forgetHidden(ref, "web-search")).toBe(false);
+    expect(await read()).toMatchObject([{ ref, version: first.version, consumer: "usage-report" }]);
   });
 });

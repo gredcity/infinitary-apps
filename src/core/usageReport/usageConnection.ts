@@ -361,7 +361,8 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
         await forgetUnnamed(before, next);
         return { saved: true, view: viewOf(saved) };
       } catch (caught) {
-        for (const ref of kept) await deps.keys.forgetHidden(ref).catch(() => false);
+        for (const ref of kept)
+          await deps.keys.forgetHidden(ref, USAGE_REPORT_BROKER).catch(() => false);
         if (caught instanceof Refused) return { saved: false, problem: caught.problem };
         throw caught;
       }
@@ -388,7 +389,8 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
   async function forgetUnnamed(before: SavedConnection | null, after: SavedConnection | null) {
     const named = new Set(after?.headers.map((header) => header.ref));
     for (const header of before?.headers ?? [])
-      if (!named.has(header.ref)) await deps.keys.forgetHidden(header.ref).catch(() => false);
+      if (!named.has(header.ref))
+        await deps.keys.forgetHidden(header.ref, USAGE_REPORT_BROKER).catch(() => false);
   }
 }
 

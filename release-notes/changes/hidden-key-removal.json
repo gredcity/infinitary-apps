@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "hidden-key-removal",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Removing a connection leaves other services’ keys alone",
+      "body": "A connection that points to the wrong saved key can no longer delete it when you remove the connection or restart Infinitary. Older keys stay in Secrets if Infinitary can’t tell which service saved them.",
+      "noPicture": "The check runs when Infinitary removes a key and changes no screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

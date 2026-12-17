@@ -177,14 +177,14 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
         try {
           deps.settings.setDecisionKey(id, ref);
         } catch (caught) {
-          await deps.secrets.forgetHidden(ref).catch(() => false);
+          await deps.secrets.forgetHidden(ref, DECISION_MODELS_BROKER).catch(() => false);
           throw caught;
         }
         // The key given now replaces any kept before, an earlier version's file included.
         deps.files.remove(id);
         // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
         if (replaced && replaced !== ref)
-          await deps.secrets.forgetHidden(replaced).catch(() => false);
+          await deps.secrets.forgetHidden(replaced, DECISION_MODELS_BROKER).catch(() => false);
       });
     },
     async remove(id) {
@@ -193,7 +193,7 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
         const ref = deps.settings.getDecisionKeys()[id];
         if (!ref) return;
         deps.settings.setDecisionKey(id, undefined);
-        await deps.secrets.forgetHidden(ref).catch(() => false);
+        await deps.secrets.forgetHidden(ref, DECISION_MODELS_BROKER).catch(() => false);
       });
     },
     async move() {

@@ -706,7 +706,9 @@ export async function createServices(
     reference: async (label) => integrationSecrets?.reference(label),
     keepHidden: async (input) => integrationSecrets?.keepHidden(input),
     programKeys: async () => integrationSecrets?.programKeys(),
-    forgetHidden: async (ref) => (await integrationSecrets?.forgetHidden(ref)) ?? false,
+    forgetHidden: async (ref, owner) =>
+      (await integrationSecrets?.forgetHidden(ref, owner)) ?? false,
+    forgetProgramKey: async (ref) => (await integrationSecrets?.forgetProgramKey(ref)) ?? false,
     registerBroker: (broker) => {
       if (integrationSecrets) integrationSecrets.registerBroker(broker);
       else integrationBrokers.push(broker);

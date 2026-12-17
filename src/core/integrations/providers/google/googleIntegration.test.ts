@@ -47,7 +47,7 @@ import {
   type IntegrationsService,
   mcpIntegration,
 } from "../..";
-import { GoogleSignInStore } from "./store";
+import { GoogleClientStore, GoogleSignInStore } from "./store";
 
 /** An agent's reason, which every call to Google carries (docs/integrations.md, "The rules"). */
 const CALL_REASON = "Find the invoice the captain asked about.";
@@ -1067,6 +1067,30 @@ describe("Google's sign-in kept in Secrets", () => {
     expect(keys.confirms()).toBe(0);
   });
 
+  // docs/secrets.md, App services: neither saved reference authorizes removal by itself.
+  it("removes Google without forgetting a program key or a different service's key", async () => {
+    // A live stand-in token makes Remove await both local deletes, without a renewal.
+    const { dir, keys, integrations } = await signedIn();
+    const key = await keys.keys.keepHidden({
+      label: "Notes: API_KEY",
+      value: Buffer.from("invented-notes-key"),
+      forProgram: true,
+    });
+    const secret = await keys.keys.keepHidden({
+      label: "Reporting header",
+      value: Buffer.from("invented-report-header"),
+      consumer: "usage-report",
+    });
+    if (!key || !secret) throw new Error("Missing test keys.");
+    earlierRecord(dir, key);
+    new GoogleClientStore(dir).write({ id: STAND_IN_CLIENT_ID, secret });
+    const before = await keys.entries();
+    await integrations.remove("google");
+    expect(new GoogleSignInStore(dir).read()).toBeUndefined();
+    expect(new GoogleClientStore(dir).read()).toBeUndefined();
+    expect(await keys.entries()).toEqual(before);
+  });
+
   it("moves a sign-in an earlier version kept in its own file into Secrets, then removes the file", async () => {
     const { google, dir, integrations, keys } = await fixture(
       undefined,
@@ -1144,6 +1168,7 @@ describe("Google's sign-in kept in Secrets", () => {
         keepHidden: async () => undefined,
         programKeys: async () => undefined,
         forgetHidden: async () => false,
+        forgetProgramKey: async () => false,
         registerBroker: () => {},
         use: async () => ({ state: "unavailable" }),
       },

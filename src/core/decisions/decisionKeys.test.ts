@@ -112,7 +112,7 @@ function attachLater(): {
       shown: () => true,
       reference: async (label) => attached?.reference(label),
       keepHidden: async (input) => attached?.keepHidden(input),
-      forgetHidden: async (ref) => (await attached?.forgetHidden(ref)) ?? false,
+      forgetHidden: async (ref, owner) => (await attached?.forgetHidden(ref, owner)) ?? false,
       registerBroker: (broker) => {
         if (attached) attached.registerBroker(broker);
         else brokers.push(broker);
@@ -180,6 +180,23 @@ describe("a decision model's key", () => {
     expect(stand.keys).toEqual([KEY]);
   });
 
+  // docs/secrets.md, App services: a restored setting is not evidence of ownership.
+  it("removes a stale model setting without deleting a search key it names", async () => {
+    const secrets = integrationKeys();
+    const ref = await secrets.keys.keepHidden({
+      label: "Search key",
+      value: Buffer.from("invented-search-key"),
+      consumer: "web-search",
+    });
+    if (!ref) throw new Error("No search key.");
+    const { settings, build } = setup("http://127.0.0.1:9/", secrets.keys);
+    settings.setDecisionKey("jev", ref);
+    const keys = build();
+    await keys.remove("jev");
+    expect(settings.getDecisionKeys()).toEqual({});
+    expect(await secrets.entries()).toMatchObject([{ ref, consumer: "web-search" }]);
+  });
+
   it("refuses a key Secrets cannot keep now, and changes nothing", async () => {
     const stand = await jevStandIn();
     const later = attachLater();
@@ -200,7 +217,7 @@ describe("a decision model's key", () => {
       registerBroker: (broker) => secrets.keys.registerBroker(broker),
       reference: (label) => secrets.keys.reference(label),
       keepHidden: (input) => secrets.keys.keepHidden(input),
-      forgetHidden: (ref) => secrets.keys.forgetHidden(ref),
+      forgetHidden: (ref, owner) => secrets.keys.forgetHidden(ref, owner),
       use: (input) => secrets.keys.use(input),
     });
     const keys = build();
@@ -363,7 +380,7 @@ describe("the move, stopped at any step", () => {
         shown: () => secrets.shown(),
         registerBroker: (broker) => secrets.registerBroker(broker),
         use: (input) => secrets.use(input),
-        forgetHidden: (ref) => secrets.forgetHidden(ref),
+        forgetHidden: (ref, owner) => secrets.forgetHidden(ref, owner),
         reference: async (label) => {
           halt("reference");
           return secrets.reference(label);

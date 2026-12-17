@@ -101,6 +101,7 @@ import {
 } from "./requests";
 import { SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities, withUse } from "./settingsUseView";
+import type { SignInOwner } from "./signInOwner";
 import { cardGroupOf, UseCards } from "./useCards";
 
 /** Why a use card leaves when its last row stopped waiting, as a window reads it. */
@@ -600,7 +601,9 @@ export class SecretsSettings {
                   kept: true as const,
                   ...(forProgram ? { forProgram: true as const } : {}),
                   ...(consumer ? { consumer } : {}),
-                  ...(consumer && this.appServices.namedFor(consumer)?.includes(ref) === false
+                  ...(!forProgram &&
+                  consumer &&
+                  this.appServices.namedFor(consumer)?.includes(ref) === false
                     ? { unnamed: true as const }
                     : {}),
                 }),
@@ -950,7 +953,8 @@ export class SecretsSettings {
           (one) =>
             one.ref === action.ref &&
             (one.discoverable ||
-              (one.consumer !== undefined &&
+              (!one.forProgram &&
+                one.consumer !== undefined &&
                 this.appServices.namedFor(one.consumer)?.includes(one.ref) === false)),
         );
         // A window on another computer names the first mate's, where the secret is kept.
@@ -1635,7 +1639,11 @@ export class SecretsSettings {
     return this.appServices.programKeys();
   }
 
-  forgetHidden(ref: string): Promise<boolean> {
-    return this.appServices.forgetHidden(ref);
+  forgetHidden(ref: string, owner: SignInOwner): Promise<boolean> {
+    return this.appServices.forgetHidden(ref, owner);
+  }
+
+  forgetProgramKey(ref: string): Promise<boolean> {
+    return this.appServices.forgetProgramKey(ref);
   }
 }

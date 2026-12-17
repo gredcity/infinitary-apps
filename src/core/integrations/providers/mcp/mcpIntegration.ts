@@ -754,7 +754,8 @@ export function mcpIntegration(
     }
     if (keys)
       for (const ref of [signIn.key, signIn.clientKey])
-        if (ref && !stillNamed(ref)) await keys.forgetHidden(ref).catch(() => false);
+        if (ref && !stillNamed(ref))
+          await keys.forgetHidden(ref, SIGN_IN_BROKER).catch(() => false);
   };
 
   /**
@@ -844,7 +845,7 @@ export function mcpIntegration(
       ...(app ? { ownApp: true as const } : {}),
     };
     if ((issued.refreshToken && !key) || (issued.clientSecret && !clientKey)) {
-      for (const ref of kept) await keys.forgetHidden(ref).catch(() => false);
+      for (const ref of kept) await keys.forgetHidden(ref, SIGN_IN_BROKER).catch(() => false);
       await forgetSignIn(
         { ...record, key: undefined, clientKey: undefined },
         network,
@@ -1147,7 +1148,8 @@ export function mcpIntegration(
   const forgetKept = async (keys: IntegrationKeys, refs: readonly string[]) => {
     const named = namedRefs([...servers, ...adding.values()]);
     if (!named) return;
-    for (const ref of refs) if (!named.has(ref)) await keys.forgetHidden(ref).catch(() => false);
+    for (const ref of refs)
+      if (!named.has(ref)) await keys.forgetProgramKey(ref).catch(() => false);
   };
 
   let moving: Promise<void> | undefined;
@@ -1171,7 +1173,8 @@ export function mcpIntegration(
           if (servers.some((entry) => entry.id === signIn.id)) continue;
           saveSignIns(signIns.filter((entry) => entry.id !== signIn.id));
           for (const ref of [signIn.key, signIn.clientKey])
-            if (ref) await keys.forgetHidden(ref).catch(() => false);
+            if (ref && !stillNamed(ref))
+              await keys.forgetHidden(ref, SIGN_IN_BROKER).catch(() => false);
         }
       const kept = await keys.programKeys();
       if (!kept) return;
@@ -1180,7 +1183,7 @@ export function mcpIntegration(
         for (const ref of kept) {
           // An addition keeps its keys before its line is saved.
           if (adding.size > 0) break;
-          if (!named.has(ref)) await keys.forgetHidden(ref).catch(() => false);
+          if (!named.has(ref)) await keys.forgetProgramKey(ref).catch(() => false);
         }
       for (const server of [...servers]) {
         let moved: { runs: string; kept: string[] } | undefined;
@@ -1192,7 +1195,7 @@ export function mcpIntegration(
         if (!moved || moved.kept.length === 0) continue;
         const current = servers.find((entry) => entry.id === server.id);
         if (!current || current.runs !== server.runs || moved.runs.length > RUNS_LENGTH) {
-          for (const ref of moved.kept) await keys.forgetHidden(ref).catch(() => false);
+          for (const ref of moved.kept) await keys.forgetProgramKey(ref).catch(() => false);
           continue;
         }
         update(server.id, { runs: moved.runs });

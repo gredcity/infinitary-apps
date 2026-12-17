@@ -835,8 +835,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         forgetting.delete(record.key);
       }
       await revoke(bearer);
-      if (record?.key) await options.keys.forgetHidden(record.key);
-      if (own) await options.keys.forgetHidden(own.secret);
+      if (record?.key) await options.keys.forgetHidden(record.key, GOOGLE_BROKER);
+      if (own) await options.keys.forgetHidden(own.secret, GOOGLE_BROKER);
       try {
         moved.remove();
       } catch {
@@ -896,7 +896,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     });
     if (!ref) throw new Error(SECRETS_LOCKED);
     clients.write({ id, secret: ref });
-    if (earlier && earlier.secret !== ref) await options.keys.forgetHidden(earlier.secret);
+    if (earlier && earlier.secret !== ref)
+      await options.keys.forgetHidden(earlier.secret, GOOGLE_BROKER);
     // A sign-in made with the client just replaced can no longer renew: say so
     // now, as its next renewal would, so the row offers Sign in again.
     const signedIn = store.read();
@@ -999,7 +1000,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       // forgetting it can end the earlier one's key too.
       const ended = async (): Promise<never> => {
         if (!earlier) await revoke(issued.accessToken);
-        if (key) await options.keys.forgetHidden(key);
+        if (key) await options.keys.forgetHidden(key, GOOGLE_BROKER);
         throw new Error(m.integrationsSignInCancelled());
       };
       // A failure is final only once it takes the wait: then nothing ends the
@@ -1008,7 +1009,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       const forget = async (words: string): Promise<never> => {
         if (!settle()) return ended();
         await revoke(issued.accessToken);
-        if (key) await options.keys.forgetHidden(key);
+        if (key) await options.keys.forgetHidden(key, GOOGLE_BROKER);
         // A failed sign-in leaves none, as a replaced key always did; nothing is renewed to revoke it.
         await forgetSignIn(earlier, undefined, false);
         options.changed();
@@ -1067,7 +1068,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         clients.write(kept);
       }
       // The sign-in this one replaces: its key goes, and an earlier version's file with it.
-      if (earlier?.key && earlier.key !== key) await options.keys.forgetHidden(earlier.key);
+      if (earlier?.key && earlier.key !== key)
+        await options.keys.forgetHidden(earlier.key, GOOGLE_BROKER);
       try {
         moved.remove();
       } catch {

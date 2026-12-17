@@ -76,16 +76,16 @@ export function searchKeys(deps: SearchKeysDeps): SearchKeys {
       try {
         replaced = deps.settings.addWebSearchService(service, ref);
       } catch (caught) {
-        await deps.keys.forgetHidden(ref).catch(() => false);
+        await deps.keys.forgetHidden(ref, WEB_SEARCH_BROKER).catch(() => false);
         throw caught;
       }
-      if (replaced) await deps.keys.forgetHidden(replaced).catch(() => false);
+      if (replaced) await deps.keys.forgetHidden(replaced, WEB_SEARCH_BROKER).catch(() => false);
       return { added: true };
     },
     async remove(service) {
       const ref = deps.settings.removeWebSearchService(service);
       // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
-      if (ref) await deps.keys.forgetHidden(ref).catch(() => false);
+      if (ref) await deps.keys.forgetHidden(ref, WEB_SEARCH_BROKER).catch(() => false);
     },
     async search(service, query, signal) {
       const ref = deps.settings.getWebSearchKeys().find((each) => each.service === service)?.ref;

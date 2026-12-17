@@ -3,6 +3,11 @@ import type { ProtectedSecrets } from "./protected";
 import { newReference } from "./references";
 import type { SecretRequests, UseReceipt, UseState } from "./requests";
 import { type SignInOwner, signInOwnerSchema } from "./signInOwner";
+import type { VaultEntry } from "./vault";
+
+function isProgramKey(entry: VaultEntry): boolean {
+  return !entry.discoverable && entry.forProgram === true && entry.consumer === undefined;
+}
 
 /** What an app service's use reads of Secrets' protected owner (`SecretsSettings`' own). */
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -68,9 +73,8 @@ export class SecretAppServices {
 
   /** The references a service's saved settings name for `consumer`; undefined while unknown. */
   namedFor(consumer: SignInOwner): readonly string[] | undefined {
-    for (const broker of this.brokers.values())
-      if (broker.keeps?.consumer === consumer) return broker.keeps.named();
-    return undefined;
+    const broker = this.brokers.get(consumer);
+    return broker?.signIn && broker.keeps?.consumer === consumer ? broker.keeps.named() : undefined;
   }
 
   /**
@@ -81,7 +85,7 @@ export class SecretAppServices {
   async sweepUnnamed(owner: Owner): Promise<void> {
     try {
       for (const entry of await owner.protected.metadata()) {
-        if (entry.discoverable || !entry.consumer) continue;
+        if (entry.discoverable || entry.forProgram || !entry.consumer) continue;
         const named = this.namedFor(entry.consumer);
         if (named && !named.includes(entry.ref)) {
           await owner.protected.forgetSecret(entry.ref, entry.version, entry.revision);
@@ -229,22 +233,38 @@ export class SecretAppServices {
     try {
       const owner = await this.host.ready();
       if (!owner) return undefined;
-      return (await owner.protected.metadata())
-        .filter((entry) => !entry.discoverable && entry.forProgram === true)
-        .map((entry) => entry.ref);
+      return (await owner.protected.metadata()).filter(isProgramKey).map((entry) => entry.ref);
     } catch {
       return undefined;
     }
   }
 
-  /** Forget a host consumer's hidden entry; the captain's own entries are never touched. */
-  async forgetHidden(ref: string): Promise<boolean> {
+  /** A saved reference is only a lookup, never evidence of ownership. */
+  forgetHidden(ref: string, owner: SignInOwner): Promise<boolean> {
+    return this.forgetMatching(
+      ref,
+      (entry) =>
+        !entry.discoverable &&
+        !entry.forProgram &&
+        entry.consumer !== undefined &&
+        entry.consumer === owner,
+    );
+  }
+
+  forgetProgramKey(ref: string): Promise<boolean> {
+    return this.forgetMatching(ref, isProgramKey);
+  }
+
+  private async forgetMatching(
+    ref: string,
+    belongs: (entry: VaultEntry) => boolean,
+  ): Promise<boolean> {
     try {
       const owner = await this.host.ready();
       if (!owner) return false;
       const current = (await owner.protected.metadata()).find((entry) => entry.ref === ref);
       if (!current) return true;
-      if (current.discoverable) return false;
+      if (!belongs(current)) return false;
       return await owner.protected.forgetSecret(ref, current.version, current.revision);
     } catch {
       return false;
