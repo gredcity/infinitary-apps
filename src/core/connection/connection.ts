@@ -511,7 +511,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       return undefined;
     }
   };
-
   const local = options.localDoor;
   const follow = async () => {
     const paired = !closed && !remoteOff() && devices.any();
