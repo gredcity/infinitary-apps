@@ -411,9 +411,11 @@ export default defineConfig({
           react(),
           {
             name: "browser-catalogs",
-            transform(code, id) {
-              if (generatedCatalog.test(id))
-                return transformWithEsbuild(code, id, { sourcemap: false });
+            async transform(source, id) {
+              if (!generatedCatalog.test(id)) return;
+              const { code } = await transformWithEsbuild(source, id, { sourcemap: false });
+              // An empty mapping also stops Vite generating a fallback map.
+              return { code, map: { mappings: "" } as const };
             },
           },
         ],
