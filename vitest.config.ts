@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
+import { transformWithEsbuild } from "vite";
 import { defineConfig } from "vitest/config";
 import { PROBE_FILES } from "./scripts/affected-probes.ts";
 import { writeCompiledMessages } from "./scripts/generate-messages.ts";
 import { inMemoryWorkers, integrationWorkers, jobCores, jobMemory } from "./scripts/job-cores.ts";
-import { FRAME_FOCUS_BLINK_FEATURE } from "./src/shared/plugins/containment.ts";
+import { FRAME_FOCUS_BLINK_FEATURE } from "./src/shared/plugins/frameFocus.ts";
 import { chromiumLaunchOptions } from "./tests/helpers/browserChromiumTemp.ts";
 import { browserCommands } from "./tests/helpers/browserCommands.ts";
 import TimeBalancedSequencer from "./tests/helpers/timeBalancedSequencer.ts";
@@ -31,9 +32,8 @@ function integrationTests(): string[] {
 
 const integration = integrationTests();
 
-// The catalogs' compiled modules are built, never committed (docs/i18n.md,
-// "The catalog"): the tests read the ones the catalogs make now.
-writeCompiledMessages(__dirname);
+const generatedCatalog =
+  /\/src\/shared\/i18n\/(?:messages|translations\/[^/]+)\.generated\.ts(?:\?.*)?$/;
 
 // The probes (docs/test-cohorts.md, "Probes"): integration files that can fail
 // with no code change. They stay on the integration list, so the unit fence
@@ -283,6 +283,16 @@ const withPrograms = integrationWorkers({
 });
 
 export default defineConfig({
+  plugins: [
+    {
+      name: "compile-test-catalogs",
+      config(config) {
+        // Only the root is unnamed. Each project and the browser server
+        // reload this file, but all read the same freshly compiled modules.
+        if (!config.test?.name) writeCompiledMessages(__dirname);
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@core": resolve(__dirname, "src/core"),
@@ -394,7 +404,19 @@ export default defineConfig({
         // session runs its files in one page, so its setup clears what an
         // earlier file kept (tests/browser/freshPage.ts).
         extends: true,
-        plugins: [react()],
+        // Keep source maps for authored code, not the large generated modules
+        // everyLanguage loads together before the first browser assertion.
+        esbuild: { exclude: [/\.js$/, generatedCatalog] },
+        plugins: [
+          react(),
+          {
+            name: "browser-catalogs",
+            transform(code, id) {
+              if (generatedCatalog.test(id))
+                return transformWithEsbuild(code, id, { sourcemap: false });
+            },
+          },
+        ],
         test: {
           name: "browser",
           include: ["tests/browser/**/*.test.{ts,tsx}"],

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "vitest-browser-catalogs",
+      "reason": "Only Vitest startup changes. The test projects share one catalog compilation and the browser skips source maps for generated messages."
+    }
+  ]
+}
