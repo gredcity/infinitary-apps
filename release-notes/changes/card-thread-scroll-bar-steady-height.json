@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-thread-scroll-bar-steady-height",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card with its thread open keeps its height on a Mac that always shows scroll bars",
+      "body": "When your Mac always shows scroll bars, or shows them because a mouse is attached, a card with its thread open no longer shrinks for a moment as your reply moves from waiting to working to answered. The thread now keeps room for its scroll bar, so the card only grows as messages arrive.",
+      "noPicture": "The card's resting look is the same; it no longer drops as the reply moves on, which a still picture cannot show.",
+      "noDocsSite": "No docs site page describes how a card keeps its height while its thread waits or works.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

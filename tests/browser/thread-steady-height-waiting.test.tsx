@@ -12,7 +12,8 @@ import { openWindow } from "./window";
  * captain: "after the agent is done working, the working row hides again,
  * and it shrinks the height. this causes the card to thrash up and down").
  * The waiting line, `working`, the answer and the turn's end take turns at
- * the thread's foot; each may grow the card, none gives height back.
+ * the thread's foot; each may grow the card, none gives height back, also
+ * where the thread's scroll bar takes width as it comes and goes (#1055).
  */
 
 const TITLE = "Ship the launch checklist as one page";
@@ -74,6 +75,11 @@ test("a crewmate card's height never goes down from the waiting line to working 
     return thread();
   });
   await page.viewport(1280, 800);
+  // The list's scroll bar takes room, as on a Mac set to always show scroll
+  // bars or with a mouse attached, even where this browser floats its own.
+  const bar = document.createElement("style");
+  bar.textContent = "[data-thread-messages]::-webkit-scrollbar { width: 15px; }";
+  document.head.append(bar);
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
 
