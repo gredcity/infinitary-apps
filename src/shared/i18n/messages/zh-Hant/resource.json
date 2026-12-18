@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "宣告的保留：{count}",
+  "resourceDashboardHoldsStale": "宣告的保留無法使用或已過期",
+  "resourceDashboardInventoryError": "無法讀取 Tailscale 清單。",
+  "resourceDashboardInventoryStale": "Tailscale 清單已過期。",
+  "resourceDashboardInventoryUnknown": "部分 Tailscale 連線狀態未知。",
+  "resourceDashboardMeasured": "實測：CPU {cpu}% · 記憶體 {memory} / {total} GB",
+  "resourceDashboardMemoryUnknown": "實測：CPU {cpu}% · 記憶體無法使用",
+  "resourceDashboardNoMatches": "沒有相符的電腦。",
+  "resourceDashboardPartial": "顯示大副的電腦和已配對的電腦。網路涵蓋範圍和總容量不完整。",
+  "resourceDashboardSearch": "搜尋電腦",
+  "resourceDashboardTitle": "資源",
+  "resourceDashboardUnavailable": "讀數無法使用",
+  "resourceReportingNoRun": "請先在此電腦上啟動工作，再變更資源報告權限。",
+  "resourceReportingPermissionOff": "此電腦的資源報告權限已關閉。",
+  "resourceReportingPermissionOn": "此電腦的資源報告權限已開啟。"
+}

@@ -1,0 +1,3 @@
+{
+  "sourceRunCopyKept": "[Datenordner] Eine Kopie Ihrer Daten vor diesem Start aus dem Quellcode wurde in {copy} gespeichert. Zum Zurückgehen beenden Sie Infinitary und stellen die Dateien in {folder} wieder her. Diese Kopie enthält keine Secrets. Verwenden Sie vor dem Zurückgehen eine kompatible Secrets-Wiederherstellungssicherung."
+}

@@ -39,10 +39,12 @@ The snapshot includes committed WAL state after an unclean shutdown; checking on
 `pnpm dev` opens the person's own folder, `<appData>/infinitary`, as the installed app does (`runFlavor`, `src/main/userDataDir.ts`).
 A newer source may migrate the record past what the installed app opens, and the guard above then refuses that app.
 So before a run from source first opens the record, and again before any run whose build would change how the record is saved, it keeps a copy to go back to in `before-source-run/` inside the folder (`keepRecordBeforeSourceRun`, `src/core/storage/sourceRunCopy.ts`): the database and its write-ahead log, the knowledge collection's, and the format marker, made while the run holds the single-instance lock and before services start.
-A build changes how the record is saved when it has a database migration the record or the knowledge collection has not had, or the record has no format marker yet (`formatChangeDue`); a database it cannot read is not one, since the guard refuses it and nothing migrates it, so it never replaces a good copy; a newer copy replaces the older one, so the copy is the record as it stood just before the newest such change.
+A build changes how the record is saved when it has a database migration the record or the knowledge collection has not had, or the record has no format marker or an older supported marker (`formatChangeDue`); a database it cannot read is not one, since the guard refuses it and nothing migrates it, so it never replaces a good copy; a newer copy replaces the older one, so the copy is the record as it stood just before the newest such change.
 A folder with no record yet keeps no copy.
 The copy is made beside its place and moved there whole, so a start that ends partway keeps the older copy and the next start copies again; while a build changes nothing in how the record is saved, no later run from source copies again.
-The run says in its terminal where the copy is and that going back means quitting Infinitary and copying those files back into the folder.
+The run says in its terminal where the copy is, how to restore its files, and that the copy does not include Secrets.
+This copy does not contain Secrets or its native custody state; restoring an older marker alone is unsafe after a newer run writes an incompatible Secrets format.
+Going back with Secrets requires a compatible recovery backup and its normal authenticated restore, not a marker-only rollback (`docs/secrets.md`, "Backup and restore").
 A run that cannot keep the copy quits without opening the record.
 A window beside a command's run opens no record of its own and keeps no copy.
 
@@ -51,8 +53,9 @@ A run from source reports the package.json version, which names no release, so i
 
 ## Non-database formats
 
-The closed marker schema is `{ "schemaVersion": 1, "revision": 1 }`.
-Missing means supported legacy state.
+The closed marker schema is `{ "schemaVersion": 1, "revision": 2 }`.
+Missing and revision 1 mean supported legacy state; successful initialization advances either to revision 2 before services can write owned sign-ins.
+Revision 2 prevents older readers from omitting hidden sign-ins with new owner identifiers or reusing their references.
 Invalid, unreadable, extra-key or unknown revision metadata refuses startup rather than guessing.
 After a successful first database initialization, the app records the current boundary atomically.
 The marker is never rewritten on a refusal.

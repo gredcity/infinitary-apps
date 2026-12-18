@@ -199,6 +199,8 @@ fun SettingsSheet(
                 }
                 SettingsPage.Devices -> {
                     Heading(PhoneMessages.`phoneSettingsDevices`())
+                    Text(PhoneMessages.`resourceDashboardTitle`(), style = PhoneFonts.headline, color = palette.text)
+                    Text(PhoneMessages.`resourceDashboardUnavailable`(), style = PhoneFonts.callout, color = palette.secondary)
                     Text(PhoneMessages.`phoneSettingsThisPhone`(), style = PhoneFonts.headline, color = palette.text)
                     if (secrets != null) ApprovalsSection(session, secrets)
                 }

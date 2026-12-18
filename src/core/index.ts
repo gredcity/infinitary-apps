@@ -317,6 +317,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       (services.browserData ?? services.browsers)?.closeAll();
       services.taskCommands?.close();
       // Every MCP server program the app started stops with it.
+      services.privateResourceReports.dispose();
+      services.stopTailnetInventory();
       void services.integrations.dispose();
       services.taskProtocol.dispose();
       services.quota.stop();

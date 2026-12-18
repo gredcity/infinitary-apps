@@ -12,8 +12,11 @@ export type TailnetClientSetup = {
 /** Internal capability, not an authenticated window or an agent-facing API. */
 export interface TailnetProvider {
   inventory: TailnetInventoryAccess;
-  configure(input: TailnetClientSetup): Promise<boolean>;
-  enable(apiTailnetId: string): Promise<TailnetInventoryResult>;
+  revision(): number;
+  stop(): void;
+  status(): { configured: boolean; enabled: boolean };
+  configure(input: TailnetClientSetup, current?: () => boolean): Promise<boolean>;
+  enable(apiTailnetId: string, current?: () => boolean): Promise<TailnetInventoryResult>;
   disable(): Promise<boolean>;
   remove(): Promise<boolean>;
   resume(): Promise<TailnetInventoryResult>;
@@ -24,15 +27,31 @@ const unavailable = (): TailnetInventoryResult => ({
   reason: "authorization-unavailable",
 });
 
-/** One owner for setup, authorization, restart and cleanup; production does not register it yet. */
+/** One owner serializes setup, authorization, restart and cleanup. */
 export function createTailnetProvider(
   transport: TailnetProtectedTransport,
   now: () => number,
   store: TailnetClientRecords,
 ): TailnetProvider {
-  const authority = new TailnetAuthorization(transport, now);
   let generation = 0;
+  const authority = new TailnetAuthorization(transport, now, () => {
+    ++generation;
+    transport.clearNamespace();
+  });
   let busy = false;
+  let idle = Promise.resolve();
+  let release: (() => void) | undefined;
+  const begin = () => {
+    busy = true;
+    idle = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+  };
+  const end = () => {
+    busy = false;
+    release?.();
+    release = undefined;
+  };
   const invalidate = () => {
     ++generation;
     authority.revoke();
@@ -58,6 +77,7 @@ export function createTailnetProvider(
     return true;
   };
   const removeRecord = async (record: TailnetClientRecord | null): Promise<boolean> => {
+    if (record?.cleanupRef && !(await transport.forgetReference(record.cleanupRef))) return false;
     if (record && !(await transport.forgetReference(record.keyRef))) return false;
     if (!(await transport.removeClient())) return false;
     try {
@@ -69,76 +89,109 @@ export function createTailnetProvider(
   };
   return {
     inventory: authority.inventory,
-    async configure(input) {
-      if (busy) {
+    revision: () => generation,
+    stop: invalidate,
+    status: () => ({
+      configured: readRecord()?.stage === "ready",
+      enabled: authority.inventory.selection() !== null,
+    }),
+    async configure(input, currentWindow = () => true) {
+      if (
+        busy ||
+        !currentWindow() ||
+        !input.clientId.trim() ||
+        input.clientId.length > 256 ||
+        input.clientId !== input.clientId.trim() ||
+        input.dedicatedReadOnlyClient !== true ||
+        !input.clientSecret.length
+      ) {
         input.clientSecret.fill(0);
         return false;
       }
-      busy = true;
+      begin();
       let pendingRef: string | undefined;
       try {
         const disabling = disable();
         const current = generation;
-        if (!(await disabling) || current !== generation) return false;
+        if (!(await disabling) || current !== generation || !currentWindow()) return false;
         const previous = readRecord();
-        if (previous === undefined || !(await removeRecord(previous)) || current !== generation)
+        if (previous === undefined || previous?.stage === "pending" || previous?.cleanupRef)
           return false;
         pendingRef = await transport.reserveReference();
-        if (!pendingRef || current !== generation) return false;
+        if (
+          !pendingRef ||
+          pendingRef === previous?.keyRef ||
+          current !== generation ||
+          !currentWindow()
+        )
+          return false;
+        store.write(
+          previous
+            ? { ...previous, cleanupRef: pendingRef }
+            : {
+                version: 1,
+                stage: "pending",
+                clientId: input.clientId,
+                keyRef: pendingRef,
+                apiTailnetId: null,
+                enabled: false,
+              },
+        );
+        const kept = await transport.saveCandidate(input.clientId, input.clientSecret, pendingRef);
+        if (!kept || current !== generation || !currentWindow()) return false;
         store.write({
           version: 1,
-          stage: "pending",
+          stage: "ready",
           clientId: input.clientId,
           keyRef: pendingRef,
           apiTailnetId: null,
           enabled: false,
+          ...(previous ? { cleanupRef: previous.keyRef } : {}),
         });
-        const kept = await transport.setDedicatedClient({
-          id: input.clientId,
-          secret: input.clientSecret,
-          readOnlyClient: input.dedicatedReadOnlyClient,
-          ref: pendingRef,
-        });
-        if (!kept || current !== generation) return false;
-        if (pendingRef)
-          store.write({
-            version: 1,
-            stage: "ready",
-            clientId: input.clientId,
-            keyRef: pendingRef,
-            apiTailnetId: null,
-            enabled: false,
-          });
+        if (!transport.restoreClient(input.clientId, pendingRef)) return false;
+        pendingRef = undefined;
+        if (previous && (await transport.forgetReference(previous.keyRef))) {
+          const saved = store.read();
+          if (saved?.cleanupRef === previous.keyRef) {
+            const { cleanupRef: _cleanupRef, ...clean } = saved;
+            store.write(clean);
+          }
+        }
         return true;
       } catch {
         return false;
       } finally {
         input.clientSecret.fill(0);
         try {
-          if (pendingRef && store.read()?.stage === "pending") {
-            invalidate();
-            await transport.removeClient();
+          const record = store.read();
+          if (
+            pendingRef &&
+            ((record?.keyRef === pendingRef && record.stage === "pending") ||
+              record?.cleanupRef === pendingRef)
+          ) {
             const removed = await transport.forgetReference(pendingRef);
-            if (removed && store.read()?.keyRef === pendingRef) {
-              try {
-                store.remove();
-              } catch {
-                /* Retry cleanup on restart. */
-              }
+            const latest = store.read();
+            if (removed && latest?.keyRef === pendingRef && latest.stage === "pending")
+              store.remove();
+            else if (removed && latest?.cleanupRef === pendingRef) {
+              const { cleanupRef: _cleanupRef, ...clean } = latest;
+              store.write(clean);
             }
           }
+        } catch {
+          // The saved reference remains available for recovery on restart.
         } finally {
-          busy = false;
+          end();
         }
       }
     },
-    async enable(apiTailnetId) {
-      if (busy) return unavailable();
-      busy = true;
+    async enable(apiTailnetId, currentWindow = () => true) {
+      if (busy || !currentWindow()) return unavailable();
+      begin();
       try {
         const disabling = disable();
         const current = generation;
-        if (!(await disabling) || current !== generation) return unavailable();
+        if (!(await disabling) || current !== generation || !currentWindow()) return unavailable();
         const record = readRecord();
         const ref = transport.reference();
         if (
@@ -150,8 +203,12 @@ export function createTailnetProvider(
         )
           return unavailable();
         transport.selectNamespace(apiTailnetId);
-        const result = await authority.optIn(apiTailnetId, ref);
+        const result = await authority.optIn(apiTailnetId, ref, currentWindow);
         if (current !== generation) return unavailable();
+        if (!currentWindow()) {
+          invalidate();
+          return unavailable();
+        }
         if (result.kind === "success" && record) {
           try {
             store.write({ ...record, enabled: true, apiTailnetId });
@@ -162,46 +219,49 @@ export function createTailnetProvider(
         }
         return result;
       } finally {
-        busy = false;
+        end();
       }
     },
     disable,
     async remove() {
       const disabled = await disable();
-      if (!disabled || busy) return false;
-      busy = true;
+      if (!disabled) return false;
+      if (busy) await idle;
+      if (busy) return false;
+      begin();
       try {
         const record = readRecord();
         return record !== undefined && (await removeRecord(record));
       } finally {
-        busy = false;
+        end();
       }
     },
     async resume() {
       if (busy) return unavailable();
-      busy = true;
+      begin();
       invalidate();
       try {
-        const record = readRecord();
+        let record = readRecord();
         if (!record) return unavailable();
+        if (record.cleanupRef) {
+          const current = generation;
+          if (!(await transport.forgetReference(record.cleanupRef)) || current !== generation)
+            return unavailable();
+          const { cleanupRef: _cleanupRef, ...clean } = record;
+          store.write(clean);
+          record = clean;
+        }
         if (record.stage === "pending") {
           if (await transport.forgetReference(record.keyRef)) store.remove();
           return unavailable();
         }
-        if (
-          !transport.restoreClient(record.clientId, record.keyRef) ||
-          !record.enabled ||
-          !record.apiTailnetId
-        )
-          return unavailable();
-        const current = generation;
-        transport.selectNamespace(record.apiTailnetId);
-        const result = await authority.optIn(record.apiTailnetId, record.keyRef);
-        return current === generation ? result : unavailable();
+        transport.restoreClient(record.clientId, record.keyRef);
+        // An editable record is not proof of a protected inventory grant.
+        return unavailable();
       } catch {
         return unavailable();
       } finally {
-        busy = false;
+        end();
       }
     },
   };

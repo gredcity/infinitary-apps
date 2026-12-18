@@ -1,7 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { LocalApprovals } from "../secrets/approvals";
 import type { SecretBroker } from "../secrets/brokers";
 import type { IntegrationKeys } from "./secrets";
@@ -15,6 +16,8 @@ import {
 import { TailnetLocalSetup } from "./tailnetLocalSetup";
 import { TailnetProtectedTransport } from "./tailnetProtectedTransport";
 import { createTailnetProvider } from "./tailnetProvider";
+
+afterEach(() => vi.useRealTimers());
 
 const copy = {
   label: "Synthetic client",
@@ -80,6 +83,254 @@ function syntheticKeys(
 }
 
 describe("the approved dedicated Tailscale inventory client", () => {
+  it("SCR-50 keeps the prior client when a valid replacement cannot be saved", async () => {
+    const keys = syntheticKeys();
+    const keep = keys.keepHidden;
+    let failReplacement = false;
+    keys.keepHidden = async (input) => (failReplacement ? undefined : keep(input));
+    const store = syntheticStore();
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async () => {
+        throw new Error("Unexpected request");
+      },
+      copy,
+    );
+    const provider = createTailnetProvider(transport, () => 1000, store);
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    const previous = store.read();
+    failReplacement = true;
+    expect(
+      await provider.configure({
+        clientId: "replacement-client",
+        clientSecret: Buffer.from("replacement-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(false);
+    expect(store.read()).toEqual(previous);
+    expect(transport.reference()).toBe(previous?.keyRef);
+  });
+
+  it("SCR-50 preserves the old client and revoked consent when promotion cannot be saved", async () => {
+    const deleted: string[] = [];
+    const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
+    const store = syntheticStore();
+    const write = store.write;
+    let failPromotion = false;
+    store.write = (record) => {
+      if (failPromotion && record.clientId === "replacement-client" && record.stage === "ready")
+        throw new Error("Synthetic disk failure");
+      write(record);
+    };
+    let sends = 0;
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async (_url, init) => {
+        sends++;
+        return init.method === "POST"
+          ? new Response(
+              '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":60,"scope":"devices:core:read"}',
+            )
+          : new Response('{"devices":[]}');
+      },
+      copy,
+    );
+    const provider = createTailnetProvider(transport, () => 1000, store);
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    expect((await provider.enable("T1234CNTRL")).kind).toBe("success");
+    const oldRef = store.read()?.keyRef;
+    failPromotion = true;
+    expect(
+      await provider.configure({
+        clientId: "replacement-client",
+        clientSecret: Buffer.from("replacement-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(false);
+    expect(store.read()).toMatchObject({
+      clientId: "synthetic-client",
+      keyRef: oldRef,
+      enabled: false,
+    });
+    expect(store.read()?.cleanupRef).toBeUndefined();
+    expect(deleted).toEqual(["synthetic-reserved-2"]);
+    expect(transport.reference()).toBe(oldRef);
+    const previousSends = sends;
+    expect((await provider.resume()).kind).toBe("unavailable");
+    expect(sends).toBe(previousSends);
+  });
+
+  it("SCR-50 retains an interrupted replacement cleanup reference until recovery", async () => {
+    const deleted: string[] = [];
+    const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
+    await keys.keepHidden({
+      ref: "old-ref",
+      label: "synthetic",
+      value: Buffer.from("old-secret"),
+      consumer: "tailscale-inventory-client",
+    });
+    await keys.keepHidden({
+      ref: "new-ref",
+      label: "synthetic",
+      value: Buffer.from("new-secret"),
+      consumer: "tailscale-inventory-client",
+    });
+    const folder = scratchDir("tailnet-replacement-restart-");
+    const store = new TailnetClientStore(folder);
+    store.write({
+      version: 1,
+      stage: "ready",
+      clientId: "synthetic-client",
+      keyRef: "old-ref",
+      cleanupRef: "new-ref",
+      apiTailnetId: null,
+      enabled: false,
+    });
+    const forget = keys.forgetHidden;
+    let locked = true;
+    keys.forgetHidden = async (ref, owner) => (locked ? false : forget(ref, owner));
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async () => {
+        throw new Error("Unexpected request");
+      },
+      copy,
+    );
+    const provider = createTailnetProvider(transport, () => 1000, new TailnetClientStore(folder));
+    expect((await provider.resume()).kind).toBe("unavailable");
+    expect(store.read()?.cleanupRef).toBe("new-ref");
+    expect(deleted).toEqual([]);
+    locked = false;
+    expect((await provider.resume()).kind).toBe("unavailable");
+    expect(store.read()).toMatchObject({ keyRef: "old-ref", enabled: false });
+    expect(store.read()?.cleanupRef).toBeUndefined();
+    expect(deleted).toEqual(["new-ref"]);
+  });
+
+  it("SCR-50 does not restore consent if disabled during interrupted cleanup", async () => {
+    const keys = syntheticKeys();
+    await keys.keepHidden({
+      ref: "old-ref",
+      label: "synthetic",
+      value: Buffer.from("old-secret"),
+      consumer: "tailscale-inventory-client",
+    });
+    await keys.keepHidden({
+      ref: "new-ref",
+      label: "synthetic",
+      value: Buffer.from("new-secret"),
+      consumer: "tailscale-inventory-client",
+    });
+    const store = syntheticStore();
+    store.write({
+      version: 1,
+      stage: "ready",
+      clientId: "synthetic-client",
+      keyRef: "old-ref",
+      cleanupRef: "new-ref",
+      apiTailnetId: "T1234CNTRL",
+      enabled: true,
+    });
+    let enter!: () => void;
+    let release!: () => void;
+    const entered = new Promise<void>((resolve) => {
+      enter = resolve;
+    });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const forget = keys.forgetHidden;
+    keys.forgetHidden = async (ref, owner) => {
+      enter();
+      await held;
+      return forget(ref, owner);
+    };
+    let sends = 0;
+    const provider = createTailnetProvider(
+      new TailnetProtectedTransport(
+        keys,
+        async () => {
+          sends++;
+          throw new Error("Unexpected request");
+        },
+        copy,
+      ),
+      () => 1000,
+      store,
+    );
+    const resuming = provider.resume();
+    await entered;
+    expect(await provider.disable()).toBe(true);
+    release();
+    const result = await resuming;
+    expect(store.read()).toMatchObject({
+      keyRef: "old-ref",
+      enabled: false,
+      cleanupRef: "new-ref",
+    });
+    expect(sends).toBe(0);
+    expect(result.kind).toBe("unavailable");
+  });
+
+  it("SCR-50 keeps a working client when a replacement is malformed", async () => {
+    const transport = new TailnetProtectedTransport(
+      syntheticKeys(),
+      async () => {
+        throw new Error("Unexpected request");
+      },
+      copy,
+    );
+    const store = syntheticStore();
+    const provider = createTailnetProvider(transport, () => 1000, store);
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    const previous = store.read();
+    expect(previous?.stage).toBe("ready");
+    for (const input of [
+      {
+        clientId: "",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true as const,
+      },
+      {
+        clientId: " synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true as const,
+      },
+      {
+        clientId: "x".repeat(257),
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true as const,
+      },
+      {
+        clientId: "synthetic-client",
+        clientSecret: Buffer.alloc(0),
+        dedicatedReadOnlyClient: true as const,
+      },
+    ]) {
+      expect(await provider.configure(input)).toBe(false);
+      expect(store.read()).toEqual(previous);
+      expect(transport.reference()).toBe(previous?.keyRef);
+    }
+  });
+
   it("seals both initial and replacement clients to the inventory broker owner", async () => {
     const keys = syntheticKeys();
     const owners: (string | undefined)[] = [];
@@ -205,11 +456,276 @@ describe("the approved dedicated Tailscale inventory client", () => {
         redirect: "error",
       }),
     ).rejects.toThrow();
+    await expect(
+      transport.list({
+        url: "https://example.com/api/v2/tailnet/T1234CNTRL/devices",
+        bearer: "synthetic-token",
+        redirect: "error",
+      }),
+    ).rejects.toThrow();
     expect(requests).toHaveLength(2);
     await provider.remove();
     expect(service.tailnetInventory.selection()).toBeNull();
     expect(notices).toContain("T1234CNTRL");
     expect(notices.at(-1)).toBeNull();
+  });
+
+  it("SCR-50 revokes an already prepared renewal when another renewal is denied", async () => {
+    let release!: () => void;
+    let prepared!: () => void;
+    const entered = new Promise<void>((resolve) => {
+      prepared = resolve;
+    });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let uses = 0;
+    const keys = syntheticKeys(async () => {
+      if (++uses === 2) {
+        prepared();
+        await held;
+      }
+    });
+    let exchanges = 0;
+    let sends = 0;
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async (_url, init) => {
+        sends++;
+        if (init.method === "GET") return new Response('{"devices":[]}');
+        if (++exchanges === 1)
+          return new Response(
+            '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":1,"scope":"devices:core:read"}',
+          );
+        return new Response("{}", { status: 401 });
+      },
+      copy,
+    );
+    let now = 0;
+    const provider = createTailnetProvider(transport, () => now, syntheticStore());
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    expect((await provider.enable("T1234CNTRL")).kind).toBe("success");
+    const selection = provider.inventory.selection();
+    if (!selection) throw new Error("Expected a verified selection");
+    now = 1001;
+    const first = provider.inventory.read(selection);
+    await entered;
+    await provider.inventory.read(selection);
+    expect(provider.inventory.selection()).toBeNull();
+    const beforeRelease = sends;
+    release();
+    await first;
+    expect(sends).toBe(beforeRelease);
+    expect(sends).toBe(3);
+  });
+
+  it("SCR-50 invalidates a queued renewal when a list request is denied", async () => {
+    let releaseList!: () => void;
+    let releaseRenewal!: () => void;
+    let listStarted!: () => void;
+    let renewalPrepared!: () => void;
+    const listEntered = new Promise<void>((resolve) => {
+      listStarted = resolve;
+    });
+    const renewalEntered = new Promise<void>((resolve) => {
+      renewalPrepared = resolve;
+    });
+    const listHeld = new Promise<void>((resolve) => {
+      releaseList = resolve;
+    });
+    const renewalHeld = new Promise<void>((resolve) => {
+      releaseRenewal = resolve;
+    });
+    let uses = 0;
+    const keys = syntheticKeys(async () => {
+      if (++uses === 2) {
+        renewalPrepared();
+        await renewalHeld;
+      }
+    });
+    let gets = 0;
+    let sends = 0;
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async (_url, init) => {
+        sends++;
+        if (init.method === "POST")
+          return new Response(
+            '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":1,"scope":"devices:core:read"}',
+          );
+        if (++gets === 1) return new Response('{"devices":[]}');
+        listStarted();
+        await listHeld;
+        return new Response("{}", { status: 403 });
+      },
+      copy,
+    );
+    let now = 0;
+    const provider = createTailnetProvider(transport, () => now, syntheticStore());
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    expect((await provider.enable("T1234CNTRL")).kind).toBe("success");
+    const selection = provider.inventory.selection();
+    if (!selection) throw new Error("Expected a synthetic selection");
+    const list = provider.inventory.read(selection);
+    await listEntered;
+    now = 1001;
+    const renewal = provider.inventory.read(selection);
+    await renewalEntered;
+    releaseList();
+    await list;
+    const afterDenial = provider.inventory.selection();
+    const beforeRelease = sends;
+    releaseRenewal();
+    await renewal;
+    expect(afterDenial).toBeNull();
+    expect(sends).toBe(beforeRelease);
+    expect(sends).toBe(3);
+  });
+
+  it.each(["exchange-send", "exchange-body", "list-send", "list-body"] as const)(
+    "SCR-50 bounds a stalled %s and permits a later retry and removal",
+    async (stall) => {
+      vi.useFakeTimers();
+      let release!: () => void;
+      let entered!: () => void;
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const reached = new Promise<void>((resolve) => {
+        entered = resolve;
+      });
+      let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+      let signal: AbortSignal | null | undefined;
+      let stallEnabled = true;
+      const token =
+        '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":60,"scope":"devices:core:read"}';
+      const devices = '{"devices":[]}';
+      const transport = new TailnetProtectedTransport(
+        syntheticKeys(),
+        async (_url, init) => {
+          const exchange = init.method === "POST";
+          const body = exchange ? token : devices;
+          const matching = stallEnabled && stall.startsWith(exchange ? "exchange-" : "list-");
+          if (!matching) return new Response(body);
+          signal = init.signal;
+          if (stall.endsWith("send")) {
+            entered();
+            await held;
+            return new Response(body);
+          }
+          return new Response(
+            new ReadableStream<Uint8Array>({
+              start(controller) {
+                stream = controller;
+                entered();
+              },
+            }),
+          );
+        },
+        copy,
+      );
+      const provider = createTailnetProvider(transport, () => 0, syntheticStore());
+      try {
+        expect(
+          await provider.configure({
+            clientId: "synthetic-client",
+            clientSecret: Buffer.from("synthetic-secret"),
+            dedicatedReadOnlyClient: true,
+          }),
+        ).toBe(true);
+        let settled = false;
+        const pending = provider.enable("T1234CNTRL").then((value) => {
+          settled = true;
+          return value;
+        });
+        await reached;
+        await vi.advanceTimersByTimeAsync(10_000);
+        const completedByDeadline = settled;
+        const abortedByDeadline = signal?.aborted;
+        stallEnabled = false;
+        release();
+        if (stream) {
+          stream.enqueue(new TextEncoder().encode(stall.startsWith("exchange") ? token : devices));
+          stream.close();
+        }
+        const result = await pending;
+        expect(completedByDeadline).toBe(true);
+        expect(abortedByDeadline).toBe(true);
+        expect(result.kind).not.toBe("success");
+        expect((await provider.enable("T1234CNTRL")).kind).toBe("success");
+        expect(await provider.remove()).toBe(true);
+      } finally {
+        release();
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("SCR-50 removal cancels a stalled list without waiting for its sender", async () => {
+    vi.useFakeTimers();
+    let release!: () => void;
+    let entered!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const reached = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    let signal: AbortSignal | null | undefined;
+    const transport = new TailnetProtectedTransport(
+      syntheticKeys(),
+      async (_url, init) => {
+        if (init.method === "POST")
+          return new Response(
+            '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":60,"scope":"devices:core:read"}',
+          );
+        signal = init.signal;
+        entered();
+        await held;
+        return new Response('{"devices":[]}');
+      },
+      copy,
+    );
+    const store = syntheticStore();
+    const provider = createTailnetProvider(transport, () => 0, store);
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    const pending = provider.enable("T1234CNTRL");
+    await reached;
+    let removed = false;
+    const removing = provider.remove().then((result) => {
+      removed = result;
+      return result;
+    });
+    const cancelled = signal?.aborted;
+    await vi.advanceTimersByTimeAsync(0);
+    const beforeRelease = removed;
+    release();
+    const result = await removing;
+    const enableResult = await pending;
+    vi.useRealTimers();
+    expect(cancelled).toBe(true);
+    expect(enableResult.kind).not.toBe("success");
+    expect(beforeRelease).toBe(true);
+    expect(result).toBe(true);
+    expect(store.read()).toBeUndefined();
   });
 
   it("refuses a prepared exchange while removal is still forgetting the client", async () => {
@@ -327,6 +843,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
   it("requires a local confirmation separately for client setup and inventory opt-in", async () => {
     let requests = 0;
     let local = false;
+    const window = {};
     let confirmed = true;
     const transport = new TailnetProtectedTransport(
       syntheticKeys(),
@@ -348,7 +865,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
     const setup = new TailnetLocalSetup(
       provider,
       approvals,
-      () => local,
+      () => (local ? window : null),
       { configure: "setup", enable: "enable", disable: "disable", remove: "remove" },
       () => 1000,
     );
@@ -383,6 +900,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
 
   it("rejects local confirmation when the window context changes while it is pending", async () => {
     let local = true;
+    const window = {};
     let finish!: (value: boolean) => void;
     let signal!: () => void;
     const entered = new Promise<void>((resolve) => {
@@ -410,7 +928,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
     const setup = new TailnetLocalSetup(
       provider,
       approvals,
-      () => local,
+      () => (local ? window : null),
       { configure: "setup", enable: "enable", disable: "disable", remove: "remove" },
       () => 1000,
     );
@@ -428,17 +946,20 @@ describe("the approved dedicated Tailscale inventory client", () => {
     expect(transport.reference()).toBeNull();
   });
 
-  it("restores a verified selection and deletes the owned synthetic client after restart", async () => {
+  it("SCR-50 requires fresh inventory opt-in after restart until a protected grant exists", async () => {
     const folder = mkdtempSync(join(tmpdir(), "synthetic-tailnet-provider-"));
     try {
       const deleted: string[] = [];
       const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
-      const send = async (_url: string, init: RequestInit) =>
-        init.method === "POST"
+      let sends = 0;
+      const send = async (_url: string, init: RequestInit) => {
+        sends++;
+        return init.method === "POST"
           ? new Response(
               '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":60,"scope":"devices:core:read"}',
             )
           : new Response('{"devices":[]}');
+      };
       const store = new TailnetClientStore(folder);
       const first = createTailnetProvider(
         new TailnetProtectedTransport(keys, send, copy),
@@ -463,7 +984,11 @@ describe("the approved dedicated Tailscale inventory client", () => {
         () => 1000,
         new TailnetClientStore(folder),
       );
-      expect((await next.resume()).kind).toBe("success");
+      const beforeResume = sends;
+      expect((await next.resume()).kind).toBe("unavailable");
+      expect(sends).toBe(beforeResume);
+      expect(next.inventory.selection()).toBeNull();
+      expect((await next.enable("T1234CNTRL")).kind).toBe("success");
       expect(next.inventory.selection()?.namespace).toBe("T1234CNTRL");
       expect(await next.remove()).toBe(true);
       expect(deleted).toEqual([record.keyRef]);
@@ -561,7 +1086,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
     expect(provider.inventory.selection()).toBeNull();
   });
 
-  it("forgets the previous client when its replacement is invalid", async () => {
+  it("retains the previous client when its replacement is invalid", async () => {
     const transport = new TailnetProtectedTransport(
       syntheticKeys(),
       async () => {
@@ -576,27 +1101,44 @@ describe("the approved dedicated Tailscale inventory client", () => {
         readOnlyClient: true,
       }),
     ).toBe(true);
+    const previous = transport.reference();
     const replacement = Buffer.from("replacement-secret");
     expect(
       await transport.setDedicatedClient({ id: "", secret: replacement, readOnlyClient: true }),
     ).toBe(false);
-    expect(transport.reference()).toBeNull();
+    expect(transport.reference()).toBe(previous);
     expect(replacement.every((byte) => byte === 0)).toBe(true);
+    if (!previous) throw new Error("The synthetic client was not saved");
+    const reused = Buffer.from("replacement-secret");
+    expect(
+      await transport.setDedicatedClient({
+        id: "replacement-client",
+        secret: reused,
+        readOnlyClient: true,
+        ref: previous,
+      }),
+    ).toBe(false);
+    expect(transport.reference()).toBe(previous);
+    expect(reused.every((byte) => byte === 0)).toBe(true);
   });
 
   it("does not retain a client when inventory is disabled during client setup", async () => {
-    const keys = syntheticKeys();
-    let finish!: (ref: string | undefined) => void;
+    const deleted: string[] = [];
+    const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
+    const keep = keys.keepHidden;
+    let finish!: () => void;
     let signal!: () => void;
     const entered = new Promise<void>((resolve) => {
       signal = resolve;
     });
-    keys.keepHidden = async ({ value }) => {
-      value.fill(0);
-      return new Promise((resolve) => {
-        finish = resolve;
-        signal();
-      });
+    const held = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    keys.keepHidden = async (input) => {
+      const reference = await keep(input);
+      signal();
+      await held;
+      return reference;
     };
     const transport = new TailnetProtectedTransport(
       keys,
@@ -613,9 +1155,10 @@ describe("the approved dedicated Tailscale inventory client", () => {
     });
     await entered;
     await provider.disable();
-    finish("synthetic-ref");
+    finish();
     expect(await pending).toBe(false);
     expect(transport.reference()).toBeNull();
+    expect(deleted).toEqual(["synthetic-reserved-1"]);
   });
 
   it("refuses a different destination and stops queued setup after removal", async () => {

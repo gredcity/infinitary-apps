@@ -124,6 +124,37 @@ async function fixture() {
 }
 
 describe("protected recovery restore", () => {
+  it("SCR-50 preserves owned sign-ins through authenticated recovery", async () => {
+    const f = await fixture();
+    const owners = ["google-sign-in", "mcp-sign-in", "tailscale-inventory-client"] as const;
+    for (const owner of owners) {
+      await f.owner.putSecret(owner, "Synthetic sign-in", Buffer.from("synthetic-secret"), {
+        discoverable: false,
+        consumer: owner,
+      });
+    }
+    let files: RecoveryFiles | undefined;
+    expect(
+      await f.owner.backupRecovery(async (output) => {
+        files = { archive: Buffer.from(output.archive), key: Buffer.from(output.key) };
+        return "saved";
+      }),
+    ).toBe("saved");
+    if (!files) throw new Error("No synthetic recovery backup");
+    expect(await f.owner.restoreRecovery(files, () => f.requests.pauseForRecovery())).toBe(
+      "restored",
+    );
+    const restored = await ProtectedSecrets.open(f.options);
+    const entries = await restored.metadata();
+    for (const owner of owners) {
+      expect(entries.find((entry) => entry.ref === owner)).toMatchObject({
+        ref: owner,
+        discoverable: false,
+        consumer: owner,
+      });
+    }
+  });
+
   it("a retired coordinator's discovery returns no entries instead of using destroyed keys", async () => {
     const f = await fixture();
     await f.owner.putSecret("calendar", "Calendar", Buffer.from(TOKEN), { discoverable: true });

@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "Deklarierte Reservierungen: {count}",
+  "resourceDashboardHoldsStale": "Deklarierte Reservierungen nicht verfügbar oder veraltet",
+  "resourceDashboardInventoryError": "Das Tailscale-Inventar konnte nicht gelesen werden.",
+  "resourceDashboardInventoryStale": "Das Tailscale-Inventar ist nicht mehr aktuell.",
+  "resourceDashboardInventoryUnknown": "Einige Tailscale-Verbindungszustände sind unbekannt.",
+  "resourceDashboardMeasured": "Gemessen: {cpu} % CPU · {memory} / {total} GB Speicher",
+  "resourceDashboardMemoryUnknown": "Gemessen: {cpu} % CPU · Speicher nicht verfügbar",
+  "resourceDashboardNoMatches": "Keine passenden Computer.",
+  "resourceDashboardPartial": "Der Computer des ersten Offiziers und gekoppelte Computer werden angezeigt. Netzwerkabdeckung und Gesamtkapazität sind unvollständig.",
+  "resourceDashboardSearch": "Computer suchen",
+  "resourceDashboardTitle": "Ressourcen",
+  "resourceDashboardUnavailable": "Messung nicht verfügbar",
+  "resourceReportingNoRun": "Starte die Arbeit auf diesem Computer, bevor du die Berechtigung zur Ressourcenmeldung änderst.",
+  "resourceReportingPermissionOff": "Die Berechtigung zur Ressourcenmeldung ist für diesen Computer deaktiviert.",
+  "resourceReportingPermissionOn": "Die Berechtigung zur Ressourcenmeldung ist für diesen Computer aktiviert."
+}

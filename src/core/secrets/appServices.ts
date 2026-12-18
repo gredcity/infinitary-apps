@@ -1,13 +1,10 @@
 import { type BrokeredUse, type SecretBroker, validBrokeredUse } from "./brokers";
+import { isProgramKey } from "./ownership";
 import type { ProtectedSecrets } from "./protected";
 import { newReference } from "./references";
 import type { SecretRequests, UseReceipt, UseState } from "./requests";
 import { type SignInOwner, signInOwnerSchema } from "./signInOwner";
 import type { VaultEntry } from "./vault";
-
-function isProgramKey(entry: VaultEntry): boolean {
-  return !entry.discoverable && entry.forProgram === true && entry.consumer === undefined;
-}
 
 /** What an app service's use reads of Secrets' protected owner (`SecretsSettings`' own). */
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -262,7 +259,9 @@ export class SecretAppServices {
     try {
       const owner = await this.host.ready();
       if (!owner) return false;
-      const current = (await owner.protected.metadata()).find((entry) => entry.ref === ref);
+      const entries = await owner.protected.completeMetadata();
+      if (!entries) return false;
+      const current = entries.find((entry) => entry.ref === ref);
       if (!current) return true;
       if (!belongs(current)) return false;
       return await owner.protected.forgetSecret(ref, current.version, current.revision);

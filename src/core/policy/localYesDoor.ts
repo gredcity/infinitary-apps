@@ -30,6 +30,7 @@ const BODY_MAX = 4096;
 export type LocalYesDoorOptions = {
   folder: string;
   yes: LocalYes;
+  resourceReporting?: { state(): { enabled: boolean }; set(enabled: boolean): { enabled: boolean } };
   /** The running process whose descendants are the crew's; this one unless a test names another. */
   appPid?: number;
   /** A crewmate shell's group while its task is open, where this computer keeps them. */
@@ -115,6 +116,20 @@ export class LocalYesDoorServer {
       return;
     }
     const { yes } = this.options;
+    if (asked.verb === "resource-reporting") {
+      const reporting = this.options.resourceReporting;
+      if (!reporting) {
+        send(403, { ok: false, refused: "Resource reporting is not available on this computer." });
+        return;
+      }
+      try {
+        const state = asked.enabled === undefined ? reporting.state() : reporting.set(asked.enabled);
+        send(200, { ok: true, state: yes.state(), answered: 0, resourceReporting: { enabled: state.enabled } });
+      } catch {
+        send(500, { ok: false, refused: "Resource reporting could not be changed." });
+      }
+      return;
+    }
     if (asked.verb === "update") {
       const verdict = this.options.update?.(asked.to) ?? { allowed: true as const };
       send(200, {

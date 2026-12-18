@@ -2,7 +2,10 @@ export function parseTailnetToken(
   body: string,
   now: number,
 ): { value: string; expires: number } | null {
-  if (body.includes("\\") || (body.match(/"scope"\s*:/g)?.length ?? 0) > 1) return null;
+  if (body.includes("\\")) return null;
+  for (const field of ["scope", "access_token", "token_type", "expires_in"]) {
+    if ((body.match(new RegExp(`"${field}"\\s*:`, "g"))?.length ?? 0) > 1) return null;
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);

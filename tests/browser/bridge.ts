@@ -82,6 +82,10 @@ export function fakeBridge(answers: Answers = {}): FakeBridge {
       // "A yes on this computer"); a computer that runs no work for another keeps none.
       if (channel === "inf:local-yes:work-get" && !table.has(channel))
         return { state: null, failed: false };
+      if (channel === "inf:tailnet:setup-status" && !table.has(channel))
+        return { available: false, configured: false, enabled: false };
+      if (channel === "inf:tailnet:inventory" && !table.has(channel))
+        return { status: "unavailable", devices: [] };
       if (!table.has(channel)) {
         unanswered.push(channel);
         throw new Error(`The browser test gave no answer for ${channel}`);

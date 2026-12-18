@@ -15,6 +15,19 @@ import {
 import { updateInstallOptionsSchema, updateLetGoSchema, updateWorkSchema } from "../update";
 import { type ChannelDeclaration, okSchema } from "./common";
 
+export const tailnetSetupInputSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("configure"),
+    clientId: z.string().min(1).max(256),
+    secret: z.string().min(1).max(4096),
+    dedicated: z.literal(true),
+  }),
+  z.strictObject({ kind: z.literal("enable"), network: z.string().min(1).max(1024) }),
+  z.strictObject({ kind: z.literal("disable") }),
+  z.strictObject({ kind: z.literal("remove") }),
+]);
+export type TailnetSetupInput = z.infer<typeof tailnetSetupInputSchema>;
+
 /** A built-in runbook's read-only copy, or the folder of the captain's own. */
 export const runbookFolderRequestSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("personal") }),
@@ -153,6 +166,43 @@ export const ownWindowChannels = {
    * The same, for the work this computer runs for another first mate: its
    * window reads and answers that run's yes through the run's own door.
    */
+  "inf:tailnet:inventory": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.strictObject({
+      status: z.enum(["unavailable", "error", "current", "stale"]),
+      total: z.number().int().nonnegative().optional(),
+      online: z.number().int().nonnegative().optional(),
+      unknown: z.number().int().nonnegative().optional(),
+      lastSuccess: z.number().optional(),
+      devices: z.array(
+        z.strictObject({
+          nodeId: z.string(),
+          name: z.string(),
+          connectedToControl: z.boolean().nullable(),
+          lastSeen: z.string().nullable(),
+          os: z.string().nullable(),
+        }),
+      ),
+    }),
+  },
+  "inf:tailnet:setup-status": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.strictObject({
+      available: z.boolean(),
+      configured: z.boolean(),
+      enabled: z.boolean(),
+    }),
+  },
+  "inf:tailnet:setup": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([tailnetSetupInputSchema]),
+    response: z.boolean(),
+  },
   "inf:local-yes:work-get": {
     effect: "read",
     surface: "host",
@@ -178,6 +228,7 @@ export const ownWindowPushes = {
   "inf:local-yes": { payload: localYesStateSchema, surface: "core" },
   // The yes of the work this computer runs, whole, after every change its window reads.
   "inf:local-yes:work": { payload: localYesWorkStateSchema, surface: "host" },
+  "inf:tailnet:changed": { payload: z.null(), surface: "host" },
   // One thing a first mate a command started asks of the window opened
   // beside it; the window answers with `inf:own-window:answer`.
   "inf:own-window:ask": { payload: ownWindowAskedSchema, surface: "core" },

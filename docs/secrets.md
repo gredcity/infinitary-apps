@@ -596,6 +596,9 @@ A replacement under an existing reference checks its owner, program marker and e
 The journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
 A sign-in adapter naming even one hidden sign-in with another or unknown owner gets `unavailable` before any decision, read permission or delivery.
 An earlier integration entry with no owner remains readable as metadata but cannot authorize a sign-in; the person can remove the connection and set it up again.
+A Google client file kept again gets a fresh owned reference even when its client ID is unchanged.
+A new MCP connection keeps fresh sign-in references; signing in again can reuse its app secret, so an ownerless app secret requires removing and setting up that connection again.
+The ownerless entries remain in Secrets rather than being claimed or forgotten by either service.
 Neither a saved reference nor a label establishes ownership.
 An undeclared broker, a declaring broker naming only a crew-visible secret or a program key, and every crewmate run keep their ordinary decision checks.
 Signing out where the sign-in was made withdraws the consent: the service forgets its hidden entry.

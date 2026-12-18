@@ -887,15 +887,19 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     if (!id.trim()) throw new Error("A Google client needs its client id.");
     if (!options.keys.shown()) throw new Error(NO_SECRETS);
     const earlier = clients.read();
-    // The same client's new secret replaces the old in place; another client gets its own entry.
+    // A legacy reference cannot establish ownership, even for the same client ID.
     const ref = await options.keys.keepHidden({
       consumer: GOOGLE_BROKER,
-      ...(earlier?.id === id ? { ref: earlier.secret } : {}),
       label: CLIENT_LABEL,
       value: secret,
     });
     if (!ref) throw new Error(SECRETS_LOCKED);
-    clients.write({ id, secret: ref });
+    try {
+      clients.write({ id, secret: ref });
+    } catch (error) {
+      await options.keys.forgetHidden(ref, GOOGLE_BROKER);
+      throw error;
+    }
     if (earlier && earlier.secret !== ref)
       await options.keys.forgetHidden(earlier.secret, GOOGLE_BROKER);
     // A sign-in made with the client just replaced can no longer renew: say so

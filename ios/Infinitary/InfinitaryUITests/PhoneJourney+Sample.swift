@@ -134,6 +134,8 @@ extension PhoneJourney {
         XCTAssertTrue(devices.waitForPresence(timeout: 10), app.debugDescription); tapOnPhone(devices)
         XCTAssertTrue(app.staticTexts[pad ? "This iPad" : "This phone"]
             .waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Resources"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Reading unavailable"].waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.otherElements["push-section"].exists, "The sample asks for no notifications: \(app.debugDescription)")
         closeComputerDetails()
         try await pressPhoneKey("i", modifiers: .command, in: app)

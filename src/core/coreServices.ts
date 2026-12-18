@@ -27,6 +27,8 @@ import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { ComputerPort } from "./computers/computers";
+import type { PrivateResourceReports } from "./computers/privateResourceReports";
+import type { TailnetInventory } from "./computers/tailnetInventory";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -50,6 +52,7 @@ import type { FreezeRecorder } from "./freeze/freezeRecorder";
 import type { StepRunner } from "./freeze/passSteps";
 import type { HomeImages } from "./image/homeImages";
 import type { Inbox, IntegrationsService, SavedOutsideData } from "./integrations";
+import type { TailnetProvider } from "./integrations/tailnetProvider";
 import type { JobManager } from "./jobs/jobManager";
 import type { KnowledgeService } from "./knowledge/knowledgeService";
 import type { ServedModels } from "./models/servedModels";
@@ -262,6 +265,10 @@ export type CoreServices = {
   forges: ForgeSignIns;
   /** Integrations (docs/integrations.md): the one writer over userData/integrations/. */
   integrations: IntegrationsService;
+  privateResourceReports: PrivateResourceReports;
+  tailnet: TailnetProvider;
+  tailnetInventory: TailnetInventory;
+  stopTailnetInventory: () => void;
   /** The inbox integration's door, key and receipts (docs/integrations.md, "The inbox"). */
   integrationInbox: Inbox;
   /** Trusted Secrets controls; only its closed command facade reaches a crewmate. */

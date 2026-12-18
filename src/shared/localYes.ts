@@ -120,6 +120,7 @@ export const localYesDoorRequestSchema = z.discriminatedUnion("verb", [
   }),
   z.object({ verb: z.literal("end"), device: nameSchema.optional() }),
   z.object({ verb: z.literal("state") }),
+  z.object({ verb: z.literal("resource-reporting"), enabled: z.boolean().optional() }).strict(),
   /**
    * The home's update over Remote Login, to `to`, asks the yes here as its
    * order over the connection does; the run names the home and this
@@ -134,6 +135,7 @@ export const localYesDoorAnswerSchema = z.union([
     ok: z.literal(true),
     state: localYesStateSchema,
     answered: z.number().int(),
+    resourceReporting: z.object({ enabled: z.boolean() }).strict().optional(),
     /** An update's wait or refusal (`update`); absent when it may run. */
     refusal: localYesRefusalSchema.optional(),
   }),

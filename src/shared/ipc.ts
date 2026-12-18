@@ -54,7 +54,7 @@ import { shellPreferencesSchema } from "./preferences";
 import { authNoticeSchema, authPromptSchema } from "./providers";
 import { quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
-import { computerResourcesSchema } from "./resources";
+import { computerResourcesSchema, privateResourceReportsSchema } from "./resources";
 import { sharingViewSchema } from "./sharing";
 import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
@@ -434,6 +434,7 @@ export const pushContract = {
   "inf:computers:presence": { payload: z.array(computerPresenceSchema), surface: "core" },
   "inf:devices": { payload: z.array(deviceViewSchema), surface: "core" },
   "inf:computers:resources": { payload: computerResourcesSchema, surface: "core" },
+  "inf:devices:private-resources": { payload: privateResourceReportsSchema, surface: "core" },
   // Where devices find this Mac, whole, after it reads differently - the
   // captain's choice, or this Mac's network moving (docs/devices.md).
   "inf:devices:addresses": { payload: deviceAddressesSchema, surface: "core" },

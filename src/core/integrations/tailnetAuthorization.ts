@@ -43,6 +43,7 @@ export class TailnetAuthorization {
   constructor(
     private readonly transport: TailnetSyntheticTransport,
     private readonly now: () => number,
+    private readonly onDenied: () => void = () => {},
   ) {
     this.inventory = new TailnetInventoryController((namespace) => this.fetchCurrent(namespace));
   }
@@ -53,14 +54,23 @@ export class TailnetAuthorization {
     this.inventory.replaceVerified(null);
   }
 
-  async optIn(namespace: string, credential: string): Promise<TailnetInventoryResult> {
+  private deny(): void {
+    this.onDenied();
     this.revoke();
-    if (!validApiTailnetId(namespace) || !credential) return this.unavailable();
+  }
+
+  async optIn(
+    namespace: string,
+    credential: string,
+    current: () => boolean = () => true,
+  ): Promise<TailnetInventoryResult> {
+    this.revoke();
+    if (!current() || !validApiTailnetId(namespace) || !credential) return this.unavailable();
     const pending = { namespace, credential, revision: randomUUID() };
     this.pending = pending;
     try {
-      const body = await this.fetchCurrent(namespace);
-      if (this.pending !== pending) return this.unavailable();
+      const body = await this.fetchCurrent(namespace, current);
+      if (this.pending !== pending || !current()) return this.unavailable();
       const devices = parseTailnetDevices(body);
       if (!devices) return { kind: "error", reason: "invalid-inventory" };
       this.inventory.replaceVerified(namespace);
@@ -74,9 +84,12 @@ export class TailnetAuthorization {
     }
   }
 
-  private async fetchCurrent(namespace: string): Promise<unknown> {
+  private async fetchCurrent(
+    namespace: string,
+    current: () => boolean = () => true,
+  ): Promise<unknown> {
     const pending = this.pending;
-    if (!pending || pending.namespace !== namespace) throw new Error();
+    if (!current() || !pending || pending.namespace !== namespace) throw new Error();
     let token = this.token;
     if (!token || token.revision !== pending.revision || token.expires <= this.now()) {
       try {
@@ -86,7 +99,7 @@ export class TailnetAuthorization {
           form: { grant_type: "client_credentials", scope: SCOPE },
           redirect: "error",
         });
-        if (this.pending !== pending) throw new Error();
+        if (this.pending !== pending || !current()) throw new Error();
         if (
           response.redirected ||
           (response.status >= 400 && response.status < 500 && response.status !== 429)
@@ -98,10 +111,11 @@ export class TailnetAuthorization {
         token = { ...parsed, revision: pending.revision };
         this.token = token;
       } catch (error) {
-        if (this.pending === pending && error instanceof AuthorizationDenied) this.revoke();
+        if (this.pending === pending && error instanceof AuthorizationDenied) this.deny();
         throw error;
       }
     }
+    if (!current()) throw new Error();
     const response = await this.transport.list({
       url: `${ORIGIN}/api/v2/tailnet/${encodeURIComponent(namespace)}/devices`,
       bearer: token.value,
@@ -111,11 +125,12 @@ export class TailnetAuthorization {
       this.pending === pending &&
       (response.redirected || response.status === 401 || response.status === 403)
     ) {
-      this.revoke();
+      this.deny();
       throw new AuthorizationDenied();
     }
     if (
       this.pending !== pending ||
+      !current() ||
       this.token !== token ||
       token.expires <= this.now() ||
       response.status !== 200 ||

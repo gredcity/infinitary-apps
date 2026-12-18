@@ -21,6 +21,7 @@ import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { type Computer, homeCopyKeeper, type SignInsNow } from "./computers/computers";
 import { startHomeComputerPort } from "./computers/homeComputerPort";
+import { PrivateResourceReports } from "./computers/privateResourceReports";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -579,6 +580,10 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
+  const privateResourceReports = new PrivateResourceReports(workDevices);
+  privateResourceReports.subscribe(() =>
+    emit("inf:devices:private-resources", privateResourceReports.view()),
+  );
   budgetCopies = () => deviceSignIns.view().flatMap((computer) => budgetCopiesOf(computer.signIns));
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
@@ -719,6 +724,9 @@ export async function createServices(
   // Integrations (docs/integrations.md): every binding, the inbox and the asks.
   const {
     integrations,
+    tailnet,
+    tailnetInventory,
+    stopTailnetInventory,
     inbox: integrationInbox,
     panelAsks,
     outsideReads,
@@ -1548,6 +1556,9 @@ export async function createServices(
     workspace,
     forges: forgeSignIns,
     integrations,
+    tailnet,
+    tailnetInventory,
+    stopTailnetInventory,
     integrationInbox,
     secrets,
     secretBrings,
@@ -1573,6 +1584,7 @@ export async function createServices(
     sshConnections,
     resetFarewells,
     workDevices,
+    privateResourceReports,
     computerResources,
     computerResourceFeed,
     loadLine,

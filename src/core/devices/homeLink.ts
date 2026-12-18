@@ -278,7 +278,11 @@ export type HomeLinkOptions = {
    * What the home asks this device (a computer that runs work, its orders):
    * the answer, or a refusal thrown. Absent, every request is refused.
    */
-  onInvoke?: (channel: string, args: unknown) => Promise<unknown>;
+  onInvoke?: (
+    channel: string,
+    args: unknown,
+    session: { current(): boolean; guard(check: () => boolean): void },
+  ) => Promise<unknown>;
   /**
    * At each welcome, before its state says the home is in reach again: how
    * it catches up, and for a replay how many pushes it missed, so a view
@@ -1152,13 +1156,26 @@ export class HomeLink {
     socket: WebSocket,
     frame: Extract<HomeFrame, { t: "invoke" }>,
   ): Promise<void> {
+    const welcome = this.welcomes;
+    const checks: (() => boolean)[] = [];
+    const current = () =>
+      this.open === socket &&
+      this.socket === socket &&
+      this.welcomes === welcome &&
+      socket.readyState === socket.OPEN;
     let outcome:
       | { ok: true; value: unknown }
       | { ok: false; error: string; refusal?: LocalYesRefusalShape };
     try {
       if (!this.options.onInvoke)
         throw new Error(`${frame.channel} is not a request this device answers.`);
-      outcome = { ok: true, value: await this.options.onInvoke(frame.channel, frame.args) };
+      outcome = {
+        ok: true,
+        value: await this.options.onInvoke(frame.channel, frame.args, {
+          current,
+          guard: (check) => checks.push(check),
+        }),
+      };
     } catch (error) {
       // A wait for this computer's own person is typed, so the home reads it by its kind (`local-yes`).
       const refusal = localYesRefusalOf(error);
@@ -1170,6 +1187,14 @@ export class HomeLink {
     }
     // An answer for a connection that went is dropped: the home asks again.
     if (socket.readyState !== socket.OPEN) return;
+    if (outcome.ok && checks.length) {
+      try {
+        if (!current() || checks.some((check) => !check()))
+          outcome = { ok: false, error: "The request is no longer authorized." };
+      } catch {
+        outcome = { ok: false, error: "The request is no longer authorized." };
+      }
+    }
     let text: string;
     try {
       text = JSON.stringify({ t: "result", id: frame.id, ...outcome });

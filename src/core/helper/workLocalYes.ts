@@ -1,5 +1,6 @@
 import { COMPUTER } from "@shared/deviceNames";
 import { UNKNOWN_VERSION } from "@shared/localYes";
+import type { ResourceReporting } from "../computers/resourceReporting";
 import { computerName } from "../devices/computerName";
 import type { HostNotifications } from "../host";
 import { ShellGroups } from "../placed/shellGroups";
@@ -9,6 +10,7 @@ import { localYesNotices } from "../policy/localYesNotices";
 
 export type WorkLocalYesOptions = {
   dataDir: string;
+  resourceReporting?: ResourceReporting;
   /** Whether this computer's own policy sets `requireLocalApproval` now. */
   required: () => boolean;
   now?: () => number;
@@ -52,6 +54,7 @@ export function startWorkLocalYes(options: WorkLocalYesOptions): {
   const door = new LocalYesDoorServer({
     folder: options.dataDir,
     yes,
+    ...(options.resourceReporting ? { resourceReporting: options.resourceReporting } : {}),
     crewShell: (group) => shellGroups.of(group),
     // The home's update over Remote Login asks as its update order over the connection does.
     update: (to) => {

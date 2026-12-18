@@ -60,6 +60,7 @@ export const helperWords = {
     "  join <link>   join with the link in a command from Infinitary (asks you first)",
     "  run           stay in reach of Infinitary and take its work",
     "  status        say what this user has joined, and any device that asks for a yes here",
+    "  resources on|off|status  change or read this computer's resource reporting permission",
     "  allow [name]  let the device that asks, or the one so named, drive this computer",
     "  allow --update [name]  let the update it asks for run here, once",
     "  end [name]    end the yes given to the device so named, or every yes",

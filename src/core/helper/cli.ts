@@ -322,6 +322,7 @@ function readLine(stdin: NodeJS.ReadableStream, signal?: AbortSignal): Promise<s
 /** The commands that open the work folder. */
 const FOLDER_COMMANDS: ReadonlySet<string> = new Set([
   "status",
+  "resources",
   "allow",
   "end",
   "join",
@@ -457,6 +458,25 @@ async function runCommand(
       if (rest.length > 0) break;
       io.say([...helperStatus(place.dataDir), ...localYesStatus(place.dataDir)]);
       return 0;
+    case "resources": {
+      if (rest.length !== 1 || !["on", "off", "status"].includes(rest[0] ?? "")) break;
+      const enabled = rest[0] === "status" ? undefined : rest[0] === "on";
+      const answer = await askDoor(place.dataDir, { verb: "resource-reporting", ...(enabled === undefined ? {} : { enabled }) });
+      if (!answer) {
+        io.say([m.resourceReportingNoRun()]);
+        return 1;
+      }
+      if (!answer.ok) {
+        io.say([answer.refused]);
+        return 1;
+      }
+      if (!answer.resourceReporting) {
+        io.say([m.resourceDashboardUnavailable()]);
+        return 1;
+      }
+      io.say([answer.resourceReporting.enabled ? m.resourceReportingPermissionOn() : m.resourceReportingPermissionOff()]);
+      return 0;
+    }
     // The person here answers the yes this computer's policy asks for
     // (docs/managed-policy.md, "A yes on this computer"), through the
     // running work's door, which refuses a program the crew started.

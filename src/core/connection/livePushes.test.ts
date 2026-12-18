@@ -139,6 +139,45 @@ it("sends the computers' readings outside the numbering, and none to a phone", a
   ]);
 });
 
+it("SCR-50 sends private resource updates live without replaying withdrawn readings", async () => {
+  const at = await home();
+  const grant = await at.join();
+  const listing = await connectClient(await at.join(), { changes: ["private-resource-reporting"] });
+  const older = await connectClient(await at.join(), { changes: [] });
+  const first = await connectClient(grant, { changes: ["private-resource-reporting"] });
+  changed(at.events);
+  await first.push(() => true);
+  const cursor = first.cursor();
+  await first.close();
+  const report = [
+    {
+      deviceId: "workstation",
+      report: {
+        status: "sampled" as const,
+        sampleMs: 250,
+        logicalCpus: 8,
+        idleFraction: 0.625,
+        memoryTotalBytes: 16000000000,
+        memoryUsedBytes: 6000000000,
+      },
+    },
+  ];
+  at.events.emit("inf:devices:private-resources", report);
+  at.events.emit("inf:devices:private-resources", []);
+  changed(at.events);
+  await listing.push((push) => push.seq === cursor.seq + 1);
+  await older.push((push) => push.seq === cursor.seq + 1);
+  expect(listing.lives).toEqual([
+    { channel: "inf:devices:private-resources", payload: report },
+    { channel: "inf:devices:private-resources", payload: [] },
+  ]);
+  expect(older.lives).toEqual([]);
+  const back = await connectClient(grant, { changes: ["private-resource-reporting"], cursor });
+  expect(back.welcome.catchUp).toBe("replay");
+  expect(back.pushes.map((push) => push.channel)).toEqual(["inf:models:changed"]);
+  expect(back.lives).toEqual([]);
+});
+
 // INF-5446: a card's unsent picks and words follow the captain between windows; each change the
 // home takes goes to every window that lists the change, outside the numbering.
 it("sends a card's draft live to a window whose hello lists the change, and none to one that does not", async () => {

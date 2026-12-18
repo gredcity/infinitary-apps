@@ -30,7 +30,7 @@ import {
   SAVED_DATA_REFUSAL_TITLE,
   UnsupportedSavedDataError,
 } from "@core/storage/savedDataCompatibility";
-import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
+import { keepRecordBeforeSourceRun, sourceRunCopyWarning } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
@@ -1286,10 +1286,7 @@ export async function startApp(
       if (sourceOnOwnData && !besideRun) {
         try {
           const kept = keepRecordBeforeSourceRun(dataDir);
-          if (kept)
-            console.warn(
-              `[data folder] Kept a copy of your saved record from before this source run in ${kept}. To go back, quit Infinitary and copy its files back into ${dataDir}.`,
-            );
+          if (kept) console.warn(sourceRunCopyWarning(kept, dataDir));
         } catch (error) {
           console.warn(
             `[data folder] Could not keep a copy of your saved record: ${(error as Error).message}`,

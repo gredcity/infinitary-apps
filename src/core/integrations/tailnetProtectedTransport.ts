@@ -18,51 +18,59 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
   private generation = 0;
   private listUrl: string | null = null;
   private issuedBearer: string | null = null;
-  private readonly pending = new Map<string, { client: Client; generation: number }>();
+  private readonly pending = new Map<
+    string,
+    { client: Client; generation: number; controller: AbortController }
+  >();
+  private readonly active = new Set<AbortController>();
 
   constructor(
     private readonly keys: IntegrationKeys,
     private readonly send: (url: string, init: RequestInit) => Promise<Response>,
     private readonly copy: { label: string; operation: string; result: string; reason: string },
+    private readonly timeoutMs = 10_000,
   ) {
-    const broker = httpSecretBroker({
-      id: BROKER,
-      label: copy.label,
-      signIn: true,
-      resolve: (input) => {
-        if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
-        const ticket = input.ticket;
-        if (typeof ticket !== "string") return undefined;
-        const held = this.pending.get(ticket);
-        if (!held || this.client !== held.client || this.generation !== held.generation)
-          return undefined;
-        const client = held.client;
-        return {
-          url: TOKEN_URL,
-          method: "POST",
-          headers: { accept: "application/json" },
-          form: {
-            client_id: client.id,
-            grant_type: "client_credentials",
-            scope: "devices:core:read",
-          },
-          credentials: {
-            client: { ref: client.ref, delivery: { kind: "form", name: "client_secret" } },
-          },
-          operation: copy.operation,
-          read: false,
-          result: copy.result,
-        };
-      },
-      send,
-    });
+    const brokerFor = (signal?: AbortSignal) =>
+      httpSecretBroker({
+        id: BROKER,
+        label: copy.label,
+        signIn: true,
+        resolve: (input) => {
+          if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
+          const ticket = input.ticket;
+          if (typeof ticket !== "string") return undefined;
+          const held = this.pending.get(ticket);
+          if (!held || this.client !== held.client || this.generation !== held.generation)
+            return undefined;
+          const client = held.client;
+          return {
+            url: TOKEN_URL,
+            method: "POST",
+            headers: { accept: "application/json" },
+            form: {
+              client_id: client.id,
+              grant_type: "client_credentials",
+              scope: "devices:core:read",
+            },
+            credentials: {
+              client: { ref: client.ref, delivery: { kind: "form", name: "client_secret" } },
+            },
+            operation: copy.operation,
+            read: false,
+            result: copy.result,
+          };
+        },
+        send: (url, init) => send(url, { ...init, signal }),
+      });
     keys.registerBroker({
-      ...broker,
+      ...brokerFor(),
       prepare: async (input) => {
         const ticket =
           input && typeof input === "object" && !Array.isArray(input) ? input.ticket : undefined;
         if (typeof ticket !== "string") return undefined;
-        const prepared = await broker.prepare(input);
+        const held = this.pending.get(ticket);
+        if (!held) return undefined;
+        const prepared = await brokerFor(held.controller.signal).prepare(input);
         if (!prepared) return undefined;
         return {
           ...prepared,
@@ -77,48 +85,92 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
     });
   }
 
+  private invalidate(): void {
+    ++this.generation;
+    for (const controller of this.active) controller.abort();
+  }
+
+  private async bounded<T>(work: (controller: AbortController) => Promise<T>): Promise<T> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    this.active.add(controller);
+    try {
+      const cancelled = new Promise<never>((_resolve, reject) => {
+        controller.signal.addEventListener(
+          "abort",
+          () => reject(new Error("Inventory request cancelled")),
+          { once: true },
+        );
+      });
+      return await Promise.race([cancelled, work(controller)]);
+    } finally {
+      clearTimeout(timer);
+      this.active.delete(controller);
+    }
+  }
+
   async setDedicatedClient(input: {
     id: string;
     secret: Buffer;
     readOnlyClient: true;
     ref?: string;
   }): Promise<boolean> {
-    const generation = ++this.generation;
+    this.invalidate();
+    const generation = this.generation;
     const previous = this.client;
-    this.client = null;
     this.listUrl = null;
     this.issuedBearer = null;
-    let ref: string | undefined;
     try {
-      if (previous && !(await this.keys.forgetHidden(previous.ref, BROKER))) return false;
       if (
         !input.id.trim() ||
         input.id !== input.id.trim() ||
+        input.id.length > 256 ||
         input.readOnlyClient !== true ||
         !input.secret.length ||
         !this.keys.shown()
       )
         return false;
-      ref = await this.keys.keepHidden({
-        consumer: BROKER,
-        label: this.copy.label,
-        value: input.secret,
-        ref: input.ref,
-      });
+      const ref = input.ref ?? (previous ? await this.reserveReference() : undefined);
+      if (previous && (!ref || ref === previous.ref)) return false;
+      const kept = await this.saveCandidate(input.id, input.secret, ref);
+      if (!kept) return false;
+      if (generation !== this.generation) {
+        await this.keys.forgetHidden(kept, BROKER);
+        return false;
+      }
+      if (
+        previous &&
+        previous.ref !== kept &&
+        !(await this.keys.forgetHidden(previous.ref, BROKER))
+      ) {
+        await this.keys.forgetHidden(kept, BROKER);
+        return false;
+      }
+      if (generation !== this.generation) {
+        await this.keys.forgetHidden(kept, BROKER);
+        return false;
+      }
+      this.client = { id: input.id, ref: kept };
+      return true;
     } finally {
       input.secret.fill(0);
     }
-    if (!ref) return false;
-    if (input.ref && ref !== input.ref) {
-      await this.keys.forgetHidden(ref, BROKER);
-      return false;
+  }
+
+  async saveCandidate(id: string, secret: Buffer, ref?: string): Promise<string | undefined> {
+    if (!id.trim() || id !== id.trim() || id.length > 256 || !secret.length || !this.keys.shown())
+      return undefined;
+    const kept = await this.keys.keepHidden({
+      consumer: BROKER,
+      label: this.copy.label,
+      value: secret,
+      ref,
+    });
+    if (kept && ref && kept !== ref) {
+      await this.keys.forgetHidden(kept, BROKER);
+      return undefined;
     }
-    if (generation !== this.generation) {
-      await this.keys.forgetHidden(ref, BROKER);
-      return false;
-    }
-    this.client = { id: input.id, ref };
-    return true;
+    return kept;
   }
 
   async reserveReference(): Promise<string | undefined> {
@@ -131,7 +183,7 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
 
   restoreClient(id: string, ref: string): boolean {
     if (!this.keys.shown() || !id || id !== id.trim() || !ref) return false;
-    ++this.generation;
+    this.invalidate();
     this.client = { id, ref };
     this.listUrl = null;
     this.issuedBearer = null;
@@ -139,7 +191,7 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
   }
 
   async removeClient(): Promise<boolean> {
-    ++this.generation;
+    this.invalidate();
     const previous = this.client;
     this.client = null;
     this.listUrl = null;
@@ -161,31 +213,37 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
     this.issuedBearer = null;
     const generation = this.generation;
     const ticket = randomUUID();
-    this.pending.set(ticket, { client, generation });
-    try {
-      const used = await this.keys.use({
-        id: randomUUID(),
-        reason: this.copy.reason,
-        broker: BROKER,
-        input: { ticket },
-      });
-      if (
-        this.client !== client ||
-        this.generation !== generation ||
-        used.state !== "completed" ||
-        !(used.result instanceof Response)
-      )
-        throw new Error();
-      const result = used.result;
-      const body = await result.text();
-      if (this.client !== client || this.generation !== generation) throw new Error();
-      if (result.status === 200 && !result.redirected) {
-        this.issuedBearer = parseTailnetToken(body, 0)?.value ?? null;
+    return this.bounded(async (controller) => {
+      this.pending.set(ticket, { client, generation, controller });
+      try {
+        const used = await this.keys.use({
+          id: randomUUID(),
+          reason: this.copy.reason,
+          broker: BROKER,
+          input: { ticket },
+        });
+        if (
+          controller.signal.aborted ||
+          this.client !== client ||
+          this.generation !== generation ||
+          used.state !== "completed" ||
+          !(used.result instanceof Response)
+        )
+          throw new Error();
+        const result = used.result;
+        const body = await result.text();
+        if (controller.signal.aborted || this.client !== client || this.generation !== generation)
+          throw new Error();
+        if (result.status === 200 && !result.redirected) {
+          this.issuedBearer = parseTailnetToken(body, 0)?.value ?? null;
+        }
+        return { status: result.status, redirected: result.redirected, body };
+      } finally {
+        this.pending.delete(ticket);
       }
-      return { status: result.status, redirected: result.redirected, body };
-    } finally {
+    }).finally(() => {
       this.pending.delete(ticket);
-    }
+    });
   }
 
   async list(
@@ -205,26 +263,33 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
       /\s/.test(input.bearer)
     )
       throw new Error();
-    const result = await this.send(input.url, {
-      method: "GET",
-      // i18n-exempt: HTTP authorization scheme, not display text
-      headers: { authorization: `Bearer ${input.bearer}`, accept: "application/json" },
-      redirect: "error",
-      credentials: "omit",
+    return this.bounded(async (controller) => {
+      const result = await this.send(input.url, {
+        method: "GET",
+        // i18n-exempt: HTTP authorization scheme, not display text
+        headers: { authorization: `Bearer ${input.bearer}`, accept: "application/json" },
+        redirect: "error",
+        credentials: "omit",
+        signal: controller.signal,
+      });
+      const body = await result.text();
+      if (
+        controller.signal.aborted ||
+        this.client !== client ||
+        this.generation !== generation ||
+        input.url !== this.listUrl ||
+        (input.bearer !== this.issuedBearer &&
+          !result.redirected &&
+          result.status !== 401 &&
+          result.status !== 403)
+      )
+        throw new Error();
+      return { status: result.status, redirected: result.redirected, body };
     });
-    const body = await result.text();
-    if (
-      this.client !== client ||
-      this.generation !== generation ||
-      input.bearer !== this.issuedBearer ||
-      input.url !== this.listUrl
-    )
-      throw new Error();
-    return { status: result.status, redirected: result.redirected, body };
   }
 
   clearNamespace(): void {
-    ++this.generation;
+    this.invalidate();
     this.listUrl = null;
     this.issuedBearer = null;
   }

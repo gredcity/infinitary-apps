@@ -596,6 +596,11 @@ describe("protected brokered delivery", () => {
     await f.backend.putSecret("crew-key", "Crew key", Buffer.from("crew-key-value"), {
       discoverable: true,
     });
+    await f.backend.putSecret("mixed-key", "Notes key", Buffer.from("mixed-key-value"), {
+      discoverable: false,
+      forProgram: true,
+      consumer: "google-sign-in",
+    });
     const use = (broker: string, id: string, ref: string): BrokeredUse => ({
       id,
       reason: "Start Notes with its keys",
@@ -603,6 +608,10 @@ describe("protected brokered delivery", () => {
       input: { ref },
     });
 
+    expect((await f.requests.broker(use("notes-server", "start-mixed", "mixed-key"))).state).toBe(
+      "unavailable",
+    );
+    expect(started).toEqual([]);
     const given = await f.requests.broker(use("notes-server", "start-1", "notes-key"));
     expect(await settled(f.requests, given.request)).toMatchObject({ state: "completed" });
     expect(started).toEqual([{ PATH: "/usr/bin:/bin", NOTES_KEY: KEY }]);

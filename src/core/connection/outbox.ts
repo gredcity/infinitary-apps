@@ -83,6 +83,7 @@ type Frame = {
   pieces: Piece[];
   /** A piece of it was written, so the rest goes next and nothing comes between. */
   begun: boolean;
+  beforeWrite?: () => boolean;
   about: FrameAbout | undefined;
   /** Its length in bytes, and whether that was more than one piece when it was sent. */
   bytes: number;
@@ -190,8 +191,8 @@ export class Outbox {
   }
 
   /** Sends an order that joined through `whenClear`, its bytes counted in `waitingOrder` too. */
-  sendOrder(text: string, done?: (error?: Error) => void): void {
-    this.write(text, true, done);
+  sendOrder(text: string, done?: (error?: Error) => void, beforeWrite?: () => boolean): void {
+    this.write(text, true, done, undefined, beforeWrite);
   }
 
   /**
@@ -232,6 +233,7 @@ export class Outbox {
     order: boolean,
     done?: (error?: Error) => void,
     about?: FrameAbout,
+    beforeWrite?: () => boolean,
   ): void {
     if (this.ws.readyState !== WebSocket.OPEN || this.ended) {
       const error = this.ended
@@ -244,6 +246,7 @@ export class Outbox {
     const frame: Frame = {
       pieces: this.piecesOf(data, order, done),
       begun: false,
+      ...(beforeWrite ? { beforeWrite } : {}),
       about,
       bytes: data.length,
       long: data.length > this.pieceSize(),
@@ -456,6 +459,24 @@ export class Outbox {
     while (this.queue.length && this.unanswered < this.window) {
       if (this.ws.readyState !== WebSocket.OPEN) return;
       const frame = this.queue[0] as Frame;
+      if (!frame.begun && frame.beforeWrite && !frame.beforeWrite()) {
+        this.queue.shift();
+        for (const piece of frame.pieces) {
+          this.counted(piece, -1);
+          if (piece.done)
+            queueMicrotask(() => piece.done?.(new Error("The order is no longer authorized.")));
+        }
+        for (const wait of this.awaited) {
+          if (wait.after === frame) {
+            delete wait.after;
+            wait.end = this.written;
+          }
+        }
+        const completed = this.awaited.filter((wait) => wait.end <= this.answered);
+        this.awaited = this.awaited.filter((wait) => wait.end > this.answered);
+        for (const wait of completed) wait.go(true);
+        continue;
+      }
       const piece = frame.pieces.shift() as Piece;
       frame.begun = true;
       if (!frame.pieces.length) this.queue.shift();

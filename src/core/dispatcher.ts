@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readHomeResource } from "./computers/homeResource";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
@@ -579,6 +580,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:folder:set": (path) => services.repos.setProjectsFolder(path),
 
     "inf:computers:resources": () => services.computerResourceFeed.read(),
+    "inf:devices:home-resource": () =>
+      readHomeResource(services.computerResources, services.computerLoads),
+    "inf:devices:private-resources": () => {
+      services.privateResourceReports.refreshAll();
+      return services.privateResourceReports.view();
+    },
     "inf:computers:presence": () => computerPresenceOf(services.computers.list()),
 
     // Devices and pairing (docs/devices.md): the link goes back to this
@@ -1476,6 +1483,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         actor.deviceId,
         request as InvokeRequest<"inf:work:sign-ins">[0],
       ) as InvokeResponse<C>;
+    if (channel === "inf:work:resource-reporting") {
+      const [permission] = parseInvokeRequest("inf:work:resource-reporting", rawArgs);
+      services.privateResourceReports.heard(
+        actor.deviceId,
+        permission.enabled,
+        permission.revision,
+      );
+      return { ok: true } as InvokeResponse<C>;
+    }
     if (channel === "inf:work:policy") {
       services.saidPolicies.heard(actor.deviceId, request as InvokeRequest<"inf:work:policy">[0]);
       return { ok: true } as InvokeResponse<C>;

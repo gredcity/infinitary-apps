@@ -4280,6 +4280,21 @@ resetKeysDetail	preset
 resetRunEnded		
 resetScreenKeeps		
 resetScreenKept		
+resourceDashboardHolds	count	
+resourceDashboardHoldsStale		
+resourceDashboardInventoryError		
+resourceDashboardInventoryStale		
+resourceDashboardInventoryUnknown		
+resourceDashboardMeasured	cpu,memory,total	
+resourceDashboardMemoryUnknown	cpu	
+resourceDashboardNoMatches		
+resourceDashboardPartial		
+resourceDashboardSearch		
+resourceDashboardTitle		
+resourceDashboardUnavailable		
+resourceReportingNoRun		
+resourceReportingPermissionOff		
+resourceReportingPermissionOn		
 restartNotCarriedOn	reason	
 riskBehavior		
 riskBehaviorHigh		
@@ -7097,9 +7112,37 @@ shellVoiceModelSize
 shellVoiceNotNow		
 shellVoiceOpenSettings		
 shellVoiceOpenWindowsSettings		
+sourceRunCopyKept	copy,folder	
 starAskButton		
 starAskLabel		
 starAskWords		
+tailnetClientId		
+tailnetClientSecret		
+tailnetConfirmConfigure		
+tailnetConfirmDisable		
+tailnetConfirmEnable		
+tailnetConfirmRemove		
+tailnetDedicated		
+tailnetDisable		
+tailnetEnable		
+tailnetLastSuccess	time	
+tailnetNetworkDevices		
+tailnetNetworkId		
+tailnetOffline		
+tailnetOnline		
+tailnetRemove		
+tailnetRestart		
+tailnetSaveClient		
+tailnetSearch		
+tailnetSecretLabel		
+tailnetSecretOperation		
+tailnetSecretReason		
+tailnetSecretResult		
+tailnetSetupFailed		
+tailnetSetupHelp		
+tailnetSetupTitle		
+tailnetUnknown		
+tailnetUnmatched		
 taskBacklogCrewStopped	until,why	
 taskBacklogReviewStopped	review,until,why	
 taskBacklogStartedOnReason	reason	

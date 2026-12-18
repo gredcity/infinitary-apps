@@ -332,6 +332,8 @@ Only the person at that computer answers:
 
 The door listens on a loopback port of its own and writes its port and a random key to `local-yes-door.json`, readable by this account alone, and like `infinitary-axi`'s (`docs/axi-commands.md`, "Never the crew's") it refuses a program the run started, directly or through programs it started, one in a crewmate shell's process group while its task is open, even once the run no longer counts it as its own (`ShellGroups`), and one whose caller it could not read.
 
+A work computer's person can read or change its separate resource-reporting permission with `work resources status`, `work resources on` and `work resources off`, through the same local caller-checked door. It defaults off, belongs to the current enrollment and home generation, and is removed when that computer joins or leaves a home. This permission is not the eight-hour local yes, and changing it alone neither starts resource sampling nor makes a remote report available.
+
 ## A refused change
 
 Every writer of a part a key turns off refuses with `PolicyLocked` (`src/shared/managedPolicy.ts`), which carries the key and a reason naming the organization and the setting, in the person's language.

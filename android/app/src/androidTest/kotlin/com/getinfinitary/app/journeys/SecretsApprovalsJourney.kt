@@ -110,6 +110,8 @@ class SecretsApprovalsJourney : SecretsJourney() {
         // Settings offers this phone's key when its Approves secret uses switch is turned on; the computer raises its
         // card with the code this phone shows.
         openDevices()
+        requireVisible(By.text("Resources"), "resource summary")
+        requireVisible(By.text("Reading unavailable"), "unavailable resource reading")
         val setUp = requireVisible(By.res("approval-switch"), "Approves secret uses")
         assertFalse("The switch starts off", setUp.isChecked)
         picture("secrets-settings")

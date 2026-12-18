@@ -1,0 +1,207 @@
+import { formatNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import { resourceDashboardReading } from "@shared/resourceDashboard";
+import {
+  type HomeResource,
+  type PrivateResourceReportsView,
+  RESOURCE_DEMAND_RENEW_MS,
+} from "@shared/resources";
+import { useEffect, useState } from "react";
+import { Button, Input } from "../design";
+import { SectionLabel } from "./settingRows";
+import { TailnetInventoryPanel } from "./TailnetInventoryPanel";
+
+type InventoryView =
+  | { status: "unavailable" | "error" }
+  | { status: "current" | "stale"; total: number; online: number; unknown: number };
+
+type ReadingView = {
+  cpuPercent: number;
+  memoryUsedBytes?: number;
+  memoryTotalBytes: number;
+  holds: number;
+};
+
+export function DeviceResources({
+  inventory,
+  reading,
+  computers = [],
+  onSelect,
+}: {
+  inventory?: InventoryView;
+  reading?: ReadingView;
+  computers?: readonly { id: string; name: string; selectable: boolean }[];
+  onSelect?: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [privateReports, setPrivateReports] = useState<PrivateResourceReportsView>([]);
+  const [homeResource, setHomeResource] = useState<HomeResource>();
+  useEffect(() => {
+    let current = true;
+    let generation = 0;
+    const read = () => {
+      const requested = ++generation;
+      void window.infinitary.devices
+        .homeResource()
+        .then((value) => {
+          if (current && generation === requested) setHomeResource(value);
+        })
+        .catch(() => {
+          if (current && generation === requested) setHomeResource(undefined);
+        });
+    };
+    const offFirstMates = window.infinitary.devices.onFirstMates(() => {
+      generation++;
+      setHomeResource(undefined);
+      read();
+    });
+    read();
+    const timer = setInterval(read, RESOURCE_DEMAND_RENEW_MS);
+    return () => {
+      current = false;
+      generation++;
+      clearInterval(timer);
+      offFirstMates();
+    };
+  }, []);
+  useEffect(() => {
+    let current = true;
+    let generation = 0;
+    const refresh = () => {
+      const request = ++generation;
+      void window.infinitary.devices
+        .privateResources()
+        .then((reports) => {
+          if (current && generation === request) setPrivateReports(reports);
+        })
+        .catch(() => {
+          if (current && generation === request) setPrivateReports([]);
+        });
+    };
+    const off = window.infinitary.devices.onPrivateResources((reports) => {
+      generation++;
+      setPrivateReports(reports);
+    });
+    const offFirstMates = window.infinitary.devices.onFirstMates(() => {
+      generation++;
+      setPrivateReports([]);
+      refresh();
+    });
+    refresh();
+    const timer = setInterval(refresh, 2000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+      off();
+      offFirstMates();
+    };
+  }, []);
+  const filtered = computers.filter((computer) =>
+    computer.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+  const knownInventory =
+    inventory?.status === "current" && inventory.unknown === 0 ? inventory : null;
+  const amount = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });
+  const localReading = homeResource
+    ? resourceDashboardReading({ computerId: null, label: "", ...homeResource })
+    : undefined;
+  const summary =
+    reading ??
+    (localReading?.measured
+      ? { ...localReading.measured, holds: localReading.holds.length }
+      : undefined);
+  return (
+    <section data-device-resources="" aria-label={m.resourceDashboardTitle()}>
+      <SectionLabel>{m.resourceDashboardTitle()}</SectionLabel>
+      <p>{m.resourceDashboardPartial()}</p>
+      {inventory?.status === "error" && <p role="status">{m.resourceDashboardInventoryError()}</p>}
+      {inventory?.status === "stale" && <p role="status">{m.resourceDashboardInventoryStale()}</p>}
+      {inventory?.status === "current" && inventory.unknown > 0 && (
+        <p role="status">{m.resourceDashboardInventoryUnknown()}</p>
+      )}
+      {knownInventory && (
+        <p>
+          {m.settingsDevicesTailscaleTitle()}:{" "}
+          {m.settingsDevicesMapCount({
+            count: formatNumber(knownInventory.online),
+            total: formatNumber(knownInventory.total),
+          })}
+        </p>
+      )}
+      {summary ? (
+        <>
+          <p>
+            {summary.memoryUsedBytes === undefined
+              ? m.resourceDashboardMemoryUnknown({ cpu: amount(summary.cpuPercent) })
+              : m.resourceDashboardMeasured({
+                  cpu: amount(summary.cpuPercent),
+                  memory: amount(summary.memoryUsedBytes / 1_000_000_000),
+                  total: amount(summary.memoryTotalBytes / 1_000_000_000),
+                })}
+          </p>
+          {reading || localReading?.holdsCurrent ? (
+            <p>{m.resourceDashboardHolds({ count: formatNumber(summary.holds) })}</p>
+          ) : null}
+        </>
+      ) : (
+        <p>{m.resourceDashboardUnavailable()}</p>
+      )}
+      <TailnetInventoryPanel />
+      {computers.length > 0 && (
+        <>
+          <Input
+            aria-label={m.resourceDashboardSearch()}
+            placeholder={m.resourceDashboardSearch()}
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+          />
+          {filtered.length ? (
+            <ul>
+              {filtered.map((computer) => {
+                const privateReport = privateReports.find(
+                  (entry) => entry.deviceId === computer.id,
+                );
+                const report = privateReport?.report;
+                return (
+                  <li key={computer.id}>
+                    {onSelect && computer.selectable ? (
+                      <Button variant="ghost" size="sm" onClick={() => onSelect(computer.id)}>
+                        {computer.name}
+                      </Button>
+                    ) : (
+                      computer.name
+                    )}
+                    {" · "}
+                    {computer.id === "" && summary
+                      ? summary.memoryUsedBytes === undefined
+                        ? m.resourceDashboardMemoryUnknown({ cpu: amount(summary.cpuPercent) })
+                        : m.resourceDashboardMeasured({
+                            cpu: amount(summary.cpuPercent),
+                            memory: amount(summary.memoryUsedBytes / 1_000_000_000),
+                            total: amount(summary.memoryTotalBytes / 1_000_000_000),
+                          })
+                      : privateReport?.enabled === false
+                        ? m.resourceReportingPermissionOff()
+                        : report?.status === "sampled"
+                          ? report.memoryUsedBytes === undefined
+                            ? m.resourceDashboardMemoryUnknown({
+                                cpu: amount((1 - report.idleFraction) * 100),
+                              })
+                            : m.resourceDashboardMeasured({
+                                cpu: amount((1 - report.idleFraction) * 100),
+                                memory: amount(report.memoryUsedBytes / 1_000_000_000),
+                                total: amount(report.memoryTotalBytes / 1_000_000_000),
+                              })
+                          : m.resourceDashboardUnavailable()}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p role="status">{m.resourceDashboardNoMatches()}</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

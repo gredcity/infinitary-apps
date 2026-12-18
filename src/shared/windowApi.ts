@@ -106,6 +106,7 @@ import type {
   IntegrationsView,
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
+import type { TailnetSetupInput } from "./channels/ownWindow";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
 import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
@@ -175,7 +176,7 @@ import type {
   RepoView,
 } from "./repos";
 import type { ResetAnswer, ResetScope } from "./reset";
-import type { ComputerResourcesView } from "./resources";
+import type { ComputerResourcesView, HomeResource, PrivateResourceReportsView } from "./resources";
 import type { RunbookView } from "./runbooks";
 import type { KeptOutsideData, OutsideDataDeleted } from "./savedOutsideData";
 import type { SavedResetResult, UseSavedResetOptions } from "./savedResets";
@@ -691,6 +692,9 @@ export type FirstmateApi = {
     /** Your devices, whole, after any change. */
     onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
     onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
+    homeResource: () => Promise<HomeResource>;
+    privateResources: () => Promise<PrivateResourceReportsView>;
+    onPrivateResources: (listener: (resources: PrivateResourceReportsView) => void) => () => void;
     /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
     nearby: (watching: boolean) => Promise<NearbyMacsView>;
     /** Macs nearby, whole, whenever the list reads differently. */
@@ -1195,6 +1199,12 @@ export type FirstmateApi = {
    * the work it runs for another first mate's, answered through that run's
    * door. Only the person here answers either.
    */
+  tailnetSetup: {
+    inventory: () => Promise<InvokeResponse<"inf:tailnet:inventory">>;
+    onChange: (listener: (value: null) => void) => () => void;
+    status: () => Promise<InvokeResponse<"inf:tailnet:setup-status">>;
+    run: (input: TailnetSetupInput) => Promise<boolean>;
+  };
   localYes: {
     get: () => Promise<LocalYesState>;
     answer: (ask: string, answer: LocalYesAnswer) => Promise<LocalYesState>;

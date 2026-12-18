@@ -14,8 +14,30 @@ export const RESOURCE_READ_TIMEOUT_MS = 5_000;
 export const RESOURCE_OBSERVATIONS_SINCE = "6.3.0";
 export const DISK_ORDER = "inf:computer:disk";
 export const RESOURCE_ORDER = "inf:computer:resources";
+export const PRIVATE_RESOURCE_ORDER = "inf:computer:private-resources";
 
 const bytes = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+export const privateResourceReportSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("unavailable") }).strict(),
+  z
+    .object({
+      status: z.literal("sampled"),
+      sampleMs: z.number().min(RESOURCE_SAMPLE_MS).max(RESOURCE_MAX_SAMPLE_MS),
+      logicalCpus: z.number().int().positive().max(65_536),
+      idleFraction: z.number().min(0).max(1),
+      memoryTotalBytes: bytes.positive(),
+      memoryUsedBytes: bytes.optional(),
+    })
+    .strict(),
+]);
+export const privateResourceReportsSchema = z.array(
+  z.strictObject({
+    deviceId: z.string().min(1).max(128),
+    report: privateResourceReportSchema,
+    enabled: z.boolean().optional(),
+  }),
+);
+export type PrivateResourceReportsView = z.infer<typeof privateResourceReportsSchema>;
 /** macOS `kern.memorystatus_vm_pressure_level`. The one memory figure counts inactive memory only while this is normal. */
 export const macMemoryPressureSchema = z.enum(["normal", "warning", "critical"]);
 export type MacMemoryPressure = z.infer<typeof macMemoryPressureSchema>;
@@ -176,6 +198,12 @@ export const computerResourceReadingSchema = z.discriminatedUnion("status", [
 ]);
 export type ComputerResourceReading = z.infer<typeof computerResourceReadingSchema>;
 
+export const homeResourceSchema = z.object({
+  reading: computerResourceReadingSchema,
+  load: computerLoadReadingSchema.optional(),
+});
+export type HomeResource = z.infer<typeof homeResourceSchema>;
+
 /** A current reading for each work computer, including this home as null. */
 export const computerResourcesSchema = z.object({
   computers: z.array(
@@ -221,6 +249,11 @@ export const resourceOrders = {
     effect: "change",
     request: z.tuple([]),
     response: fseventsdAutoOffResultSchema,
+  },
+  [PRIVATE_RESOURCE_ORDER]: {
+    effect: "read",
+    request: z.tuple([]),
+    response: privateResourceReportSchema,
   },
   [RESOURCE_ORDER]: {
     effect: "read",

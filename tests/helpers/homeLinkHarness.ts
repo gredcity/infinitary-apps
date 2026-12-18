@@ -9,7 +9,11 @@ import type { WebSocket } from "ws";
 import { type HomeConnection, startConnection } from "../../src/core/connection/connection";
 import { FramePartsReader } from "../../src/core/connection/frameParts";
 import { claimLink, dialHome } from "../../src/core/devices/dial";
-import { HomeLink, type HomeLinkState } from "../../src/core/devices/homeLink";
+import {
+  HomeLink,
+  type HomeLinkOptions,
+  type HomeLinkState,
+} from "../../src/core/devices/homeLink";
 import type { HeardTakeOver } from "../../src/core/devices/homeNumber";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import type { CoreDispatch } from "../../src/core/dispatcher";
@@ -24,7 +28,9 @@ import { scratchDir } from "./scratchDirs";
  * A test file that uses `home` or `follow` stops what they start with `stopHomeLinks` after each test.
  */
 
-export function standInCore() {
+export function standInCore(
+  onWorkReporting?: (deviceId: string, enabled: boolean, revision: string) => void,
+) {
   const asked: { channel: string; args: unknown }[] = [];
   /** The home's windows, which hear a window's answer to an ask as its dispatcher hands it on. */
   let windows: ViewWindows | undefined;
@@ -51,6 +57,11 @@ export function standInCore() {
     if (channel === "inf:accounts:add" || channel === "inf:task:run")
       return { added: parseInvokeRequest(channel, args) };
     if (channel === "inf:work:progress") return held.then(() => ({ text: "Noted." }));
+    if (channel === "inf:work:resource-reporting" && actor?.kind === "device") {
+      const [permission] = parseInvokeRequest("inf:work:resource-reporting", args);
+      onWorkReporting?.(actor.deviceId, permission.enabled, permission.revision);
+      return { ok: true };
+    }
     // A message the home reads against its real contract, answered by what it read.
     if (channel === "inf:converse") {
       const [said] = parseInvokeRequest(channel, args) as [
@@ -124,9 +135,10 @@ export async function home(
     removalGraceMs?: number;
     /** The contract version its welcome says, as a home on an older major says its own. */
     protocolVersion?: string;
+    onWorkReporting?: (deviceId: string, enabled: boolean, revision: string) => void;
   } = {},
 ) {
-  const core = standInCore();
+  const core = standInCore(options.onWorkReporting);
   const left: DeviceView[] = [];
   const dir = join(scratchDir("infinitary-home-link-"), "devices");
   const port = await claimedPort();
@@ -200,7 +212,7 @@ export function follow(
   options: {
     retryMs?: number[];
     pingMs?: number;
-    onInvoke?: (channel: string, args: unknown) => Promise<unknown>;
+    onInvoke?: HomeLinkOptions["onInvoke"];
     /** The spelling of channel names it writes, as a device that moved to Infinitary writes its own. */
     speaks?: Spelling;
     /** The contract version its hello advertises, independent of named additions. */

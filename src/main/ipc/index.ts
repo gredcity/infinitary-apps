@@ -11,6 +11,7 @@ import {
 import type { HostCapabilities } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { hostPlatform } from "@core/platform";
+import type { Core } from "@core/index";
 import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
@@ -55,6 +56,7 @@ import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
+import { TailnetWindowSetup } from "../tailnetSetup";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
@@ -159,6 +161,122 @@ export function registerIpc(options: IpcOptions): void {
     );
   }
 
+  const tailnetSetups = new WeakMap<Core, TailnetWindowSetup>();
+  const tailnetWatches = new WeakMap<WebContents, { core: Core; stop: () => void }>();
+  handleInvoke("inf:tailnet:inventory", rendererSource, async (event) => {
+    const empty = { status: "unavailable" as const, devices: [] };
+    const core = shell.core();
+    const frame = event.senderFrame;
+    if (!core || !frame || shell.showsAnother() || frame !== event.sender.mainFrame) return empty;
+    const previous = tailnetWatches.get(event.sender);
+    if (previous?.core !== core) {
+      previous?.stop();
+      const sender = event.sender;
+      const unsubscribe = core.services.tailnetInventory.subscribe(() => {
+        if (
+          !sender.isDestroyed() &&
+          sender.mainFrame === frame &&
+          shell.core() === core &&
+          !shell.showsAnother()
+        )
+          sender.send("inf:tailnet:changed", null);
+      });
+      const stop = () => {
+        unsubscribe();
+        sender.removeListener("did-start-navigation", stop);
+        sender.removeListener("destroyed", stop);
+        tailnetWatches.delete(sender);
+      };
+      tailnetWatches.set(sender, { core, stop });
+      sender.once("did-start-navigation", stop);
+      sender.once("destroyed", stop);
+    }
+    let documentCurrent = true;
+    const invalidate = () => {
+      documentCurrent = false;
+    };
+    event.sender.once("did-start-navigation", invalidate);
+    event.sender.once("destroyed", invalidate);
+    try {
+      await core.services.tailnetInventory.refresh();
+      if (
+        !documentCurrent ||
+        event.sender.isDestroyed() ||
+        event.sender.mainFrame !== frame ||
+        shell.core() !== core ||
+        shell.showsAnother()
+      )
+        return empty;
+      return {
+        ...core.services.tailnetInventory.state(),
+        devices: core.services.tailnetInventory.devices(),
+      };
+    } finally {
+      event.sender.removeListener("did-start-navigation", invalidate);
+      event.sender.removeListener("destroyed", invalidate);
+    }
+  });
+  handleInvoke("inf:tailnet:setup-status", rendererSource, (event) => {
+    const core = shell.core();
+    if (!core || shell.showsAnother() || event.senderFrame !== event.sender.mainFrame)
+      return { available: false, configured: false, enabled: false };
+    return { available: true, ...core.services.tailnet.status() };
+  });
+  handleInvoke("inf:tailnet:setup", rendererSource, async (event, input) => {
+    const core = shell.core();
+    const frame = event.senderFrame;
+    if (!core || !frame || shell.showsAnother() || frame !== event.sender.mainFrame) return false;
+    const documentUrl = frame.url;
+    let documentCurrent = true;
+    const invalidate = () => {
+      documentCurrent = false;
+    };
+    event.sender.once("did-start-navigation", invalidate);
+    event.sender.once("destroyed", invalidate);
+    const context = {
+      document: frame,
+      current: () =>
+        documentCurrent &&
+        !event.sender.isDestroyed() &&
+        event.sender.mainFrame === frame &&
+        frame.url === documentUrl &&
+        shell.core() === core &&
+        !shell.showsAnother(),
+    };
+    let setup = tailnetSetups.get(core);
+    if (!setup) {
+      setup = new TailnetWindowSetup(core.services.tailnet, host.secrets?.authentication, {
+        get configure() {
+          return m.tailnetConfirmConfigure();
+        },
+        get enable() {
+          return m.tailnetConfirmEnable();
+        },
+        get disable() {
+          return m.tailnetConfirmDisable();
+        },
+        get remove() {
+          return m.tailnetConfirmRemove();
+        },
+      });
+      tailnetSetups.set(core, setup);
+    }
+    try {
+      switch (input.kind) {
+        case "configure":
+          return await setup.configure(context, input.clientId, input.secret, input.dedicated);
+        case "enable":
+          return await setup.enable(context, input.network);
+        case "disable":
+          return await setup.disable(context);
+        case "remove":
+          return await setup.remove(context);
+      }
+    } finally {
+      event.sender.removeListener("did-start-navigation", invalidate);
+      event.sender.removeListener("destroyed", invalidate);
+    }
+  });
   handleInvoke("inf:local-yes:work-get", rendererSource, () => workLocalYes.get());
   handleInvoke("inf:local-yes:work-answer", rendererSource, (_event, ask, answer) =>
     workLocalYes.answer(ask, answer),

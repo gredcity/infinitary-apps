@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "Réservations déclarées : {count}",
+  "resourceDashboardHoldsStale": "Réservations déclarées indisponibles ou périmées",
+  "resourceDashboardInventoryError": "Impossible de lire l’inventaire Tailscale.",
+  "resourceDashboardInventoryStale": "L’inventaire Tailscale n’est plus à jour.",
+  "resourceDashboardInventoryUnknown": "L’état de certaines connexions Tailscale est inconnu.",
+  "resourceDashboardMeasured": "Mesuré : {cpu} % CPU · {memory} / {total} Go de mémoire",
+  "resourceDashboardMemoryUnknown": "Mesuré : {cpu} % CPU · mémoire indisponible",
+  "resourceDashboardNoMatches": "Aucun ordinateur correspondant.",
+  "resourceDashboardPartial": "L’ordinateur du second et les ordinateurs jumelés sont affichés. La couverture réseau et la capacité totale sont incomplètes.",
+  "resourceDashboardSearch": "Rechercher des ordinateurs",
+  "resourceDashboardTitle": "Ressources",
+  "resourceDashboardUnavailable": "Mesure indisponible",
+  "resourceReportingNoRun": "Démarrez le travail sur cet ordinateur avant de modifier l’autorisation de communiquer les ressources.",
+  "resourceReportingPermissionOff": "L’autorisation de communiquer les ressources est désactivée pour cet ordinateur.",
+  "resourceReportingPermissionOn": "L’autorisation de communiquer les ressources est activée pour cet ordinateur."
+}

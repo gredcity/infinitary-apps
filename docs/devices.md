@@ -2126,6 +2126,15 @@ The tab after Usage, built to the agreed design in the design skill's `component
   From any computer you add you can control it, and any computer you add can run a project's work.
   Running as another user on this computer runs work, and your first mate can move there.
   Like every user here, it can read files in your home folder." above the map or list; on Linux the last sentence reads "Like every user here, it can read the files your home folder lets other users read.", since Linux keeps no private folders from other users and leaves it to the home folder's own permissions (`anotherUserHere`, `src/shared/deviceNames.ts`).
+  Resources lists the home and paired computers that run work, with a search and a way to select eligible paired devices in the existing inspector.
+  It marks coverage and combined capacity incomplete and says readings are unavailable when no reporting source is available.
+  The home reading uses a local-only resource request that does not start the public feed's work-computer rounds.
+  A work computer's reading requires its separate local reporting permission.
+  When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.
+  On the first mate's own computer, a separately confirmed dedicated client and API Tailnet ID can opt in to read-only Tailscale inventory (`devices:core:read`); saving the client alone does not start inventory.
+  The inventory lists network devices separately from paired computers, without matching them by name or granting access or reporting rights.
+  While opted in, it refreshes every five minutes with backoff after failures, shows the last successful read and distinguishes stale, unknown and unavailable results; revocation clears the cached list.
+  The client secret stays in Secrets and inventory requires a fresh opt-in after restart (`TailnetInventory`, `TailnetWindowSetup`).
   Map starts with home selected at the center and puts paired devices in fixed seats around it, up to eight per page.
   Solid lines mean connected, dots mean connecting, and a capped break means out of reach.
   Each line carries its words in a small box between the two tiles, and the bar counts the devices on Tailscale beside the connected count (below, "Who is on Tailscale").

@@ -1,0 +1,304 @@
+import { macBookResourcesView } from "@shared/macBookResourceReading";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { DeviceResources } from "../../src/renderer/src/settings/DeviceResources";
+import { fakeBridge } from "./bridge";
+import { MINI, openDevices } from "./devicesTab";
+import { freshHome } from "./freshHome";
+import { openSize, openWindow } from "./window";
+
+test("SCR-50 leaves the resource summary unavailable without a private reporting grant", async () => {
+  const bridge = fakeBridge({ "inf:computers:resources": { computers: [] } });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  root.render(<DeviceResources />);
+  try {
+    await expect.poll(() => mount.textContent).toContain("Reading unavailable");
+    expect(mount.textContent).toContain("Network coverage and combined capacity are incomplete.");
+    expect(bridge.requests("inf:computers:resources")).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 does not start the public multi-computer feed without reporting permission", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (!home) throw new Error("Missing recorded home reading");
+  const bridge = fakeBridge({
+    "inf:computers:resources": {
+      computers: [home, { ...home, computerId: "workstation", label: "Workstation" }],
+    },
+    "inf:devices:home-resource": { reading: home.reading },
+    "inf:devices:private-resources": [],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[
+          { id: "", name: "This computer", selectable: false },
+          { id: "workstation", name: "Workstation", selectable: true },
+        ]}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("60% CPU");
+    expect(mount.textContent).toContain("16.4 / 25.8 GB memory");
+    expect(mount.textContent).toContain("Workstation · Reading unavailable");
+    expect(bridge.requests("inf:computers:resources")).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 filters paired work computers and opens the selected device", async () => {
+  const selected = vi.fn();
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[
+          { id: "workstation", name: "Workstation", selectable: true },
+          { id: "server", name: "Server", selectable: true },
+        ]}
+        onSelect={selected}
+      />,
+    );
+    const filter = page.getByRole("textbox", { name: "Search computers" });
+    await userEvent.fill(filter, "serv");
+    await expect.element(page.getByRole("button", { name: "Server", exact: true })).toBeVisible();
+    expect(mount.textContent).not.toContain("Workstation");
+    await userEvent.click(page.getByRole("button", { name: "Server", exact: true }));
+    expect(selected).toHaveBeenCalledWith("server");
+    await userEvent.fill(filter, "missing");
+    await expect.element(page.getByRole("status")).toHaveTextContent("No matching computers.");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn", async () => {
+  const sampled = [
+    {
+      deviceId: "workstation",
+      report: {
+        status: "sampled" as const,
+        sampleMs: 250,
+        logicalCpus: 8,
+        idleFraction: 0.625,
+        memoryTotalBytes: 16000000000,
+        memoryUsedBytes: 6000000000,
+      },
+    },
+  ];
+  const bridge = fakeBridge({ "inf:devices:private-resources": sampled });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("37.5% CPU");
+    const withdrawn = [
+      { deviceId: "workstation", enabled: false, report: { status: "unavailable" as const } },
+    ];
+    bridge.answer("inf:devices:private-resources", withdrawn);
+    bridge.push("inf:devices:private-resources", withdrawn);
+    await expect.poll(() => mount.textContent).not.toContain("37.5% CPU");
+    expect(mount.textContent).toContain("Resource reporting permission is off for this computer.");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 clears a work reading when its private report cannot be refreshed", async () => {
+  const bridge = fakeBridge({
+    "inf:devices:private-resources": [
+      {
+        deviceId: "workstation",
+        report: {
+          status: "sampled",
+          sampleMs: 250,
+          logicalCpus: 8,
+          idleFraction: 0.625,
+          memoryTotalBytes: 16000000000,
+          memoryUsedBytes: 6000000000,
+        },
+      },
+    ],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("37.5% CPU");
+    bridge.answer("inf:devices:private-resources", () => {
+      throw new Error("Disconnected");
+    });
+    await expect
+      .poll(() => mount.textContent, { timeout: 5000 })
+      .toContain("Workstation · Reading unavailable");
+    expect(mount.textContent).not.toContain("37.5% CPU");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 requires a separate inventory opt-in and clears the network list on revocation", async () => {
+  let enabled = false;
+  let available = true;
+  const bridge = fakeBridge({
+    "inf:tailnet:setup-status": () => ({
+      available,
+      configured: available,
+      enabled: available && enabled,
+    }),
+    "inf:tailnet:inventory": () =>
+      enabled && available
+        ? {
+            status: "current",
+            total: 1,
+            online: 1,
+            unknown: 0,
+            lastSuccess: 1734379200000,
+            devices: [
+              {
+                nodeId: "node-1",
+                name: "Office desktop",
+                connectedToControl: true,
+                lastSeen: null,
+                os: "macOS",
+              },
+            ],
+          }
+        : { status: "unavailable", devices: [] },
+    "inf:tailnet:setup": (input) => {
+      if (input.kind === "enable") enabled = true;
+      if (input.kind === "disable") enabled = false;
+      bridge.push("inf:tailnet:changed", null);
+      return true;
+    },
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await userEvent.click(page.getByText("Tailscale inventory", { exact: true }));
+    await expect.element(page.getByRole("textbox", { name: "API Tailnet ID" })).toBeVisible();
+    expect(mount.textContent).not.toContain("Office desktop");
+    await userEvent.fill(page.getByRole("textbox", { name: "API Tailnet ID" }), "T1234CNTRL");
+    await userEvent.click(page.getByRole("button", { name: "Enable inventory" }));
+    await expect.poll(() => mount.textContent).toContain("Office desktop");
+    expect(mount.textContent).toContain("Not matched to a paired computer");
+    enabled = false;
+    bridge.push("inf:tailnet:changed", null);
+    await expect.poll(() => mount.textContent).not.toContain("Office desktop");
+    enabled = true;
+    bridge.push("inf:tailnet:changed", null);
+    await expect.poll(() => mount.textContent).toContain("Office desktop");
+    available = false;
+    bridge.push("inf:devices:first-mates", {
+      shown: "own",
+      rows: [],
+      joinsByAddress: true,
+      keeps: false,
+    });
+    await expect.poll(() => mount.textContent).not.toContain("Office desktop");
+    available = true;
+    bridge.push("inf:devices:first-mates", {
+      shown: "own",
+      rows: [],
+      joinsByAddress: true,
+      keeps: false,
+    });
+    await expect.poll(() => mount.textContent).toContain("Office desktop");
+    await userEvent.click(page.getByText("Tailscale inventory", { exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Turn off inventory" }));
+    await expect.poll(() => mount.textContent).not.toContain("Office desktop");
+    await expect.element(page.getByRole("button", { name: "Enable inventory" })).toBeVisible();
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 includes the home and paired work computers in incomplete coverage", async () => {
+  const bridge = fakeBridge(freshHome());
+  bridge.answer("inf:devices:list", [MINI]);
+  await openSize();
+  await openWindow(bridge);
+  await openDevices();
+  await expect
+    .poll(() => document.querySelector("[data-device-resources]")?.textContent)
+    .toContain("This computer");
+  const resources = document.querySelector("[data-device-resources]");
+  expect(resources?.textContent).toContain("Mac mini");
+  expect(resources?.textContent).toContain(
+    "Network coverage and combined capacity are incomplete.",
+  );
+  expect(resources?.textContent).toContain("Reading unavailable");
+});
+
+test("SCR-50 shows synthetic inventory only when all connection states are known and current", async () => {
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        inventory={{ status: "current", total: 2, online: 1, unknown: 0 }}
+        reading={{
+          cpuPercent: 32,
+          memoryUsedBytes: 8_000_000_000,
+          memoryTotalBytes: 16_000_000_000,
+          holds: 2,
+        }}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("Tailscale: 1 of 2 connected");
+    expect(mount.textContent).toContain("Measured: 32% CPU · 8 / 16 GB memory");
+    expect(mount.textContent).toContain("Declared holds: 2");
+    root.render(
+      <DeviceResources inventory={{ status: "current", total: 2, online: 1, unknown: 1 }} />,
+    );
+    await expect
+      .poll(() => mount.textContent)
+      .toContain("Some Tailscale connection states are unknown.");
+    expect(mount.textContent).not.toContain("1 of 2 connected");
+    expect(mount.textContent).toContain("Reading unavailable");
+    root.render(
+      <DeviceResources inventory={{ status: "stale", total: 2, online: 1, unknown: 0 }} />,
+    );
+    await expect.poll(() => mount.textContent).toContain("Tailscale inventory is out of date.");
+    expect(mount.textContent).not.toContain("1 of 2 connected");
+    root.render(<DeviceResources inventory={{ status: "error" }} />);
+    await expect.poll(() => mount.textContent).toContain("Tailscale inventory could not be read.");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});

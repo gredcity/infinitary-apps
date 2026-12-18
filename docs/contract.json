@@ -15904,6 +15904,908 @@
         ]
       }
     },
+    "inf:devices:home-resource": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "reading": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "fresh"
+                  },
+                  "observation": {
+                    "type": "object",
+                    "properties": {
+                      "epoch": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "sequence": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "status": {
+                        "type": "string",
+                        "const": "sampled"
+                      },
+                      "sampleMs": {
+                        "type": "number",
+                        "minimum": 250,
+                        "maximum": 5000
+                      },
+                      "cpu": {
+                        "type": "object",
+                        "properties": {
+                          "logicalCpus": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 65536
+                          },
+                          "idleFraction": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "logicalCpus",
+                          "idleFraction"
+                        ]
+                      },
+                      "memory": {
+                        "type": "object",
+                        "properties": {
+                          "totalBytes": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "swapUsedBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "freeBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "availableBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "purgeableBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "fileBackedBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "inactiveBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "speculativeBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "memoryPressure": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "warning",
+                              "critical"
+                            ]
+                          },
+                          "wslMachine": {
+                            "type": "object",
+                            "properties": {
+                              "residentBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "totalBytes": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "availableBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "residentBytes"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "totalBytes",
+                          "freeBytes"
+                        ]
+                      },
+                      "processes": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "const": "sampled"
+                              },
+                              "processCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "tasks": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "processCount": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "residentBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "cpuCores": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "taskId": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "processCount",
+                                    "residentBytes",
+                                    "taskId"
+                                  ]
+                                }
+                              },
+                              "other": {
+                                "type": "object",
+                                "properties": {
+                                  "processCount": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "residentBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "cpuCores": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "processCount",
+                                  "residentBytes"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "processCount",
+                              "tasks",
+                              "other"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "const": "unknown"
+                              }
+                            },
+                            "required": [
+                              "status"
+                            ]
+                          }
+                        ]
+                      },
+                      "disk": {
+                        "type": "object",
+                        "properties": {
+                          "incomplete": {
+                            "type": "boolean"
+                          },
+                          "volumes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "location": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "app-data",
+                                            "helper-data",
+                                            "work-area",
+                                            "task-area"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "task-root"
+                                        },
+                                        "taskId": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        },
+                                        "root": {
+                                          "type": "string",
+                                          "enum": [
+                                            "working-copy",
+                                            "temp",
+                                            "evidence",
+                                            "task"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "taskId",
+                                        "root"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "volumeIdentity": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "freeBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "totalBytes": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "unknown",
+                                    "normal",
+                                    "low",
+                                    "filling"
+                                  ]
+                                },
+                                "qualifying": {
+                                  "type": "object",
+                                  "properties": {
+                                    "state": {
+                                      "type": "string",
+                                      "enum": [
+                                        "low",
+                                        "filling"
+                                      ]
+                                    },
+                                    "freeBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "state",
+                                    "freeBytes"
+                                  ]
+                                },
+                                "diagnosing": {
+                                  "type": "boolean"
+                                },
+                                "growth": {
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "task-file"
+                                          },
+                                          "taskId": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "root": {
+                                            "type": "string",
+                                            "enum": [
+                                              "working-copy",
+                                              "temp",
+                                              "evidence",
+                                              "task"
+                                            ]
+                                          },
+                                          "program": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 256
+                                          },
+                                          "sizeBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "path": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 4096
+                                          },
+                                          "growthBytesPerMinute": {
+                                            "type": "integer",
+                                            "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "readsItToo": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "taskId",
+                                          "root",
+                                          "program",
+                                          "sizeBytes",
+                                          "path",
+                                          "growthBytesPerMinute",
+                                          "readsItToo"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "other-program"
+                                          },
+                                          "program": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 256
+                                          },
+                                          "growthBytesPerMinute": {
+                                            "type": "integer",
+                                            "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "program",
+                                          "growthBytesPerMinute"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "task-folder"
+                                          },
+                                          "basis": {
+                                            "type": "string",
+                                            "enum": [
+                                              "allocated",
+                                              "logical"
+                                            ]
+                                          },
+                                          "taskId": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "root": {
+                                            "type": "string",
+                                            "enum": [
+                                              "working-copy",
+                                              "temp",
+                                              "evidence",
+                                              "task"
+                                            ]
+                                          },
+                                          "sizeBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "growthBytesPerMinute": {
+                                            "type": "integer",
+                                            "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "basis",
+                                          "taskId",
+                                          "root",
+                                          "sizeBytes",
+                                          "growthBytesPerMinute"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "freeBytes",
+                                "totalBytes",
+                                "state",
+                                "diagnosing",
+                                "growth"
+                              ]
+                            }
+                          },
+                          "paused": {
+                            "maxItems": 32,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "taskId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "program": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "at": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "file": {
+                                  "type": "object",
+                                  "properties": {
+                                    "path": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 4096
+                                    },
+                                    "root": {
+                                      "type": "string",
+                                      "enum": [
+                                        "working-copy",
+                                        "temp",
+                                        "evidence",
+                                        "task"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "path",
+                                    "root"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "taskId",
+                                "program",
+                                "at"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "incomplete",
+                          "volumes"
+                        ]
+                      },
+                      "fseventsd": {
+                        "type": "object",
+                        "properties": {
+                          "pid": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 2147483647
+                          },
+                          "started": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 8640000000000000
+                          },
+                          "footprintBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "compressedBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "cpuPercent": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "automatic": {
+                            "type": "object",
+                            "properties": {
+                              "on": {
+                                "type": "boolean"
+                              },
+                              "last": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 8640000000000000
+                                  },
+                                  "result": {
+                                    "type": "string",
+                                    "enum": [
+                                      "restarted",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pid": {
+                                    "type": "integer",
+                                    "minimum": 2,
+                                    "maximum": 2147483647
+                                  },
+                                  "footprintBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "result",
+                                  "pid",
+                                  "footprintBytes"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "on"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "pid",
+                          "started",
+                          "footprintBytes",
+                          "compressedBytes",
+                          "cpuPercent"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "epoch",
+                      "sequence",
+                      "status",
+                      "sampleMs",
+                      "cpu",
+                      "memory"
+                    ]
+                  },
+                  "ageMs": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "memoryUsedBytes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "status",
+                  "observation",
+                  "ageMs"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "unknown"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "missing",
+                      "stale",
+                      "out-of-reach",
+                      "unsupported",
+                      "unavailable",
+                      "invalid",
+                      "timeout"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "load": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "taskId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "demand": {
+                      "type": "object",
+                      "properties": {
+                        "cpu": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "memoryBytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "cpu",
+                        "memoryBytes"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "running"
+                      ]
+                    },
+                    "ahead": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "priority": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "line",
+                        "capacity",
+                        "pressure",
+                        "unavailable"
+                      ]
+                    },
+                    "free": {
+                      "type": "object",
+                      "properties": {
+                        "cpu": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "memoryBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "cpu",
+                        "memoryBytes"
+                      ]
+                    },
+                    "ageMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "runningMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "quietMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "processesLeft": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "taskId",
+                    "demand",
+                    "state",
+                    "ahead"
+                  ]
+                }
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "fresh",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "runs",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "reading"
+        ]
+      }
+    },
+    "inf:devices:private-resources": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "deviceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "report": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "sampled"
+                    },
+                    "sampleMs": {
+                      "type": "number",
+                      "minimum": 250,
+                      "maximum": 5000
+                    },
+                    "logicalCpus": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 65536
+                    },
+                    "idleFraction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "memoryTotalBytes": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "memoryUsedBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "sampleMs",
+                    "logicalCpus",
+                    "idleFraction",
+                    "memoryTotalBytes"
+                  ]
+                }
+              ]
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "deviceId",
+            "report"
+          ]
+        }
+      }
+    },
     "inf:devices:list": {
       "effect": "read",
       "reach": "views",
@@ -20103,6 +21005,48 @@
         "items": false,
         "minItems": 1,
         "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
+    "inf:work:resource-reporting": {
+      "effect": "change",
+      "reach": "work",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "revision": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "enabled",
+              "revision"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
       },
       "response": {
         "type": "object",
@@ -174304,6 +175248,85 @@
         ]
       }
     },
+    "inf:devices:private-resources": {
+      "payload": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "deviceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "report": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "sampled"
+                    },
+                    "sampleMs": {
+                      "type": "number",
+                      "minimum": 250,
+                      "maximum": 5000
+                    },
+                    "logicalCpus": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 65536
+                    },
+                    "idleFraction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "memoryTotalBytes": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "memoryUsedBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "sampleMs",
+                    "logicalCpus",
+                    "idleFraction",
+                    "memoryTotalBytes"
+                  ]
+                }
+              ]
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "deviceId",
+            "report"
+          ]
+        }
+      }
+    },
     "inf:devices:addresses": {
       "payload": {
         "type": "object",
@@ -196666,6 +197689,73 @@
             "off",
             "cancelled",
             "failed"
+          ]
+        }
+      },
+      "inf:computer:private-resources": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unavailable"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "sampled"
+                },
+                "sampleMs": {
+                  "type": "number",
+                  "minimum": 250,
+                  "maximum": 5000
+                },
+                "logicalCpus": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 65536
+                },
+                "idleFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "memoryTotalBytes": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "memoryUsedBytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "status",
+                "sampleMs",
+                "logicalCpus",
+                "idleFraction",
+                "memoryTotalBytes"
+              ],
+              "additionalProperties": false
+            }
           ]
         }
       },

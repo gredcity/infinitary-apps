@@ -64,7 +64,11 @@ import {
   remoteLoginUpdateOptionsSchema,
 } from "../remoteLogin";
 import { repoViewSchema } from "../repos";
-import { computerResourcesSchema } from "../resources";
+import {
+  computerResourcesSchema,
+  homeResourceSchema,
+  privateResourceReportsSchema,
+} from "../resources";
 import {
   deviceSignInsSchema,
   forgeHostSchema,
@@ -103,6 +107,20 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: computerResourcesSchema,
+  },
+  "inf:devices:home-resource": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: homeResourceSchema,
+  },
+  "inf:devices:private-resources": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: privateResourceReportsSchema,
   },
   // Devices and pairing (docs/devices.md). A paired view asks them too, as
   // the captain at another computer (`DEVICES_FROM_A_VIEW`): the invite's
@@ -393,6 +411,13 @@ export const deviceChannels = {
     surface: "core",
     reach: "work",
     request: z.tuple([tailscaleStatusSchema, computerNetworkSchema.optional()]),
+    response: z.strictObject({ ok: z.literal(true) }),
+  },
+  "inf:work:resource-reporting": {
+    effect: "change",
+    surface: "core",
+    reach: "work",
+    request: z.tuple([z.strictObject({ enabled: z.boolean(), revision: z.string().uuid() })]),
     response: z.strictObject({ ok: z.literal(true) }),
   },
   // A computer that runs work says its administrator's policy whole as it

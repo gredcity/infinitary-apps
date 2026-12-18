@@ -379,6 +379,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
+      homeResource: () => invoke("inf:devices:home-resource"),
+      privateResources: () => invoke("inf:devices:private-resources"),
+      onPrivateResources: (listener) => subscribe("inf:devices:private-resources", listener),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),
@@ -743,6 +746,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       get: () => invoke("inf:policy:get"),
       onChange: (listener) => subscribe("inf:policy", listener),
       onWorkerChange: (listener) => subscribe("inf:policy:worker", listener),
+    },
+    tailnetSetup: {
+      inventory: () => invoke("inf:tailnet:inventory"),
+      onChange: (listener) => subscribe("inf:tailnet:changed", listener),
+      status: () => invoke("inf:tailnet:setup-status"),
+      run: (input) => invoke("inf:tailnet:setup", input),
     },
     localYes: {
       get: () => invoke("inf:local-yes:get"),

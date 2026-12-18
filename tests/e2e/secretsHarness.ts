@@ -70,6 +70,7 @@ export type SecretsJourney = {
   finishForgetReply?: () => void;
   /** GNOME Keyring's password methods' stand-in, where the launch named a keyring password. */
   keyring?: StandInKeyring;
+  tailnetRequests?: { exchanges: number; lists: number };
 };
 export type SecretsJourneyGlobal = typeof globalThis & { secretsJourney: SecretsJourney };
 
@@ -86,6 +87,7 @@ export async function launchSecrets({
   standbyLock,
   approver,
   keyringPassword,
+  tailnet,
   ...options
 }: Omit<LaunchOptions, "entry" | "packaged"> & {
   leftCustody?: ReadonlyMap<CustodySlot, Buffer>;
@@ -109,12 +111,14 @@ export async function launchSecrets({
    * another computer").
    */
   keyringPassword?: string;
+  tailnet?: boolean;
 } = {}) {
   const entry = await secretsEntry({
     leftCustody,
     ...(standbyLock ? { standbyLock } : {}),
     ...(approver ? { approver } : {}),
     ...(keyringPassword ? { keyringPassword } : {}),
+    ...(tailnet ? { tailnet } : {}),
   });
   return launchApp({ ...options, entry, withMockProvider: options.withMockProvider ?? true });
 }
@@ -134,6 +138,7 @@ export async function secretsEntry(
     standbyLock?: ReadonlyMap<CustodySlot, Buffer>;
     approver?: Buffer;
     keyringPassword?: string;
+    tailnet?: boolean;
   } = {},
 ): Promise<string> {
   const left = [...(options.leftCustody ?? [])].map(([slot, bytes]) => [
@@ -180,6 +185,23 @@ export async function secretsEntry(
         const keyringPassword = ${JSON.stringify(options.keyringPassword ?? null)};
         if (keyringPassword) fixture.keyring = standInKeyring(fixture.custody, keyringPassword);
         globalThis.secretsJourney = fixture;
+        if (${Boolean(options.tailnet)}) {
+          const send = globalThis.fetch;
+          fixture.tailnetRequests = { exchanges: 0, lists: 0 };
+          globalThis.fetch = async (input, init) => {
+            const url = String(input);
+            if (url === 'https://api.tailscale.com/api/v2/oauth/token' && init?.method === 'POST') {
+              fixture.tailnetRequests.exchanges++;
+              return new Response(JSON.stringify({ access_token: 'synthetic-token', token_type: 'Bearer', expires_in: 3600, scope: 'devices:core:read' }));
+            }
+            if (url === 'https://api.tailscale.com/api/v2/tailnet/T1234CNTRL/devices' && init?.method === 'GET') {
+              fixture.tailnetRequests.lists++;
+              return new Response(JSON.stringify({ devices: [{ nodeId: 'node-1', name: 'Office desktop', connectedToControl: true, lastSeen: null, os: 'macOS' }] }));
+            }
+            if (url.startsWith('https://api.tailscale.com/')) throw new Error('Unexpected synthetic inventory request');
+            return send(input, init);
+          };
+        }
         await startApp(${JSON.stringify(resolve(root, "out/main"))}, ${options.run ? "{ args: [] }" : "null"}, {
           secrets: {
             custody: fixture.custody,

@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { secretHistorySchema, secretRefSchema } from "@shared/secrets";
 import { z } from "zod";
 import { canonical } from "./custody";
+import { hasConflictingOwnership } from "./ownership";
 import { signInOwnerSchema } from "./signInOwner";
 
 // File-format fields, not resource limits. The key is independent of native custody.
@@ -54,6 +55,8 @@ export type RecoveryContents = z.infer<typeof recoveryContentsSchema>;
 export type RecoveryFiles = { archive: Buffer; key: Buffer };
 
 function unique(contents: RecoveryContents): RecoveryContents {
+  if (contents.values.some(hasConflictingOwnership))
+    throw new Error("Conflicting secret ownership.");
   const refs = new Set(contents.values.map(({ ref }) => ref));
   if (refs.size !== contents.values.length) throw new Error("Repeated recovery reference.");
   return contents;

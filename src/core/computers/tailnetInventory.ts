@@ -1,0 +1,192 @@
+import type { IntegrationsService } from "../integrations/service";
+import type { Repeat } from "../restClock";
+import type {
+  TailnetDevice,
+  TailnetInventoryAccess,
+  TailnetSelection,
+} from "../integrations/tailnetInventory";
+
+export const TAILNET_INVENTORY_REFRESH_MS = 5 * 60_000;
+const MAX_BACKOFF_MS = 60 * 60_000;
+
+type Selection = TailnetSelection;
+
+export function inventoryForIntegrations(
+  integrations: Pick<IntegrationsService, "tailnetInventory">,
+): TailnetInventory {
+  return new TailnetInventory(integrations.tailnetInventory);
+}
+
+export function keepInventoryFresh(
+  inventory: Pick<TailnetInventory, "refresh">,
+  access: Pick<TailnetInventoryAccess, "selection" | "subscribe">,
+  repeat: Repeat,
+): () => void {
+  let stopRefresh: (() => void) | undefined;
+  const select = (selection: TailnetSelection | null) => {
+    stopRefresh?.();
+    stopRefresh = selection
+      ? repeat(TAILNET_INVENTORY_REFRESH_MS, () => void inventory.refresh())
+      : undefined;
+    if (selection) void inventory.refresh();
+  };
+  const stopSelection = access.subscribe(select);
+  select(access.selection());
+  return () => {
+    stopSelection();
+    stopRefresh?.();
+  };
+}
+
+export type InventoryState =
+  | { status: "unavailable" }
+  | {
+      status: "current" | "stale";
+      total: number;
+      online: number;
+      unknown: number;
+      lastSuccess: number;
+    }
+  | { status: "error" };
+
+function sameSelection(a: Selection | null, b: Selection | null): boolean {
+  return (
+    a !== null &&
+    b !== null &&
+    a.namespace === b.namespace &&
+    a.revision === b.revision &&
+    a.scope === b.scope
+  );
+}
+
+/** Inventory never grants access to a computer and never starts a device resource read. */
+export class TailnetInventory {
+  private selection: Selection | null = null;
+  private generation = 0;
+  private last: {
+    total: number;
+    online: number;
+    unknown: number;
+    at: number;
+    devices: readonly TailnetDevice[];
+  } | null = null;
+  private failed = false;
+  private failures = 0;
+  private next = 0;
+  private pending: Promise<void> | null = null;
+  private readonly unsubscribe: () => void;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    private readonly access: TailnetInventoryAccess,
+    private readonly now: () => number = Date.now,
+  ) {
+    this.unsubscribe = access.subscribe((selection) => this.select(selection));
+    this.select(access.selection());
+  }
+
+  private select(selection: Selection | null): void {
+    this.selection = selection ? { ...selection } : null;
+    this.generation++;
+    this.last = null;
+    this.failed = false;
+    this.failures = 0;
+    this.next = 0;
+    this.pending = null;
+    this.notify();
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) {
+      try {
+        listener();
+      } catch {
+        // One consumer must not prevent another from clearing revoked data.
+      }
+    }
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  dispose(): void {
+    this.unsubscribe();
+    this.select(null);
+    this.listeners.clear();
+  }
+
+  state(): InventoryState {
+    if (!this.selection) return { status: "unavailable" };
+    if (!this.last) return { status: this.failed ? "error" : "unavailable" };
+    return {
+      status:
+        this.failed || this.now() - this.last.at >= TAILNET_INVENTORY_REFRESH_MS
+          ? "stale"
+          : "current",
+      total: this.last.total,
+      online: this.last.online,
+      unknown: this.last.unknown,
+      lastSuccess: this.last.at,
+    };
+  }
+
+  devices() {
+    return this.last?.devices.map((device) => ({ ...device })) ?? [];
+  }
+
+  refresh(): Promise<void> {
+    if (this.pending) return this.pending;
+    if (!this.selection || this.now() < this.next) return Promise.resolve();
+    const generation = this.generation;
+    const selection = { ...this.selection };
+    const attempt = Promise.resolve()
+      .then(() => {
+        if (generation !== this.generation) return null;
+        return this.access.read(selection);
+      })
+      .then((result) => {
+        if (generation !== this.generation || result === null) return;
+        if (result.kind === "unavailable") {
+          this.last = null;
+          this.failed = false;
+          this.next = this.now() + TAILNET_INVENTORY_REFRESH_MS;
+          return;
+        }
+        if (result.kind === "error") throw new Error("Inventory unavailable");
+        if (!sameSelection(selection, result.selection))
+          throw new Error("Inventory selection mismatch");
+        const ids = new Set(result.devices.map((device) => device.nodeId));
+        if (ids.size !== result.devices.length || ids.has(""))
+          throw new Error("Duplicate or empty inventory identity");
+        const at = this.now();
+        this.last = {
+          total: result.devices.length,
+          online: result.devices.filter((device) => device.connectedToControl === true).length,
+          unknown: result.devices.filter((device) => device.connectedToControl === null).length,
+          at,
+          devices: result.devices.map((device) => ({ ...device })),
+        };
+        this.failed = false;
+        this.failures = 0;
+        this.next = at + TAILNET_INVENTORY_REFRESH_MS;
+      })
+      .catch(() => {
+        if (generation !== this.generation) return;
+        this.failed = true;
+        this.failures++;
+        this.next =
+          this.now() +
+          Math.min(TAILNET_INVENTORY_REFRESH_MS * 2 ** (this.failures - 1), MAX_BACKOFF_MS);
+      })
+      .finally(() => {
+        if (this.pending === attempt) this.pending = null;
+        if (generation === this.generation) this.notify();
+      });
+    this.pending = attempt;
+    return attempt;
+  }
+}

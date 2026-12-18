@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "Reservas declaradas: {count}",
+  "resourceDashboardHoldsStale": "Reservas declaradas indisponíveis ou desatualizadas",
+  "resourceDashboardInventoryError": "Não foi possível ler o inventário do Tailscale.",
+  "resourceDashboardInventoryStale": "O inventário do Tailscale está desatualizado.",
+  "resourceDashboardInventoryUnknown": "Alguns estados de conexão do Tailscale são desconhecidos.",
+  "resourceDashboardMeasured": "Medido: {cpu}% de CPU · {memory} / {total} GB de memória",
+  "resourceDashboardMemoryUnknown": "Medido: {cpu}% de CPU · memória indisponível",
+  "resourceDashboardNoMatches": "Nenhum computador correspondente.",
+  "resourceDashboardPartial": "O computador do imediato e os computadores pareados são mostrados. A cobertura da rede e a capacidade total estão incompletas.",
+  "resourceDashboardSearch": "Buscar computadores",
+  "resourceDashboardTitle": "Recursos",
+  "resourceDashboardUnavailable": "Medição indisponível",
+  "resourceReportingNoRun": "Inicie o trabalho neste computador antes de alterar a permissão para informar recursos.",
+  "resourceReportingPermissionOff": "A permissão para informar recursos está desativada neste computador.",
+  "resourceReportingPermissionOn": "A permissão para informar recursos está ativada neste computador."
+}

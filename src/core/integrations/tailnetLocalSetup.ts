@@ -2,13 +2,15 @@ import { createHash, randomUUID } from "node:crypto";
 import type { LocalApprovals } from "../secrets/approvals";
 import type { TailnetClientSetup, TailnetProvider } from "./tailnetProvider";
 
-/** The host must bind this fact to its authenticated local window, never to a caller-supplied value. */
-export type LocalWindow = () => boolean;
+/** The host supplies the identity of the authenticated local window and its current document. */
+export type LocalWindow = () => object | null;
 
 type Reasons = { configure: string; enable: string; disable: string; remove: string };
 
 /** Not registered on any dispatcher: the host must provide a verified local-window context. */
 export class TailnetLocalSetup {
+  private generation = 0;
+
   constructor(
     private readonly provider: TailnetProvider,
     private readonly approvals: LocalApprovals,
@@ -17,8 +19,23 @@ export class TailnetLocalSetup {
     private readonly now: () => number = Date.now,
   ) {}
 
-  private async confirm(kind: keyof Reasons, digest: string): Promise<boolean> {
-    if (!this.localWindow()) return false;
+  private current(generation: number, revision: number, window: object | null): boolean {
+    return (
+      window !== null &&
+      this.generation === generation &&
+      this.provider.revision() === revision &&
+      this.localWindow() === window
+    );
+  }
+
+  private async confirm(
+    kind: keyof Reasons,
+    digest: string,
+    generation: number,
+    revision: number,
+    window: object | null,
+  ): Promise<boolean> {
+    if (!this.current(generation, revision, window)) return false;
     const subject = `tailnet-${kind}-${randomUUID()}`;
     const proof = await this.approvals.confirm(
       subject,
@@ -26,45 +43,83 @@ export class TailnetLocalSetup {
       this.now() + 60_000,
       this.reasons[kind],
     );
-    return !!proof && this.localWindow() && this.approvals.consume(proof, subject, digest);
+    return (
+      !!proof &&
+      this.current(generation, revision, window) &&
+      this.approvals.consume(proof, subject, digest)
+    );
   }
 
   async configure(input: TailnetClientSetup): Promise<boolean> {
+    const generation = ++this.generation;
+    const revision = this.provider.revision();
+    const window = this.localWindow();
     const secret = Buffer.from(input.clientSecret);
     const clientId = input.clientId;
     const dedicatedReadOnlyClient = input.dedicatedReadOnlyClient;
     input.clientSecret.fill(0);
     try {
-      if (!this.localWindow() || dedicatedReadOnlyClient !== true) return false;
+      if (!window || dedicatedReadOnlyClient !== true) return false;
       const digest = createHash("sha256")
         .update(clientId)
         .update("\0")
         .update(secret)
         .digest("hex");
-      if (!(await this.confirm("configure", digest))) return false;
-      return await this.provider.configure({
-        clientId,
-        dedicatedReadOnlyClient,
-        clientSecret: secret,
-      });
+      if (
+        !(await this.confirm("configure", digest, generation, revision, window)) ||
+        !this.current(generation, revision, window)
+      )
+        return false;
+      return await this.provider.configure(
+        { clientId, dedicatedReadOnlyClient, clientSecret: secret },
+        () => this.generation === generation && this.localWindow() === window,
+      );
     } finally {
       secret.fill(0);
     }
   }
 
   async enable(apiTailnetId: string): Promise<boolean> {
+    const generation = ++this.generation;
+    const revision = this.provider.revision();
+    const window = this.localWindow();
     const digest = createHash("sha256").update(apiTailnetId).digest("hex");
-    if (!(await this.confirm("enable", digest))) return false;
-    return (await this.provider.enable(apiTailnetId)).kind === "success";
+    if (
+      !(await this.confirm("enable", digest, generation, revision, window)) ||
+      !this.current(generation, revision, window)
+    )
+      return false;
+    return (
+      (
+        await this.provider.enable(
+          apiTailnetId,
+          () => this.generation === generation && this.localWindow() === window,
+        )
+      ).kind === "success"
+    );
   }
 
   async disable(): Promise<boolean> {
-    if (!(await this.confirm("disable", "disable"))) return false;
+    const generation = ++this.generation;
+    const revision = this.provider.revision();
+    const window = this.localWindow();
+    if (
+      !(await this.confirm("disable", "disable", generation, revision, window)) ||
+      !this.current(generation, revision, window)
+    )
+      return false;
     return this.provider.disable();
   }
 
   async remove(): Promise<boolean> {
-    if (!(await this.confirm("remove", "remove"))) return false;
+    const generation = ++this.generation;
+    const revision = this.provider.revision();
+    const window = this.localWindow();
+    if (
+      !(await this.confirm("remove", "remove", generation, revision, window)) ||
+      !this.current(generation, revision, window)
+    )
+      return false;
     return this.provider.remove();
   }
 }

@@ -436,6 +436,10 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      // SCR-50 keeps inventory setup and reading on this computer's own window.
+      "inf:tailnet:inventory",
+      "inf:tailnet:setup",
+      "inf:tailnet:setup-status",
       "inf:update:unsent",
       "inf:voice:mic-access",
       "inf:voice:open-mic-settings",
@@ -489,6 +493,7 @@ describe("ipc contract", () => {
       "inf:window:fence",
       // INF-10846's approved plan: the yes a work computer's own helper keeps, told to its window.
       "inf:local-yes:work",
+      "inf:tailnet:changed",
     ]);
   });
 

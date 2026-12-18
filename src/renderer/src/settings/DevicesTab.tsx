@@ -67,6 +67,7 @@ import {
   WaysSection,
 } from "./DevicesLinks";
 import { DeviceTopology } from "./DeviceTopology";
+import { DeviceResources } from "./DeviceResources";
 import { readTailnets } from "./deviceTailnet";
 import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
@@ -1365,6 +1366,16 @@ export function DevicesTabView(
       return;
     props.onSelect?.(id);
   };
+  const resourceComputers = [
+    { id: "", name: home, selectable: false },
+    ...devices
+      .filter((device) => deviceRunsWork(device.kind))
+      .map((device) => ({
+        id: device.id,
+        name: wordedDeviceLabel(device),
+        selectable: !localUsers.includes(device),
+      })),
+  ];
   useEffect(() => {
     if (!question && trigger.current) {
       const source = trigger.current;
@@ -1466,6 +1477,7 @@ export function DevicesTabView(
           </div>
         )}
         {problem && <SettingError error={here(problem)} surface="devices" />}
+        <DeviceResources computers={resourceComputers} />
         {standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} localOnly />}
         <div className="fm-devices-box" data-devices-list="">
           {ownRow}
@@ -1515,6 +1527,7 @@ export function DevicesTabView(
       <div className="fm-devices-say" data-devices-intro="">
         {here(devicesIntro(fromAView))}
       </div>
+      <DeviceResources computers={resourceComputers} onSelect={select} />
       <DeviceTopology
         home={home}
         peers={peers}

@@ -28,9 +28,18 @@ describe("saved-data compatibility before writable initialization", () => {
       db.close();
       expect(JSON.parse(readFileSync(join(dir, "saved-data-format.json"), "utf8"))).toEqual({
         schemaVersion: 1,
-        revision: 1,
+        revision: 2,
       });
     }
+  });
+
+  it("SCR-50 upgrades the legacy format boundary before owned sign-ins can be written", () => {
+    const dir = scratchDir("fm-compat-owned-signin-");
+    openDatabase(dir).close();
+    const marker = join(dir, "saved-data-format.json");
+    writeFileSync(marker, '{"schemaVersion":1,"revision":1}\n');
+    openDatabase(dir).close();
+    expect(JSON.parse(readFileSync(marker, "utf8"))).toEqual({ schemaVersion: 1, revision: 2 });
   });
 
   it("refuses future migrations without altering database, views or saved files", () => {
@@ -60,7 +69,7 @@ describe("saved-data compatibility before writable initialization", () => {
 
   it.each([
     "{",
-    '{"schemaVersion":1,"revision":2}',
+    '{"schemaVersion":1,"revision":3}',
     '{"schemaVersion":2,"revision":1}',
     '{"schemaVersion":1,"revision":1,"unknown":true}',
   ])("refuses unsupported format %s without writing", (format) => {

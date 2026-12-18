@@ -12,10 +12,12 @@ const recordSchema = z
     keyRef: z.string().min(1).max(64),
     apiTailnetId: z.string().max(1024).nullable(),
     enabled: z.boolean(),
+    cleanupRef: z.string().min(1).max(64).optional(),
   })
   .refine(
     (record) =>
       (!record.enabled || (record.stage === "ready" && record.apiTailnetId !== null)) &&
+      (!record.cleanupRef || record.cleanupRef !== record.keyRef) &&
       (record.apiTailnetId === null || validApiTailnetId(record.apiTailnetId)),
   );
 

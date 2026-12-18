@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "Declared holds: {count}",
+  "resourceDashboardHoldsStale": "Declared holds unavailable or stale",
+  "resourceDashboardInventoryError": "Tailscale inventory could not be read.",
+  "resourceDashboardInventoryStale": "Tailscale inventory is out of date.",
+  "resourceDashboardInventoryUnknown": "Some Tailscale connection states are unknown.",
+  "resourceDashboardMeasured": "Measured: {cpu}% CPU · {memory} / {total} GB memory",
+  "resourceDashboardMemoryUnknown": "Measured: {cpu}% CPU · memory unavailable",
+  "resourceDashboardNoMatches": "No matching computers.",
+  "resourceDashboardPartial": "The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.",
+  "resourceDashboardSearch": "Search computers",
+  "resourceDashboardTitle": "Resources",
+  "resourceDashboardUnavailable": "Reading unavailable",
+  "resourceReportingNoRun": "Start work on this computer before changing resource reporting permission.",
+  "resourceReportingPermissionOff": "Resource reporting permission is off for this computer.",
+  "resourceReportingPermissionOn": "Resource reporting permission is on for this computer."
+}

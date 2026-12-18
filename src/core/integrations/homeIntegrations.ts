@@ -1,9 +1,15 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
+import * as m from "@shared/i18n/messages.generated";
 import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
 import type { EffectivePolicy } from "@shared/managedPolicy";
 import type { McpPolicy } from "@shared/mcpPolicy";
+import {
+  inventoryForIntegrations,
+  keepInventoryFresh,
+  type TailnetInventory,
+} from "../computers/tailnetInventory";
 import type { CoreEventSink } from "../events";
 import type { ForgeSignIns } from "../forge";
 import type { HostCapabilities } from "../host";
@@ -14,6 +20,7 @@ import type { GithubGatewayService } from "../orchestrator/githubGateway";
 import type { AppPaths } from "../paths";
 import type { PanelOutsideData } from "../personal/panelOutsideData";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import { restClock } from "../restClock";
 import type { SignInReturnTo } from "../signInReturns";
 import type { StandIns } from "../standIns";
 import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
@@ -35,6 +42,9 @@ import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
 import type { IntegrationCallAudit } from "./serviceTypes";
 import { IntegrationSettingsStore } from "./store";
+import { TailnetClientStore } from "./tailnetClientStore";
+import { TailnetProtectedTransport } from "./tailnetProtectedTransport";
+import { createTailnetProvider, type TailnetProvider } from "./tailnetProvider";
 
 /**
  * The home's integrations wiring (docs/integrations.md): GitHub over the
@@ -47,6 +57,9 @@ import { IntegrationSettingsStore } from "./store";
  */
 export type HomeIntegrations = {
   integrations: IntegrationsService;
+  tailnet: TailnetProvider;
+  tailnetInventory: TailnetInventory;
+  stopTailnetInventory: () => void;
   /** The inbox (docs/integrations.md, "The inbox"): the door the person's own programs drop events through. */
   inbox: Inbox;
   /** One ask per panel and action at a time (docs/integrations.md, "Panels"). */
@@ -174,7 +187,19 @@ export function startHomeIntegrations(options: {
   // The inbox's switch is its connection's pause (INF-1567): off, its door refuses.
   integrationInbox.pausedThrough(() => integrationSettings.read()[INBOX_ID]?.paused === true);
   const panelAsks = new PanelAsks(paths.integrationsDir);
+  const tailnet = createTailnetProvider(
+    new TailnetProtectedTransport(options.keys, (url, init) => fetch(url, init), {
+      label: m.tailnetSecretLabel(),
+      operation: m.tailnetSecretOperation(),
+      result: m.tailnetSecretResult(),
+      reason: m.tailnetSecretReason(),
+    }),
+    now,
+    new TailnetClientStore(paths.integrationsDir),
+  );
+  void tailnet.resume();
   const integrations = new IntegrationsService({
+    tailnetProvider: tailnet,
     bindings: [
       githubIntegration({
         signIns: forgeSignIns,
@@ -286,8 +311,21 @@ export function startHomeIntegrations(options: {
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
   });
   integrationsChanged = () => integrations.changed();
+  const tailnetInventory = inventoryForIntegrations(integrations);
+  const stopTailnetRefresh = keepInventoryFresh(
+    tailnetInventory,
+    tailnet.inventory,
+    restClock.every,
+  );
   return {
     integrations,
+    tailnet,
+    tailnetInventory,
+    stopTailnetInventory: () => {
+      stopTailnetRefresh();
+      tailnet.stop();
+      tailnetInventory.dispose();
+    },
     inbox: integrationInbox,
     panelAsks,
     outsideReads,

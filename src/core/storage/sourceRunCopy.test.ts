@@ -14,7 +14,12 @@ import { TaskService } from "../tasks/taskService";
 import { DATABASE_VERSION, openDatabase, readDatabaseSnapshot } from "./db";
 import { KnowledgeStore } from "./knowledgeStore";
 import { recordPersistedFormat } from "./savedDataCompatibility";
-import { formatChangeDue, keepRecordBeforeSourceRun, SOURCE_RUN_COPY_DIR } from "./sourceRunCopy";
+import {
+  formatChangeDue,
+  keepRecordBeforeSourceRun,
+  SOURCE_RUN_COPY_DIR,
+  sourceRunCopyWarning,
+} from "./sourceRunCopy";
 
 /** A data folder the installed app left: its record with one task in it. */
 function installedFolder(): string {
@@ -30,6 +35,11 @@ function installedFolder(): string {
 }
 
 describe("the copy a run from source keeps before it opens the person's record", () => {
+  it("SCR-50 warns that the source-run copy does not restore Secrets", () => {
+    expect(sourceRunCopyWarning("/copy", "/data")).toBe(
+      "[data folder] Saved a copy of your record before this source run in /copy. To go back, quit Infinitary and restore its files to /data. This copy does not include Secrets; use a compatible Secrets recovery backup before going back.",
+    );
+  });
   // INF-5635's plan, piece 1: before pnpm dev first opens the installed app's
   // folder, it keeps a copy of the saved record to go back to.
   it("keeps the record as it stood, and no new copy while this build changes nothing in how it is saved", () => {
@@ -46,6 +56,64 @@ describe("the copy a run from source keeps before it opens the person's record",
     }
     // A later start keeps no new copy over the first.
     expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
+  });
+
+  it("SCR-50 keeps the older format marker before upgrading owned sign-in storage", () => {
+    const dir = installedFolder();
+    const marker = join(dir, "saved-data-format.json");
+    expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBe(join(dir, SOURCE_RUN_COPY_DIR));
+    writeFileSync(marker, '{"schemaVersion":1,"revision":1}\n');
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync);
+    if (!kept) throw new Error("The previous record was not copied");
+    expect(JSON.parse(readFileSync(join(kept, "saved-data-format.json"), "utf8"))).toEqual({
+      schemaVersion: 1,
+      revision: 1,
+    });
+    openDatabase(dir).close();
+    expect(JSON.parse(readFileSync(marker, "utf8"))).toEqual({ schemaVersion: 1, revision: 2 });
+    expect(JSON.parse(readFileSync(join(kept, "saved-data-format.json"), "utf8"))).toEqual({
+      schemaVersion: 1,
+      revision: 1,
+    });
+  });
+
+  it("SCR-50 preserves the prior copy when an older format marker accompanies an unreadable database", () => {
+    const dir = installedFolder();
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync);
+    if (!kept) throw new Error("Missing prior copy");
+    const original = readFileSync(join(kept, "firstmate.db"));
+    writeFileSync(join(dir, "saved-data-format.json"), '{"schemaVersion":1,"revision":1}\n');
+    writeFileSync(join(dir, "firstmate.db"), "not a database");
+    rmSync(join(dir, "firstmate.db-wal"), { force: true });
+    expect(formatChangeDue(dir)).toBe(false);
+    expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
+    expect(readFileSync(join(kept, "firstmate.db")).equals(original)).toBe(true);
+  });
+
+  it("SCR-50 preserves the prior copy when an older marker accompanies an unreadable knowledge collection", () => {
+    const dir = installedFolder();
+    KnowledgeStore.open(join(dir, "knowledge")).close();
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync);
+    if (!kept) throw new Error("Missing prior copy");
+    const original = readFileSync(join(kept, "knowledge", "knowledge.db"));
+    writeFileSync(join(dir, "saved-data-format.json"), '{"schemaVersion":1,"revision":1}\n');
+    writeFileSync(join(dir, "knowledge", "knowledge.db"), "not a database");
+    rmSync(join(dir, "knowledge", "knowledge.db-wal"), { force: true });
+    expect(formatChangeDue(dir)).toBe(false);
+    expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
+    expect(readFileSync(join(kept, "knowledge", "knowledge.db")).equals(original)).toBe(true);
+  });
+
+  it("SCR-50 preserves the prior copy when an unsupported marker accompanies an older database", () => {
+    const dir = scratchDir("infinitary-source-copy-unsupported-");
+    openDatabase(dir, DATABASE_VERSION - 1).close();
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync);
+    if (!kept) throw new Error("Missing prior copy");
+    const original = readFileSync(join(kept, "firstmate.db"));
+    writeFileSync(join(dir, "saved-data-format.json"), '{"schemaVersion":1,"revision":3}\n');
+    expect(formatChangeDue(dir)).toBe(false);
+    expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
+    expect(readFileSync(join(kept, "firstmate.db")).equals(original)).toBe(true);
   });
 
   it("copies again after a start that ended partway, keeping nothing it did not finish", () => {

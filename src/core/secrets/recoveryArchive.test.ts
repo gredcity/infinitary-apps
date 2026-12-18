@@ -1,4 +1,5 @@
-import { randomBytes } from "node:crypto";
+import { createCipheriv, randomBytes } from "node:crypto";
+import { canonical } from "./custody";
 import { describe, expect, it } from "vitest";
 import {
   clearRecovery,
@@ -86,6 +87,29 @@ describe("encrypted recovery archive", () => {
       links: [{ project: "planning", device: "local" }],
     }));
     expect(() => sealRecovery(linked)).toThrow("Invalid recovery contents.");
+  });
+
+  it("SCR-50 rejects recovery of an entry with contradictory owners", () => {
+    const mixed = contents();
+    mixed.values = [
+      {
+        ref: "notes-key",
+        label: "Notes key",
+        discoverable: false,
+        forProgram: true,
+        consumer: "google-sign-in",
+        value: Buffer.from("synthetic-key").toString("base64"),
+      },
+    ];
+    const magic = Buffer.from("infinitary-secrets-recovery/1\n");
+    const key = Buffer.alloc(32, 7);
+    const nonce = Buffer.alloc(12, 3);
+    const cipher = createCipheriv("aes-256-gcm", key, nonce);
+    cipher.setAAD(magic);
+    const encrypted = Buffer.concat([cipher.update(Buffer.from(canonical(mixed))), cipher.final()]);
+    const archive = Buffer.concat([magic, nonce, cipher.getAuthTag(), encrypted]);
+    expect(openRecovery(archive, key)).toBeUndefined();
+    expect(() => sealRecovery(mixed)).toThrow("Conflicting secret ownership.");
   });
 
   it("clears the decoded working copies without changing the independent archive", () => {

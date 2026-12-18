@@ -1,0 +1,3 @@
+{
+  "sourceRunCopyKept": "[carpeta de datos] Se guardó una copia de tus datos antes de esta ejecución desde el código fuente en {copy}. Para volver atrás, cierra Infinitary y restaura sus archivos en {folder}. Esta copia no incluye Secretos; usa una copia de recuperación de Secretos compatible antes de volver atrás."
+}

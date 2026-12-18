@@ -907,6 +907,15 @@ export class ProtectedSecrets implements SecretsBackend {
     }
   }
 
+  async completeMetadata(): Promise<VaultEntry[] | undefined> {
+    const ready = this.ready;
+    if (!ready || this.retired || this.recovering || (await this.status()) !== "available")
+      return undefined;
+    const entries = await ready.vault.recoveryEntries();
+    if ((await this.status()) !== "available") return undefined;
+    return this.ready === ready && !this.retired && !this.recovering ? entries : undefined;
+  }
+
   /** Report a lock or a replaced root without opening a new owner or changing system locking. */
   async status(): Promise<SecretsAvailability> {
     if (this.recovering || this.retired) return "unavailable";

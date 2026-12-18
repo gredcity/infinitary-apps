@@ -190,6 +190,7 @@ export type { HomeSource } from "./homeSource";
 
 /** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
 const READINGS_CHANNEL = "inf:computers:resources";
+const PRIVATE_REPORTING = contractChange("private-resource-reporting");
 
 /**
  * The push a card's draft rides (`CARD_DRAFTS_CHANGE`): a window reads every
@@ -577,10 +578,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     for (const socket of remoteSockets)
       if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
     for (const client of run?.clients ?? []) {
-      if (!admitted(client)) {
-        client.closing = true;
-        client.ws.terminate();
-      }
+      if (!admitted(client)) terminate(client);
     }
     void reconcile();
   });
@@ -665,9 +663,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ? (client: Client) => client.streamed
           : channel === READINGS_CHANNEL
             ? (client: Client) => client.readings
-            : channel === DRAFTS_CHANNEL
-              ? (client: Client) => client.drafts
-              : null;
+            : channel === "inf:devices:private-resources"
+              ? (client: Client) =>
+                  listsChange(client.changes, PRIVATE_REPORTING) ? "live" : "none"
+              : channel === DRAFTS_CHANNEL
+                ? (client: Client) => client.drafts
+                : null;
       if (unnumbered) {
         try {
           sendUnnumbered(channel, payload, unnumbered);
@@ -795,8 +796,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.role = role;
       client.helloSystem = hello.system;
       if (!admitted(client)) {
-        client.closing = true;
-        client.ws.terminate();
+        terminate(client);
         return;
       }
       if (
@@ -1035,6 +1035,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           reply({ ok: false, error: moving });
           return;
         }
+      }
+      if (channel === "inf:work:resource-reporting" && workClient(client.device.id) !== client) {
+        reply({ ok: false, error: "The work session is no longer current." });
+        return;
       }
       if (actor.kind === "device" && !client.takesWork) {
         reply({
@@ -1443,8 +1447,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const heartbeat = setInterval(() => {
       for (const client of clients) {
         if (!client.answeredPing) {
-          client.closing = true;
-          client.ws.terminate();
+          terminate(client);
         } else if (!client.welcomed && client.waitedForHello) {
           cut(client, CONNECTION_CLOSE.protocol, "hello first");
         } else {
@@ -1526,6 +1529,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     return client.ws.bufferedAmount + client.out.waiting - order + room > maxBufferedBytes;
   }
 
+  function terminate(client: Client) {
+    client.closing = true;
+    updateSession(client.device.id);
+    client.ws.terminate();
+  }
   function cut(client: Client, code: number, reason: string) {
     if (client.closing) return;
     client.closing = true;
@@ -1693,7 +1701,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             reject(new DeviceOutOfReachError());
           };
           if (text !== undefined) {
-            client.out.sendOrder(text, sent);
+            client.out.sendOrder(text, sent, bound);
             return;
           }
           // A credential's frame is made only now, never held while it waits its turn.

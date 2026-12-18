@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "Khoản giữ đã khai báo: {count}",
+  "resourceDashboardHoldsStale": "Khoản giữ đã khai báo không có sẵn hoặc đã cũ",
+  "resourceDashboardInventoryError": "Không thể đọc danh sách Tailscale.",
+  "resourceDashboardInventoryStale": "Danh sách Tailscale đã cũ.",
+  "resourceDashboardInventoryUnknown": "Không rõ trạng thái của một số kết nối Tailscale.",
+  "resourceDashboardMeasured": "Đo được: {cpu}% CPU · {memory} / {total} GB bộ nhớ",
+  "resourceDashboardMemoryUnknown": "Đo được: {cpu}% CPU · không có số đo bộ nhớ",
+  "resourceDashboardNoMatches": "Không có máy tính phù hợp.",
+  "resourceDashboardPartial": "Hiển thị máy tính của thuyền phó và các máy tính đã ghép nối. Phạm vi mạng và tổng dung lượng chưa đầy đủ.",
+  "resourceDashboardSearch": "Tìm máy tính",
+  "resourceDashboardTitle": "Tài nguyên",
+  "resourceDashboardUnavailable": "Không có số đo",
+  "resourceReportingNoRun": "Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.",
+  "resourceReportingPermissionOff": "Quyền báo cáo tài nguyên đã tắt trên máy tính này.",
+  "resourceReportingPermissionOn": "Quyền báo cáo tài nguyên đã bật trên máy tính này."
+}

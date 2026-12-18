@@ -4286,6 +4286,21 @@ public enum PhoneMessages {
     public static func `resetRunEnded`() -> String { PhoneWords.format("resetRunEnded", []) }
     public static func `resetScreenKeeps`() -> String { PhoneWords.format("resetScreenKeeps", []) }
     public static func `resetScreenKept`() -> String { PhoneWords.format("resetScreenKept", []) }
+    public static func `resourceDashboardHolds`(`count`: String) -> String { PhoneWords.format("resourceDashboardHolds", [`count`]) }
+    public static func `resourceDashboardHoldsStale`() -> String { PhoneWords.format("resourceDashboardHoldsStale", []) }
+    public static func `resourceDashboardInventoryError`() -> String { PhoneWords.format("resourceDashboardInventoryError", []) }
+    public static func `resourceDashboardInventoryStale`() -> String { PhoneWords.format("resourceDashboardInventoryStale", []) }
+    public static func `resourceDashboardInventoryUnknown`() -> String { PhoneWords.format("resourceDashboardInventoryUnknown", []) }
+    public static func `resourceDashboardMeasured`(`cpu`: String, `memory`: String, `total`: String) -> String { PhoneWords.format("resourceDashboardMeasured", [`cpu`, `memory`, `total`]) }
+    public static func `resourceDashboardMemoryUnknown`(`cpu`: String) -> String { PhoneWords.format("resourceDashboardMemoryUnknown", [`cpu`]) }
+    public static func `resourceDashboardNoMatches`() -> String { PhoneWords.format("resourceDashboardNoMatches", []) }
+    public static func `resourceDashboardPartial`() -> String { PhoneWords.format("resourceDashboardPartial", []) }
+    public static func `resourceDashboardSearch`() -> String { PhoneWords.format("resourceDashboardSearch", []) }
+    public static func `resourceDashboardTitle`() -> String { PhoneWords.format("resourceDashboardTitle", []) }
+    public static func `resourceDashboardUnavailable`() -> String { PhoneWords.format("resourceDashboardUnavailable", []) }
+    public static func `resourceReportingNoRun`() -> String { PhoneWords.format("resourceReportingNoRun", []) }
+    public static func `resourceReportingPermissionOff`() -> String { PhoneWords.format("resourceReportingPermissionOff", []) }
+    public static func `resourceReportingPermissionOn`() -> String { PhoneWords.format("resourceReportingPermissionOn", []) }
     public static func `restartNotCarriedOn`(`reason`: String) -> String { PhoneWords.format("restartNotCarriedOn", [`reason`]) }
     public static func `riskBehavior`() -> String { PhoneWords.format("riskBehavior", []) }
     public static func `riskBehaviorHigh`() -> String { PhoneWords.format("riskBehaviorHigh", []) }
@@ -7103,9 +7118,37 @@ public enum PhoneMessages {
     public static func `shellVoiceNotNow`() -> String { PhoneWords.format("shellVoiceNotNow", []) }
     public static func `shellVoiceOpenSettings`() -> String { PhoneWords.format("shellVoiceOpenSettings", []) }
     public static func `shellVoiceOpenWindowsSettings`() -> String { PhoneWords.format("shellVoiceOpenWindowsSettings", []) }
+    public static func `sourceRunCopyKept`(`copy`: String, `folder`: String) -> String { PhoneWords.format("sourceRunCopyKept", [`copy`, `folder`]) }
     public static func `starAskButton`() -> String { PhoneWords.format("starAskButton", []) }
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
+    public static func `tailnetClientId`() -> String { PhoneWords.format("tailnetClientId", []) }
+    public static func `tailnetClientSecret`() -> String { PhoneWords.format("tailnetClientSecret", []) }
+    public static func `tailnetConfirmConfigure`() -> String { PhoneWords.format("tailnetConfirmConfigure", []) }
+    public static func `tailnetConfirmDisable`() -> String { PhoneWords.format("tailnetConfirmDisable", []) }
+    public static func `tailnetConfirmEnable`() -> String { PhoneWords.format("tailnetConfirmEnable", []) }
+    public static func `tailnetConfirmRemove`() -> String { PhoneWords.format("tailnetConfirmRemove", []) }
+    public static func `tailnetDedicated`() -> String { PhoneWords.format("tailnetDedicated", []) }
+    public static func `tailnetDisable`() -> String { PhoneWords.format("tailnetDisable", []) }
+    public static func `tailnetEnable`() -> String { PhoneWords.format("tailnetEnable", []) }
+    public static func `tailnetLastSuccess`(`time`: String) -> String { PhoneWords.format("tailnetLastSuccess", [`time`]) }
+    public static func `tailnetNetworkDevices`() -> String { PhoneWords.format("tailnetNetworkDevices", []) }
+    public static func `tailnetNetworkId`() -> String { PhoneWords.format("tailnetNetworkId", []) }
+    public static func `tailnetOffline`() -> String { PhoneWords.format("tailnetOffline", []) }
+    public static func `tailnetOnline`() -> String { PhoneWords.format("tailnetOnline", []) }
+    public static func `tailnetRemove`() -> String { PhoneWords.format("tailnetRemove", []) }
+    public static func `tailnetRestart`() -> String { PhoneWords.format("tailnetRestart", []) }
+    public static func `tailnetSaveClient`() -> String { PhoneWords.format("tailnetSaveClient", []) }
+    public static func `tailnetSearch`() -> String { PhoneWords.format("tailnetSearch", []) }
+    public static func `tailnetSecretLabel`() -> String { PhoneWords.format("tailnetSecretLabel", []) }
+    public static func `tailnetSecretOperation`() -> String { PhoneWords.format("tailnetSecretOperation", []) }
+    public static func `tailnetSecretReason`() -> String { PhoneWords.format("tailnetSecretReason", []) }
+    public static func `tailnetSecretResult`() -> String { PhoneWords.format("tailnetSecretResult", []) }
+    public static func `tailnetSetupFailed`() -> String { PhoneWords.format("tailnetSetupFailed", []) }
+    public static func `tailnetSetupHelp`() -> String { PhoneWords.format("tailnetSetupHelp", []) }
+    public static func `tailnetSetupTitle`() -> String { PhoneWords.format("tailnetSetupTitle", []) }
+    public static func `tailnetUnknown`() -> String { PhoneWords.format("tailnetUnknown", []) }
+    public static func `tailnetUnmatched`() -> String { PhoneWords.format("tailnetUnmatched", []) }
     public static func `taskBacklogCrewStopped`(`until`: String, `why`: String) -> String { PhoneWords.format("taskBacklogCrewStopped", [`until`, `why`]) }
     public static func `taskBacklogReviewStopped`(`review`: String, `until`: String, `why`: String) -> String { PhoneWords.format("taskBacklogReviewStopped", [`review`, `until`, `why`]) }
     public static func `taskBacklogStartedOnReason`(`reason`: String) -> String { PhoneWords.format("taskBacklogStartedOnReason", [`reason`]) }
@@ -11869,6 +11912,21 @@ extension PhoneWords {
         "resetRunEnded": [],
         "resetScreenKeeps": [],
         "resetScreenKept": [],
+        "resourceDashboardHolds": ["count"],
+        "resourceDashboardHoldsStale": [],
+        "resourceDashboardInventoryError": [],
+        "resourceDashboardInventoryStale": [],
+        "resourceDashboardInventoryUnknown": [],
+        "resourceDashboardMeasured": ["cpu", "memory", "total"],
+        "resourceDashboardMemoryUnknown": ["cpu"],
+        "resourceDashboardNoMatches": [],
+        "resourceDashboardPartial": [],
+        "resourceDashboardSearch": [],
+        "resourceDashboardTitle": [],
+        "resourceDashboardUnavailable": [],
+        "resourceReportingNoRun": [],
+        "resourceReportingPermissionOff": [],
+        "resourceReportingPermissionOn": [],
         "restartNotCarriedOn": ["reason"],
         "riskBehavior": [],
         "riskBehaviorHigh": [],
@@ -14686,9 +14744,37 @@ extension PhoneWords {
         "shellVoiceNotNow": [],
         "shellVoiceOpenSettings": [],
         "shellVoiceOpenWindowsSettings": [],
+        "sourceRunCopyKept": ["copy", "folder"],
         "starAskButton": [],
         "starAskLabel": [],
         "starAskWords": [],
+        "tailnetClientId": [],
+        "tailnetClientSecret": [],
+        "tailnetConfirmConfigure": [],
+        "tailnetConfirmDisable": [],
+        "tailnetConfirmEnable": [],
+        "tailnetConfirmRemove": [],
+        "tailnetDedicated": [],
+        "tailnetDisable": [],
+        "tailnetEnable": [],
+        "tailnetLastSuccess": ["time"],
+        "tailnetNetworkDevices": [],
+        "tailnetNetworkId": [],
+        "tailnetOffline": [],
+        "tailnetOnline": [],
+        "tailnetRemove": [],
+        "tailnetRestart": [],
+        "tailnetSaveClient": [],
+        "tailnetSearch": [],
+        "tailnetSecretLabel": [],
+        "tailnetSecretOperation": [],
+        "tailnetSecretReason": [],
+        "tailnetSecretResult": [],
+        "tailnetSetupFailed": [],
+        "tailnetSetupHelp": [],
+        "tailnetSetupTitle": [],
+        "tailnetUnknown": [],
+        "tailnetUnmatched": [],
         "taskBacklogCrewStopped": ["until", "why"],
         "taskBacklogReviewStopped": ["review", "until", "why"],
         "taskBacklogStartedOnReason": ["reason"],

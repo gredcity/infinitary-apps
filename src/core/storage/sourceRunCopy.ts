@@ -1,8 +1,15 @@
 import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { DATABASE_VERSION, readDatabaseSnapshot } from "./db";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  assertSavedDataCompatible,
+  DATABASE_VERSION,
+  readDatabaseSnapshot,
+  schemaHistoryKnown,
+} from "./db";
 import { KNOWLEDGE_DB_FILE, KNOWLEDGE_SCHEMA_VERSION } from "./knowledgeStore";
 import { privateCopy } from "./privateCopy";
+import { persistedFormatNeedsUpgrade } from "./savedDataCompatibility";
 
 /**
  * The copy of the saved record a run from source keeps before it first opens
@@ -15,6 +22,10 @@ import { privateCopy } from "./privateCopy";
  * stood just before the newest such change.
  */
 export const SOURCE_RUN_COPY_DIR = "before-source-run";
+
+export function sourceRunCopyWarning(copy: string, folder: string): string {
+  return m.sourceRunCopyKept({ copy, folder });
+}
 
 /**
  * The files whose formats a newer build may move forward: the database with
@@ -39,7 +50,18 @@ export const SOURCE_RUN_COPY_FILES = [
  * stays the last good one.
  */
 export function formatChangeDue(dataDir: string): boolean {
-  if (!existsSync(join(dataDir, "saved-data-format.json"))) return true;
+  try {
+    assertSavedDataCompatible(dataDir);
+    const knowledge = join(dataDir, "knowledge", KNOWLEDGE_DB_FILE);
+    if (
+      existsSync(knowledge) &&
+      !readDatabaseSnapshot(knowledge, (db) => schemaHistoryKnown(db, KNOWLEDGE_SCHEMA_VERSION))
+    )
+      return false;
+  } catch {
+    return false;
+  }
+  if (persistedFormatNeedsUpgrade(dataDir)) return true;
   const missing = (path: string, known: number) => {
     if (!existsSync(path)) return false;
     try {

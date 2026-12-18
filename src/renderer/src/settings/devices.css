@@ -823,3 +823,40 @@ select.fm-runs-on {
   font-size: var(--text-sm);
   color: var(--danger);
 }
+
+.fm-tailnet-inventory,
+.fm-tailnet-settings,
+.fm-tailnet-inventory form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fm-tailnet-inventory {
+  margin-block: var(--space-4);
+}
+
+.fm-tailnet-settings {
+  margin-block-start: var(--space-3);
+}
+
+.fm-tailnet-inventory h4,
+.fm-tailnet-inventory p {
+  margin: 0;
+}
+
+.fm-tailnet-inventory form > label:not(.fm-tailnet-confirm) {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.fm-tailnet-confirm,
+.fm-tailnet-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.fm-tailnet-inventory form > button {
+  justify-self: start;
+}

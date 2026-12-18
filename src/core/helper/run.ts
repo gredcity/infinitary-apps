@@ -1,3 +1,4 @@
+import { X509Certificate } from "node:crypto";
 import { appendFileSync, existsSync } from "node:fs";
 import { homedir, type NetworkInterfaceInfo } from "node:os";
 import { dirname, join } from "node:path";
@@ -21,6 +22,7 @@ import {
   DISK_ORDER,
   FSEVENTSD_AUTO_OFF_ORDER,
   FSEVENTSD_RESTART_ORDER,
+  PRIVATE_RESOURCE_ORDER,
   RESOURCE_ORDER,
   resourceOrders,
 } from "@shared/resources";
@@ -58,12 +60,16 @@ import {
   WORK_UPDATE_ORDER,
 } from "@shared/workUpdate";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { RESOURCE_REPORTING_FILE, ResourceReporting } from "../computers/resourceReporting";
+import { readResourceReporting } from "../computers/resourceReportingRead";
+import { reportResourcePermission } from "../computers/reportResourcePermission";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { computerName } from "../devices/computerName";
 import { dialHome } from "../devices/dial";
 import { ownFirewallLook } from "../devices/firewall";
 import { HomeLink, type HomeLinkState } from "../devices/homeLink";
+import { keyPin } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
@@ -277,6 +283,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // Each task's key as its home opened it here, once the conversations
   // have loaded (below); none before, as a computer given no work has none.
   let taskKeyOf = (_task: string): string | null => null;
+  const resourceReporting = new ResourceReporting(join(dataDir, RESOURCE_REPORTING_FILE), () => {
+    const current = joinedHome.read();
+    if (!current) return null;
+    return {
+      homePin: current.grant.homeKey,
+      deviceId: current.grant.deviceId,
+      localPin: keyPin(new X509Certificate(current.grant.cert).publicKey),
+      joinedAt: current.joinedAt,
+      homeNumber: joinedHome.homeNumber(),
+    };
+  });
   // The yes at this computer: its home's orders wait for its person while its own policy asks.
   const {
     yes: localYes,
@@ -284,6 +301,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     stop: stopLocalYes,
   } = startWorkLocalYes({
     dataDir,
+    resourceReporting,
     required: () => heldPolicy.effective.requireLocalApproval === true,
     ...(options.now ? { now: options.now } : {}),
     ...(options.notifications?.ask ? { ask: options.notifications.ask } : {}),
@@ -687,6 +705,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     orgTelemetry?.stop();
     stopLocalYes();
+    reportingNotice.stop();
     clearInterval(alive);
     resources.dispose();
     takeOver?.dispose();
@@ -862,9 +881,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       void conversations?.then((held) => held.host.reached());
       void signIns?.then((held) => held.host.reached());
       policyReport?.reached();
+      reportingNotice.reached();
       if (options.tailscale) sayTailscale(options.tailscale.status());
     },
-    onInvoke: async (channel, args) => {
+    onInvoke: async (channel, args, session) => {
       remoteSignal.throwIfAborted();
       if (stopped) throw new Error("This computer is stopping.");
       // Only the move's own orders, asked again, are answered once the work went to the first mate.
@@ -935,6 +955,23 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
         if (!options.fseventsdHelper) return "failed";
         return requestAutoRestartOff(options.fseventsdHelper, fileEventsRun);
+      }
+      if (channel === PRIVATE_RESOURCE_ORDER) {
+        resourceOrders[PRIVATE_RESOURCE_ORDER].request.parse(args);
+        const signal = remoteSignal;
+        return readResourceReporting(
+          resourceReporting,
+          {
+            guard: session.guard,
+            current: () =>
+              session.current() &&
+              remoteSignal === signal &&
+              !signal.aborted &&
+              !stopped &&
+              !handedOver,
+          },
+          () => resources.read(undefined, { fseventsd: false }),
+        );
       }
       if (channel === RESOURCE_ORDER) {
         const [receipt, skip] = resourceOrders[RESOURCE_ORDER].request.parse(args);
@@ -1063,6 +1100,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   // A hand-over a restart cut short is taken back before anything loads, or
   // holds this run's own work while the first mate may run on it.
+  const reportingNotice = reportResourcePermission(resourceReporting, link);
   if (homeMove.holdsHandOver()) handedOver = true;
   else loadOwnWork();
   // The captain's Take over, asked by this computer's window once confirmed

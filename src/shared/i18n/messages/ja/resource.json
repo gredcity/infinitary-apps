@@ -1,0 +1,17 @@
+{
+  "resourceDashboardHolds": "申告された予約: {count}",
+  "resourceDashboardHoldsStale": "申告された予約は利用できないか古くなっています",
+  "resourceDashboardInventoryError": "Tailscale の一覧を読み取れませんでした。",
+  "resourceDashboardInventoryStale": "Tailscale の一覧は最新ではありません。",
+  "resourceDashboardInventoryUnknown": "一部の Tailscale 接続状態は不明です。",
+  "resourceDashboardMeasured": "測定値: CPU {cpu}% · メモリ {memory} / {total} GB",
+  "resourceDashboardMemoryUnknown": "測定値: CPU {cpu}% · メモリを利用できません",
+  "resourceDashboardNoMatches": "一致するコンピュータはありません。",
+  "resourceDashboardPartial": "一等航海士のコンピュータとペアリング済みのコンピュータを表示しています。ネットワークの範囲と合計容量は不完全です。",
+  "resourceDashboardSearch": "コンピュータを検索",
+  "resourceDashboardTitle": "リソース",
+  "resourceDashboardUnavailable": "測定値を利用できません",
+  "resourceReportingNoRun": "リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。",
+  "resourceReportingPermissionOff": "このコンピュータのリソース報告の許可はオフです。",
+  "resourceReportingPermissionOn": "このコンピュータのリソース報告の許可はオンです。"
+}

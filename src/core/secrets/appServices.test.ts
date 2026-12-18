@@ -1,9 +1,15 @@
+import { readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   type DisposableCustody,
   disposableCustody,
 } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { TailnetClientStore } from "../integrations/tailnetClientStore";
+import { TailnetProtectedTransport } from "../integrations/tailnetProtectedTransport";
+import { createTailnetProvider } from "../integrations/tailnetProvider";
+import type { IntegrationKeys } from "../integrations/secrets";
 import { SecretAppServices } from "./appServices";
 import { RootKeys } from "./custody";
 import { ProtectedSecrets } from "./protected";
@@ -58,6 +64,120 @@ async function valueAt(dir: string, custody: DisposableCustody, ref: string) {
 }
 
 describe("an app service's hidden keeps", () => {
+  it("SCR-50 keeps interrupted setup across locked restarts until cleanup succeeds", async () => {
+    const { app, dir, custody } = await services();
+    const ref = await app.keepHidden({
+      label: LABEL,
+      value: Buffer.from(FIRST),
+      consumer: "tailscale-inventory-client",
+    });
+    if (!ref) throw new Error("The synthetic key was not saved");
+    const store = new TailnetClientStore(scratchDir("tailnet-restart-"));
+    store.write({
+      version: 1,
+      stage: "pending",
+      clientId: "synthetic-client",
+      keyRef: ref,
+      apiTailnetId: null,
+      enabled: false,
+    });
+    let activeApp = app;
+    const keys: IntegrationKeys = {
+      shown: () => true,
+      reference: (label) => activeApp.reference(label),
+      keepHidden: (input) => activeApp.keepHidden(input),
+      programKeys: () => activeApp.programKeys(),
+      forgetHidden: (key, owner) => activeApp.forgetHidden(key, owner),
+      forgetProgramKey: (key) => activeApp.forgetProgramKey(key),
+      registerBroker: () => {},
+      use: async () => ({ state: "unavailable" }),
+    };
+    const start = () =>
+      createTailnetProvider(
+        new TailnetProtectedTransport(
+          keys,
+          async () => {
+            throw new Error("Unexpected request");
+          },
+          { label: "Synthetic", operation: "Synthetic", result: "Synthetic", reason: "Synthetic" },
+        ),
+        () => 0,
+        store,
+      );
+    custody.state = "locked";
+    const lockedBackend = await ProtectedSecrets.open({
+      dir,
+      custody,
+      initialize: false,
+      environment: () => ({}),
+    });
+    const lockedOwner = { protected: lockedBackend, requests: new SecretRequests(lockedBackend) };
+    activeApp = new SecretAppServices({
+      options: { changed: () => {} },
+      ready: async () => lockedOwner,
+      now: Date.now,
+      owner: () => lockedOwner,
+      track: () => {},
+      offerUse: async () => {},
+      deciding: new Map(),
+    });
+    expect((await start().resume()).kind).toBe("unavailable");
+    expect((await start().resume()).kind).toBe("unavailable");
+    expect(store.read()?.keyRef).toBe(ref);
+    custody.state = "open";
+    activeApp = app;
+    expect(await valueAt(dir, custody, ref)).toBe(FIRST);
+    expect((await start().resume()).kind).toBe("unavailable");
+    expect(store.read()).toBeUndefined();
+    expect(await valueAt(dir, custody, ref)).toBeUndefined();
+  });
+  it("SCR-50 retries cleanup after synthetic custody is locked", async () => {
+    const { app, dir, custody } = await services();
+    const ref = await app.keepHidden({
+      label: LABEL,
+      value: Buffer.from(FIRST),
+      consumer: "web-search",
+    });
+    if (!ref) throw new Error("The synthetic key was not saved");
+    custody.state = "locked";
+    expect(await app.forgetHidden("missing-synthetic-key", "web-search")).toBe(false);
+    expect(await app.forgetHidden(ref, "web-search")).toBe(false);
+    custody.state = "open";
+    expect(await valueAt(dir, custody, ref)).toBe(FIRST);
+    expect(await app.forgetHidden(ref, "web-search")).toBe(true);
+    expect(await valueAt(dir, custody, ref)).toBeUndefined();
+  });
+
+  it("SCR-50 rejects an absence if custody locks during the complete read", async () => {
+    const { app, custody } = await services();
+    const read = custody.read.bind(custody);
+    let reads = 0;
+    custody.read = async (slot) => {
+      if (slot === "root" && ++reads === 2) custody.state = "locked";
+      return read(slot);
+    };
+    expect(await app.forgetHidden("missing-synthetic-key", "web-search")).toBe(false);
+  });
+
+  it("SCR-50 retains a cleanup reference when a saved record is unreadable", async () => {
+    const { app, dir, custody } = await services();
+    const ref = await app.keepHidden({
+      label: LABEL,
+      value: Buffer.from(FIRST),
+      consumer: "web-search",
+    });
+    if (!ref) throw new Error("The synthetic key was not saved");
+    const home = await openSecretHome(dir, custody);
+    if (typeof home === "string") throw new Error(home);
+    const values = join(home.dir, "values");
+    const files = await readdir(values);
+    expect(files).toHaveLength(1);
+    const file = files[0];
+    if (!file) throw new Error("The synthetic record is missing");
+    await writeFile(join(values, file), "invalid record");
+    expect(await app.forgetHidden(ref, "web-search")).toBe(false);
+    expect(await readdir(values)).toEqual([file]);
+  });
   it("gives two keeps that overlap under one label their own references and values", async () => {
     const { app, backend, dir, custody } = await services();
     const refs = await Promise.all([
@@ -198,8 +318,9 @@ describe("removing a saved key", () => {
     });
     if (!first) throw new Error("Missing original entry.");
     const read = backend.metadata.bind(backend);
-    vi.spyOn(backend, "metadata").mockImplementationOnce(async () => {
-      const checked = await read();
+    const readComplete = backend.completeMetadata.bind(backend);
+    vi.spyOn(backend, "completeMetadata").mockImplementationOnce(async () => {
+      const checked = await readComplete();
       await backend.forgetSecret(ref, first.version, first.revision);
       await backend.putSecret(ref, LABEL, Buffer.from(SECOND), { consumer: "usage-report" });
       return checked;

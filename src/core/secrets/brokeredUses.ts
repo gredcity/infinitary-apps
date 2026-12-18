@@ -8,6 +8,7 @@ import {
 } from "./brokers";
 import { canonical, sha256 } from "./custody";
 import type { EndState as Ended, UseJournal } from "./journal";
+import { hasConflictingOwnership, isProgramKey } from "./ownership";
 import type { ReadAccess } from "./readAccess";
 import type { PreparedUse } from "./requests";
 import { type PreparedSecret, preparedSecret, type SecretVault, type VaultEntry } from "./vault";
@@ -114,6 +115,7 @@ export class BrokeredUses {
       // before any saved decision or short read can authorize the operation.
       if (
         !entry ||
+        hasConflictingOwnership(entry) ||
         (adapter.signIn === true &&
           !entry.discoverable &&
           !entry.forProgram &&
@@ -146,7 +148,7 @@ export class BrokeredUses {
       ? undefined
       : adapter.signIn === true && entries.every((entry) => entry.forProgram !== true)
         ? "sign-in"
-        : adapter.givenWithProgram === true && entries.every((entry) => entry.forProgram === true)
+        : adapter.givenWithProgram === true && entries.every(isProgramKey)
           ? "given"
           : undefined;
     const evaluation: Evaluation = consent
