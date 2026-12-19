@@ -32,7 +32,30 @@ test("SCR-50 does not start the public multi-computer feed without reporting per
     "inf:computers:resources": {
       computers: [home, { ...home, computerId: "workstation", label: "Workstation" }],
     },
-    "inf:devices:home-resource": { reading: home.reading },
+    "inf:devices:home-resource": {
+      reading: home.reading,
+      load: {
+        status: "fresh",
+        runs: [
+          {
+            id: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",
+            taskId: "build",
+            demand: { cpu: 2, memoryBytes: 4294967296 },
+            state: "running",
+            ahead: 0,
+            priority: 0,
+          },
+          {
+            id: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
+            taskId: "index",
+            demand: { cpu: 1, memoryBytes: 2147483648 },
+            state: "waiting",
+            ahead: 0,
+            priority: 3,
+          },
+        ],
+      },
+    },
     "inf:devices:private-resources": [],
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
@@ -50,6 +73,9 @@ test("SCR-50 does not start the public multi-computer feed without reporting per
     );
     await expect.poll(() => mount.textContent).toContain("60% CPU");
     expect(mount.textContent).toContain("16.4 / 25.8 GB memory");
+    expect(mount.textContent).toContain(
+      "This computer · Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 1",
+    );
     expect(mount.textContent).toContain("Workstation · Reading unavailable");
     expect(bridge.requests("inf:computers:resources")).toEqual([]);
   } finally {

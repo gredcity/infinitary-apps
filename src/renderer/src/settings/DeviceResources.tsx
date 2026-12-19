@@ -1,4 +1,5 @@
 import { formatNumber } from "@shared/i18n/format";
+import { loadPriority } from "@shared/load";
 import * as m from "@shared/i18n/messages.generated";
 import { resourceDashboardReading } from "@shared/resourceDashboard";
 import {
@@ -102,6 +103,7 @@ export function DeviceResources({
   const knownInventory =
     inventory?.status === "current" && inventory.unknown === 0 ? inventory : null;
   const amount = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });
+  const homeName = computers.find((computer) => computer.id === "")?.name;
   const localReading = homeResource
     ? resourceDashboardReading({ computerId: null, label: "", ...homeResource })
     : undefined;
@@ -142,6 +144,23 @@ export function DeviceResources({
           {reading || localReading?.holdsCurrent ? (
             <p>{m.resourceDashboardHolds({ count: formatNumber(summary.holds) })}</p>
           ) : null}
+          {homeResource?.load?.status === "fresh" && (
+            <p>
+              {homeName ? `${homeName} · ` : null}
+              {m.uiTaskFactsPriority()}:{" "}
+              {[
+                m.uiTaskPriorityUrgent(),
+                m.uiTaskPriorityHigh(),
+                m.uiTaskPriorityNormal(),
+                m.uiTaskPriorityLow(),
+              ]
+                .map(
+                  (label, priority) =>
+                    `${label}: ${formatNumber(homeResource.load?.runs.filter((run) => loadPriority(run.priority) === priority).length ?? 0)}`,
+                )
+                .join(" · ")}
+            </p>
+          )}
         </>
       ) : (
         <p>{m.resourceDashboardUnavailable()}</p>
