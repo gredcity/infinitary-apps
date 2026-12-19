@@ -36,6 +36,8 @@ export const privateResourceReportsSchema = z.array(
     deviceId: z.string().min(1).max(128),
     report: privateResourceReportSchema,
     enabled: z.boolean().optional(),
+    physicalGroup: z.number().int().positive().optional(),
+    sameAsHome: z.boolean().optional(),
   }),
 );
 export type PrivateResourceReportsView = z.infer<typeof privateResourceReportsSchema>;

@@ -73,12 +73,26 @@ export class PrivateResourceReports {
       : { status: "unavailable" };
   }
 
-  view(): { deviceId: string; report: Report; enabled: boolean }[] {
-    return [...this.grants].map(([deviceId, grant]) => ({
-      deviceId,
-      report: this.get(deviceId),
-      enabled: grant.enabled,
-    }));
+  view(): {
+    deviceId: string;
+    report: Report;
+    enabled: boolean;
+    physicalGroup?: number;
+    sameAsHome?: boolean;
+  }[] {
+    const entries = [...this.grants];
+    const groups = this.identities.groups(["", ...entries.map(([id]) => id)]).groups;
+    const home = groups[0]?.group;
+    return entries.map(([deviceId, grant], index) => {
+      const group = groups[index + 1]?.group;
+      return {
+        deviceId,
+        report: this.get(deviceId),
+        enabled: grant.enabled,
+        ...(group ? { physicalGroup: group } : {}),
+        ...(group && home ? { sameAsHome: group === home } : {}),
+      };
+    });
   }
 
   async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {

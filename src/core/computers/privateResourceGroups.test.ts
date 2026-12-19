@@ -66,6 +66,22 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
     reports.refreshAll();
     await grouped;
     expect(homeReads).toBe(1);
+    expect(reports.view()).toEqual([
+      {
+        deviceId: first.deviceId,
+        report: { status: "unavailable" },
+        enabled: true,
+        physicalGroup: 1,
+        sameAsHome: true,
+      },
+      {
+        deviceId: second.deviceId,
+        report: { status: "unavailable" },
+        enabled: true,
+        physicalGroup: 1,
+        sameAsHome: true,
+      },
+    ]);
     expect(reports.identityGroups(["", ...ids])).toEqual({
       groups: [
         { endpoint: "", group: 1 },
@@ -82,6 +98,11 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
       partial: false,
     });
     reports.heard(first.deviceId, false, "withdrawn-grant");
+    expect(reports.view()[0]).toEqual({
+      deviceId: first.deviceId,
+      report: { status: "unavailable" },
+      enabled: false,
+    });
     expect(reports.identityGroups(ids)).toEqual({
       groups: [
         { endpoint: first.deviceId, group: null },

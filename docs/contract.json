@@ -16797,6 +16797,14 @@
             },
             "enabled": {
               "type": "boolean"
+            },
+            "physicalGroup": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sameAsHome": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -175317,6 +175325,14 @@
               ]
             },
             "enabled": {
+              "type": "boolean"
+            },
+            "physicalGroup": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sameAsHome": {
               "type": "boolean"
             }
           },
