@@ -1,0 +1,1 @@
+Adds a work-computer request for a physical-system grouping identity only while its separate resource-reporting grant and current work session permit it. The answer is a hash or unavailable; it grants no inventory access and never identifies a Tailscale node.

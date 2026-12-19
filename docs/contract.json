@@ -197759,6 +197759,25 @@
           ]
         }
       },
+      "inf:computer:private-resource-identity": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "inf:computer:resources": {
         "effect": "read",
         "request": {

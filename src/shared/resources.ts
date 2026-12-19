@@ -15,6 +15,7 @@ export const RESOURCE_OBSERVATIONS_SINCE = "6.3.0";
 export const DISK_ORDER = "inf:computer:disk";
 export const RESOURCE_ORDER = "inf:computer:resources";
 export const PRIVATE_RESOURCE_ORDER = "inf:computer:private-resources";
+export const PRIVATE_RESOURCE_IDENTITY_ORDER = "inf:computer:private-resource-identity";
 
 const bytes = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const privateResourceReportSchema = z.discriminatedUnion("status", [
@@ -254,6 +255,14 @@ export const resourceOrders = {
     effect: "read",
     request: z.tuple([]),
     response: privateResourceReportSchema,
+  },
+  [PRIVATE_RESOURCE_IDENTITY_ORDER]: {
+    effect: "read",
+    request: z.tuple([]),
+    response: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .nullable(),
   },
   [RESOURCE_ORDER]: {
     effect: "read",

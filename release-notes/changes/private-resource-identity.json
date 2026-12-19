@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "private-resource-identity",
+      "reason": "The work-side identity request is internal and is not yet used by a view."
+    }
+  ]
+}
