@@ -24,6 +24,7 @@ import {
   FSEVENTSD_RESTART_ORDER,
   PRIVATE_RESOURCE_IDENTITY_ORDER,
   PRIVATE_RESOURCE_ORDER,
+  PRIVATE_RESOURCE_PRIORITIES_ORDER,
   RESOURCE_ORDER,
   resourceOrders,
 } from "@shared/resources";
@@ -63,6 +64,7 @@ import {
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { RESOURCE_REPORTING_FILE, ResourceReporting } from "../computers/resourceReporting";
 import { readResourceReporting } from "../computers/resourceReportingRead";
+import { readResourcePriorities } from "../computers/resourcePriorityRead";
 import { readResourceIdentity } from "../computers/resourceIdentityRead";
 import { physicalComputerId } from "../placed/placementFacts";
 import { reportResourcePermission } from "../computers/reportResourcePermission";
@@ -959,6 +961,23 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
         if (!options.fseventsdHelper) return "failed";
         return requestAutoRestartOff(options.fseventsdHelper, fileEventsRun);
+      }
+      if (channel === PRIVATE_RESOURCE_PRIORITIES_ORDER) {
+        resourceOrders[PRIVATE_RESOURCE_PRIORITIES_ORDER].request.parse(args);
+        const signal = remoteSignal;
+        return readResourcePriorities(
+          resourceReporting,
+          {
+            guard: session.guard,
+            current: () =>
+              session.current() &&
+              remoteSignal === signal &&
+              !signal.aborted &&
+              !stopped &&
+              !handedOver,
+          },
+          () => loadLine.snapshot(),
+        );
       }
       if (channel === PRIVATE_RESOURCE_IDENTITY_ORDER) {
         resourceOrders[PRIVATE_RESOURCE_IDENTITY_ORDER].request.parse(args);

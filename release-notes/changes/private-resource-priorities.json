@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "private-resource-priorities",
+      "reason": "Adds an internal work-computer priority count request that no view uses yet."
+    }
+  ]
+}
