@@ -7,6 +7,7 @@ import type {
 } from "../integrations/tailnetInventory";
 
 export const TAILNET_INVENTORY_REFRESH_MS = 5 * 60_000;
+const TAILNET_INVENTORY_CHECK_MS = 30_000;
 const MAX_BACKOFF_MS = 60 * 60_000;
 
 type Selection = TailnetSelection;
@@ -26,7 +27,7 @@ export function keepInventoryFresh(
   const select = (selection: TailnetSelection | null) => {
     stopRefresh?.();
     stopRefresh = selection
-      ? repeat(TAILNET_INVENTORY_REFRESH_MS, () => void inventory.refresh())
+      ? repeat(TAILNET_INVENTORY_CHECK_MS, () => void inventory.refresh())
       : undefined;
     if (selection) void inventory.refresh();
   };

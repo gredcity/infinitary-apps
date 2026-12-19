@@ -58,12 +58,14 @@ function fixture() {
 }
 
 it("SCR-50 refreshes the selected network every five minutes only while consent remains", async () => {
-  let now = 1_734_379_200_000;
+  const start = 1_734_379_200_000;
+  let now = start;
   let requests = 0;
   let tick: (() => void) | undefined;
   let period = 0;
   const access = new TailnetInventoryController(async () => {
     requests++;
+    now += 7_000;
     return { devices };
   });
   const inventory = new TailnetInventory(access, () => now);
@@ -79,9 +81,13 @@ it("SCR-50 refreshes the selected network every five minutes only while consent 
   access.replaceVerified("example-tailnet");
   await inventory.refresh();
   expect(inventory.state()).toMatchObject({ status: "current", total: 3 });
-  expect(period).toBe(300_000);
+  expect(period).toBe(30_000);
   expect(requests).toBe(1);
-  now += 300_000;
+  now = start + 300_000;
+  tick?.();
+  await inventory.refresh();
+  expect(requests).toBe(1);
+  now = start + 330_000;
   tick?.();
   await inventory.refresh();
   expect(requests).toBe(2);
