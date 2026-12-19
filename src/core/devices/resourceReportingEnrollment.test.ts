@@ -11,7 +11,7 @@ it("SCR-50 allows joining and leaving when an obsolete reporting path is obstruc
   const joined = new JoinedHome(dir);
   const grant = {
     at: "127.0.0.1:1",
-    homeKey: "home-key",
+    homeKey: "A".repeat(43),
     deviceId: "studio",
     kind: "mac" as const,
     key: "key",

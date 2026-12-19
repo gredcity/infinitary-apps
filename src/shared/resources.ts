@@ -211,14 +211,16 @@ export type ComputerResourceReading = z.infer<typeof computerResourceReadingSche
 
 const homeResourceReadingSchema = z.discriminatedUnion("status", [
   computerResourceReadingSchema.options[0].extend({
-    observation: sampledResourceObservationSchema.pick({
-      epoch: true,
-      sequence: true,
-      status: true,
-      sampleMs: true,
-      cpu: true,
-      memory: true,
-    }),
+    observation: sampledResourceObservationSchema
+      .pick({
+        epoch: true,
+        sequence: true,
+        status: true,
+        sampleMs: true,
+        cpu: true,
+        memory: true,
+      })
+      .extend({ memory: resourceMemorySchema.omit({ wslMachine: true }) }),
   }),
   computerResourceReadingSchema.options[1],
 ]);

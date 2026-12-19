@@ -14,6 +14,10 @@ it("SCR-50 reads the home alone without starting a remote work-computer reading"
       ...reading,
       observation: {
         ...reading.observation,
+        memory: {
+          ...reading.observation.memory,
+          wslMachine: { residentBytes: 1234, totalBytes: 8192, availableBytes: 4096 },
+        },
         fseventsd: {
           pid: 123,
           started: 1734379200000,
