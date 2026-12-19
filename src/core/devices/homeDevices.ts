@@ -338,7 +338,9 @@ export async function startHomeDevices(options: {
         ownSid = null;
       },
     );
-  const computer = (await physicalComputerId()) ?? (hostname() || null);
+  const computer =
+    (await physicalComputerId(standIns.resourceIdentity)) ??
+    (standIns.resourceIdentity !== undefined ? null : hostname() || null);
   const firewall = ownFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,

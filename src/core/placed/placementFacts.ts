@@ -31,7 +31,8 @@ const WINDOWS_CRYPTOGRAPHY_KEY = "HKLM\\SOFTWARE\\Microsoft\\Cryptography";
  * or address. A virtual machine is a computer of its own here: its readings
  * measure what its host gave it, and every user inside it reads its identity.
  */
-export async function physicalComputerId(): Promise<string | null> {
+export async function physicalComputerId(fixture?: string): Promise<string | null> {
+  if (fixture !== undefined) return /^[a-f0-9]{64}$/.test(fixture) ? fixture : null;
   try {
     const platform = hostPlatform();
     if (platform === "darwin") {

@@ -16,6 +16,7 @@ import { settingFrom } from "@shared/envSettings";
  */
 export type StandIns = {
   isolatedResources?: boolean;
+  resourceIdentity?: string;
   fseventsdFixture?: string;
   fseventsdFixturePrompt?: boolean;
   /** The window a launch has to survive before safe mode counts it (`LaunchWatch`). */
@@ -132,6 +133,7 @@ export function readStandIns(
 ): StandIns {
   if (packaged) return PACKAGED;
   const isolatedResources = Boolean(text(env, "MEMORY_PRESSURE"));
+  const resourceIdentity = text(env, "RESOURCE_IDENTITY_FIXTURE");
   const fseventsdFixture = isolatedResources ? text(env, "FSEVENTSD_FIXTURE") : undefined;
   const earlyLaunchMs = count(env, "EARLY_LAUNCH_MS");
   const inboxGraceMs = count(env, "INBOX_GRACE_MS");
@@ -162,6 +164,7 @@ export function readStandIns(
     managedClaudeSettings: text(env, "MANAGED_CLAUDE_SETTINGS_FIXTURE"),
     policyDir: text(env, "MANAGED_POLICY_DIR"),
     ...(isolatedResources ? { isolatedResources } : {}),
+    ...(resourceIdentity ? { resourceIdentity } : {}),
     ...(fseventsdFixture ? { fseventsdFixture } : {}),
     ...(settingFrom(env, "FSEVENTSD_FIXTURE_PROMPT") === "1"
       ? { fseventsdFixturePrompt: true }

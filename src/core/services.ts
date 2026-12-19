@@ -581,10 +581,8 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
-  const privateResourceReports = new PrivateResourceReports(
-    workDevices,
-    Date.now,
-    physicalComputerId,
+  const privateResourceReports = new PrivateResourceReports(workDevices, Date.now, () =>
+    physicalComputerId(standIns.resourceIdentity),
   );
   privateResourceReports.subscribe(() =>
     emit("inf:devices:private-resources", privateResourceReports.view()),

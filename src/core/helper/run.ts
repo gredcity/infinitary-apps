@@ -249,6 +249,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     managedClaudeSettings: managedSettings,
     policyDir,
     isolatedResources,
+    resourceIdentity,
     fseventsdFixture: fileEventsFixture,
     fseventsdFixturePrompt: fileEventsFixturePrompt,
     comingSoonRuns,
@@ -973,7 +974,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
               !stopped &&
               !handedOver,
           },
-          physicalComputerId,
+          () => physicalComputerId(resourceIdentity),
         );
       }
       if (channel === PRIVATE_RESOURCE_ORDER) {

@@ -80,6 +80,7 @@ const OFFLINE: Record<string, string> = {
 function bootEnv(userHome: string): Record<string, string> {
   return {
     ...OFFLINE,
+    INFINITARY_RESOURCE_IDENTITY_FIXTURE: "none",
     HOME: userHome,
     INFINITARY_CLAUDE_CLI: join(userHome, "no-claude-code", "claude"),
   };
