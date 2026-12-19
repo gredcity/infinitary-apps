@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -18,7 +18,7 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
   expect(reporting.state().enabled).toBe(false);
   const enabled = reporting.set(true);
   expect(enabled.enabled).toBe(true);
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(true);
+  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
   for (const changed of [
     { ...authority, homeNumber: 2 },
     { ...authority, homePin: "other-home-public-key" },
@@ -34,6 +34,31 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
   expect(reporting.state().enabled).toBe(false);
   const disabled = reporting.set(false);
   expect(disabled.enabled).toBe(false);
+  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+});
+
+it("SCR-50 does not restore an old enabled grant after withdrawal or a failed withdrawal write", () => {
+  const path = join(scratchDir("resource-reporting-replay-"), "reporting.json");
+  const authority = {
+    homePin: "home-public-key",
+    deviceId: "work-computer",
+    localPin: "worker-public-key",
+    joinedAt: 1734379200000,
+    homeNumber: 1,
+  };
+  const reporting = new ResourceReporting(path, () => authority);
+  reporting.set(true);
+  const old = readFileSync(path);
+  reporting.set(false);
+  writeFileSync(path, old);
+  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+  reporting.set(true);
+  rmSync(path);
+  mkdirSync(path);
+  expect(() => reporting.set(false)).toThrow();
+  expect(reporting.state().enabled).toBe(false);
+  rmSync(path, { recursive: true });
+  writeFileSync(path, old);
   expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
 });
 

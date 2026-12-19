@@ -7,11 +7,22 @@ import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ResourceReporting } from "../computers/resourceReporting";
 import { createLocalYes } from "./localYes";
-import { askDoor, LOCAL_YES_CREW_REFUSED, LOCAL_YES_KEY_HEADER, LocalYesDoorServer } from "./localYesDoor";
+import {
+  askDoor,
+  LOCAL_YES_CREW_REFUSED,
+  LOCAL_YES_KEY_HEADER,
+  LocalYesDoorServer,
+} from "./localYesDoor";
 
 it("SCR-50 only accepts the reporting switch from the person at this computer", async () => {
   const folder = scratchDir("resource-reporting-door-");
-  const authority = { homePin: "home-public-key", deviceId: "work-computer", localPin: "worker-public-key", joinedAt: 1734379200000, homeNumber: 1 };
+  const authority = {
+    homePin: "home-public-key",
+    deviceId: "work-computer",
+    localPin: "worker-public-key",
+    joinedAt: 1734379200000,
+    homeNumber: 1,
+  };
   const reporting = new ResourceReporting(join(folder, "resource-reporting.json"), () => authority);
   const yes = createLocalYes({ folder, required: () => true, computer: () => "Work computer" });
   const door = new LocalYesDoorServer({ folder, yes, resourceReporting: reporting });
@@ -23,9 +34,19 @@ it("SCR-50 only accepts the reporting switch from the person at this computer", 
     const { stdout } = await promisify(execFile)(process.execPath, ["-e", script]);
     expect(JSON.parse(stdout)).toEqual({ ok: false, refused: LOCAL_YES_CREW_REFUSED });
     expect(reporting.state().enabled).toBe(false);
-    expect(await askDoor(folder, { verb: "resource-reporting", enabled: true })).toMatchObject({ ok: true, resourceReporting: { enabled: true } });
-    expect(new ResourceReporting(join(folder, "resource-reporting.json"), () => authority).state().enabled).toBe(true);
-    expect(await askDoor(folder, { verb: "resource-reporting", enabled: false })).toMatchObject({ ok: true, resourceReporting: { enabled: false } });
+    expect(await askDoor(folder, { verb: "resource-reporting", enabled: true })).toMatchObject({
+      ok: true,
+      resourceReporting: { enabled: true },
+    });
+    expect(reporting.state().enabled).toBe(true);
+    expect(
+      new ResourceReporting(join(folder, "resource-reporting.json"), () => authority).state()
+        .enabled,
+    ).toBe(false);
+    expect(await askDoor(folder, { verb: "resource-reporting", enabled: false })).toMatchObject({
+      ok: true,
+      resourceReporting: { enabled: false },
+    });
   } finally {
     door.close();
   }
