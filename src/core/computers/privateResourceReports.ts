@@ -1,5 +1,7 @@
 import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
+import { ResourceIdentities } from "../placed/resourceIdentities";
 import type { WorkDevices } from "../placed/workDevices";
+import { readPrivateResourceIdentity } from "./privateResourceIdentity";
 import { readPrivateResources } from "./privateResourceReader";
 
 type Work = Pick<WorkDevices, "workSession" | "onWorkSession" | "ask">;
@@ -16,6 +18,7 @@ export class PrivateResourceReports {
     string,
     { grant: { session: symbol; revision: string; enabled: boolean }; result: Promise<void> }
   >();
+  private readonly identities = new ResourceIdentities();
   private readonly listeners = new Set<() => void>();
   private readonly stop: () => void;
 
@@ -42,6 +45,7 @@ export class PrivateResourceReports {
   }
 
   clear(deviceId: string): void {
+    this.identities.invalidate(deviceId);
     this.grants.delete(deviceId);
     this.readings.delete(deviceId);
     this.notify();
@@ -50,6 +54,7 @@ export class PrivateResourceReports {
   heard(deviceId: string, enabled: boolean, revision: string): void {
     const session = this.work.workSession(deviceId);
     if (!session) return;
+    this.identities.invalidate(deviceId);
     this.readings.delete(deviceId);
     this.grants.set(deviceId, { session: session.generation, enabled, revision });
     this.notify();
@@ -69,6 +74,23 @@ export class PrivateResourceReports {
       report: this.get(deviceId),
       enabled: grant.enabled,
     }));
+  }
+
+  async refreshIdentity(deviceId: string): Promise<void> {
+    const grant = this.grants.get(deviceId);
+    const current = () =>
+      !!grant?.enabled &&
+      this.grants.get(deviceId) === grant &&
+      this.work.workSession(deviceId)?.generation === grant.session;
+    await this.identities.refresh(deviceId, current(), true, async () => {
+      const identity = await readPrivateResourceIdentity(this.work, deviceId);
+      return current() ? identity : null;
+    });
+    this.notify();
+  }
+
+  identityGroups(deviceIds: readonly string[]) {
+    return this.identities.groups(deviceIds);
   }
 
   refreshAll(): void {
@@ -101,6 +123,7 @@ export class PrivateResourceReports {
 
   dispose(): void {
     this.stop();
+    for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);
     this.grants.clear();
     this.readings.clear();
     this.pending.clear();
