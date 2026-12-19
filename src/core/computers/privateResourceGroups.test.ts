@@ -47,6 +47,15 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
     reports.heard(first.deviceId, true, "first-grant");
     reports.heard(second.deviceId, true, "second-grant");
     await Promise.all(ids.map((id) => reports.refreshIdentity(id)));
+    await reports.refreshHomeIdentity(async () => identity);
+    expect(reports.identityGroups(["", ...ids])).toEqual({
+      groups: [
+        { endpoint: "", group: 1 },
+        { endpoint: first.deviceId, group: 1 },
+        { endpoint: second.deviceId, group: 1 },
+      ],
+      partial: false,
+    });
     expect(reports.identityGroups(ids)).toEqual({
       groups: [
         { endpoint: first.deviceId, group: 1 },

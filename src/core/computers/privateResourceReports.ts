@@ -76,6 +76,11 @@ export class PrivateResourceReports {
     }));
   }
 
+  async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {
+    await this.identities.refresh("", true, true, read);
+    this.notify();
+  }
+
   async refreshIdentity(deviceId: string): Promise<void> {
     const grant = this.grants.get(deviceId);
     const current = () =>
@@ -123,6 +128,7 @@ export class PrivateResourceReports {
 
   dispose(): void {
     this.stop();
+    this.identities.invalidate("");
     for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);
     this.grants.clear();
     this.readings.clear();
