@@ -109,10 +109,12 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
   const withheld = new Promise<void>((resolve) => {
     deliver = resolve;
   });
+  let requests = 0;
   const currentWork = {
     workSession: work.workSession.bind(work),
     onWorkSession: work.onWorkSession.bind(work),
     ask: async (...args: Parameters<WorkDevices["ask"]>) => {
+      requests++;
       const result = await work.ask(...args);
       if (holdReceipt) {
         received();
@@ -163,14 +165,18 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     const secondDisable = waitFor(false);
     reporting.set(false);
     await secondDisable;
-    deliver();
-    await late;
     expect(reports.get(grant.deviceId)).toEqual({ status: "unavailable" });
     holdReceipt = false;
     const thirdEnable = waitFor(true);
     reporting.set(true);
     await thirdEnable;
-    await reports.refresh(grant.deviceId);
+    const beforeRenewedRead = requests;
+    const renewed = reports.refresh(grant.deviceId);
+    await until(() => requests > beforeRenewedRead);
+    await renewed;
+    expect(reports.get(grant.deviceId)).toMatchObject({ status: "sampled" });
+    deliver();
+    await late;
     expect(reports.get(grant.deviceId)).toMatchObject({ status: "sampled" });
     detach();
     expect(reports.get(grant.deviceId)).toEqual({ status: "unavailable" });

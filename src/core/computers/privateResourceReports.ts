@@ -12,7 +12,10 @@ export class PrivateResourceReports {
     { session: symbol; revision: string; enabled: boolean }
   >();
   private readonly readings = new Map<string, { report: Report; at: number }>();
-  private readonly pending = new Map<string, Promise<void>>();
+  private readonly pending = new Map<
+    string,
+    { grant: { session: symbol; revision: string; enabled: boolean }; result: Promise<void> }
+  >();
   private readonly listeners = new Set<() => void>();
   private readonly stop: () => void;
 
@@ -76,7 +79,7 @@ export class PrivateResourceReports {
     const grant = this.grants.get(deviceId);
     if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session) return;
     const existing = this.pending.get(deviceId);
-    if (existing) return existing;
+    if (existing?.grant === grant) return existing.result;
     const read = (async () => {
       const report = await readPrivateResources(this.work, deviceId);
       if (
@@ -87,11 +90,12 @@ export class PrivateResourceReports {
       this.readings.set(deviceId, { report, at: this.now() });
       this.notify();
     })();
-    this.pending.set(deviceId, read);
+    const pending = { grant, result: read };
+    this.pending.set(deviceId, pending);
     try {
       await read;
     } finally {
-      if (this.pending.get(deviceId) === read) this.pending.delete(deviceId);
+      if (this.pending.get(deviceId) === pending) this.pending.delete(deviceId);
     }
   }
 
