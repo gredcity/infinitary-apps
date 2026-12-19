@@ -2129,7 +2129,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Resources lists the home and paired computers that run work, with a search and a way to select eligible paired devices in the existing inspector.
   It marks coverage and combined capacity incomplete and says readings are unavailable when no reporting source is available.
   The home reading uses a local-only resource request that does not start the public feed's work-computer rounds.
-  A work computer's reading requires its separate local reporting permission.
+  A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
   A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard does not yet use it to join or group rows.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.
   On the first mate's own computer, a separately confirmed dedicated client and API Tailnet ID can opt in to read-only Tailscale inventory (`devices:core:read`); saving the client alone does not start inventory.

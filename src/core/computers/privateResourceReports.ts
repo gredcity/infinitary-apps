@@ -2,12 +2,14 @@ import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
 import { ResourceIdentities } from "../placed/resourceIdentities";
 import type { WorkDevices } from "../placed/workDevices";
 import { readPrivateResourceIdentity } from "./privateResourceIdentity";
+import { readPrivateResourcePriorities } from "./privateResourcePriorities";
 import { readPrivateResources } from "./privateResourceReader";
 
 type Work = Pick<WorkDevices, "workSession" | "onWorkSession" | "ask">;
 type Report = Awaited<ReturnType<typeof readPrivateResources>>;
 type Grant = { session: symbol; revision: string; enabled: boolean };
 type IdentityRun = { grant: Grant; at: number; pending: boolean };
+type Priorities = NonNullable<Awaited<ReturnType<typeof readPrivateResourcePriorities>>>;
 const IDENTITY_REFRESH_MS = 60_000;
 
 /** Keeps private readings only while the same work session and permission remain current. */
@@ -18,6 +20,8 @@ export class PrivateResourceReports {
     string,
     { grant: { session: symbol; revision: string; enabled: boolean }; result: Promise<void> }
   >();
+  private readonly priorities = new Map<string, { counts: Priorities; at: number }>();
+  private readonly pendingPriorities = new Map<string, { grant: Grant; result: Promise<void> }>();
   private readonly identities = new ResourceIdentities();
   private readonly identityRuns = new Map<string, IdentityRun>();
   private homeIdentityRun: { at: number; pending: boolean } | undefined;
@@ -52,6 +56,7 @@ export class PrivateResourceReports {
     this.identityRuns.delete(deviceId);
     this.grants.delete(deviceId);
     this.readings.delete(deviceId);
+    this.priorities.delete(deviceId);
     this.notify();
   }
 
@@ -61,6 +66,7 @@ export class PrivateResourceReports {
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
     this.readings.delete(deviceId);
+    this.priorities.delete(deviceId);
     this.grants.set(deviceId, { session: session.generation, enabled, revision });
     this.notify();
   }
@@ -79,18 +85,22 @@ export class PrivateResourceReports {
     enabled: boolean;
     physicalGroup?: number;
     sameAsHome?: boolean;
+    priorities?: Priorities;
   }[] {
     const entries = [...this.grants];
     const groups = this.identities.groups(["", ...entries.map(([id]) => id)]).groups;
     const home = groups[0]?.group;
     return entries.map(([deviceId, grant], index) => {
       const group = groups[index + 1]?.group;
+      const reading = this.priorities.get(deviceId);
+      const age = reading ? this.now() - reading.at : -1;
       return {
         deviceId,
         report: this.get(deviceId),
         enabled: grant.enabled,
         ...(group ? { physicalGroup: group } : {}),
         ...(group && home ? { sameAsHome: group === home } : {}),
+        ...(reading && age >= 0 && age < RESOURCE_MAX_AGE_MS ? { priorities: reading.counts } : {}),
       };
     });
   }
@@ -131,6 +141,7 @@ export class PrivateResourceReports {
     for (const [deviceId, grant] of this.grants) {
       void this.refresh(deviceId);
       if (!grant.enabled) continue;
+      void this.refreshPriorities(deviceId);
       const previous = this.identityRuns.get(deviceId);
       if (previous?.grant === grant && !due(previous)) continue;
       const run = { grant, at: now, pending: true };
@@ -138,6 +149,31 @@ export class PrivateResourceReports {
       void this.refreshIdentity(deviceId).finally(() => {
         run.pending = false;
       });
+    }
+  }
+
+  async refreshPriorities(deviceId: string): Promise<void> {
+    const grant = this.grants.get(deviceId);
+    if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session) return;
+    const existing = this.pendingPriorities.get(deviceId);
+    if (existing?.grant === grant) return existing.result;
+    const result = (async () => {
+      const counts = await readPrivateResourcePriorities(this.work, deviceId);
+      if (
+        this.grants.get(deviceId) !== grant ||
+        this.work.workSession(deviceId)?.generation !== grant.session
+      )
+        return;
+      if (counts) this.priorities.set(deviceId, { counts, at: this.now() });
+      else this.priorities.delete(deviceId);
+      this.notify();
+    })();
+    const pending = { grant, result };
+    this.pendingPriorities.set(deviceId, pending);
+    try {
+      await result;
+    } finally {
+      if (this.pendingPriorities.get(deviceId) === pending) this.pendingPriorities.delete(deviceId);
     }
   }
 
@@ -173,6 +209,8 @@ export class PrivateResourceReports {
     this.identityRuns.clear();
     this.homeIdentityRun = undefined;
     this.readings.clear();
+    this.priorities.clear();
+    this.pendingPriorities.clear();
     this.pending.clear();
     this.listeners.clear();
   }

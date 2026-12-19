@@ -162,6 +162,8 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
   const sampled = [
     {
       deviceId: "workstation",
+      enabled: true,
+      priorities: [1, 0, 0, 1] as [number, number, number, number],
       report: {
         status: "sampled" as const,
         sampleMs: 250,
@@ -184,6 +186,7 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
       />,
     );
     await expect.poll(() => mount.textContent).toContain("37.5% CPU");
+    expect(mount.textContent).toContain("Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 1");
     const withdrawn = [
       { deviceId: "workstation", enabled: false, report: { status: "unavailable" as const } },
     ];
@@ -191,6 +194,7 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
     bridge.push("inf:devices:private-resources", withdrawn);
     await expect.poll(() => mount.textContent).not.toContain("37.5% CPU");
     expect(mount.textContent).toContain("Resource reporting permission is off for this computer.");
+    expect(mount.textContent).not.toContain("Priority: Urgent: 1");
   } finally {
     root.unmount();
     mount.remove();

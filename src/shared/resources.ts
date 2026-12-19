@@ -32,6 +32,12 @@ export const privateResourceReportSchema = z.discriminatedUnion("status", [
     })
     .strict(),
 ]);
+export const privateResourcePrioritiesSchema = z.tuple([
+  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+]);
 export const privateResourceReportsSchema = z.array(
   z.strictObject({
     deviceId: z.string().min(1).max(128),
@@ -39,6 +45,7 @@ export const privateResourceReportsSchema = z.array(
     enabled: z.boolean().optional(),
     physicalGroup: z.number().int().positive().optional(),
     sameAsHome: z.boolean().optional(),
+    priorities: privateResourcePrioritiesSchema.optional(),
   }),
 );
 export type PrivateResourceReportsView = z.infer<typeof privateResourceReportsSchema>;
@@ -262,14 +269,7 @@ export const resourceOrders = {
   [PRIVATE_RESOURCE_PRIORITIES_ORDER]: {
     effect: "read",
     request: z.tuple([]),
-    response: z
-      .tuple([
-        z.number().int().nonnegative(),
-        z.number().int().nonnegative(),
-        z.number().int().nonnegative(),
-        z.number().int().nonnegative(),
-      ])
-      .nullable(),
+    response: privateResourcePrioritiesSchema.nullable(),
   },
   [PRIVATE_RESOURCE_IDENTITY_ORDER]: {
     effect: "read",

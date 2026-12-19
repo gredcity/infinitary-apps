@@ -104,6 +104,15 @@ export function DeviceResources({
   const knownInventory =
     inventory?.status === "current" && inventory.unknown === 0 ? inventory : null;
   const amount = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });
+  const priorities = (counts: readonly number[]) =>
+    [
+      m.uiTaskPriorityUrgent(),
+      m.uiTaskPriorityHigh(),
+      m.uiTaskPriorityNormal(),
+      m.uiTaskPriorityLow(),
+    ]
+      .map((label, priority) => `${label}: ${formatNumber(counts[priority] ?? 0)}`)
+      .join(" · ");
   const homeName = computers.find((computer) => computer.id === "")?.name;
   const localReading = homeResource
     ? resourceDashboardReading({ computerId: null, label: "", ...homeResource })
@@ -162,17 +171,13 @@ export function DeviceResources({
             <p>
               {homeName ? `${homeName} · ` : null}
               {m.uiTaskFactsPriority()}:{" "}
-              {[
-                m.uiTaskPriorityUrgent(),
-                m.uiTaskPriorityHigh(),
-                m.uiTaskPriorityNormal(),
-                m.uiTaskPriorityLow(),
-              ]
-                .map(
-                  (label, priority) =>
-                    `${label}: ${formatNumber(homeResource.load?.runs.filter((run) => loadPriority(run.priority) === priority).length ?? 0)}`,
-                )
-                .join(" · ")}
+              {priorities(
+                [0, 1, 2, 3].map(
+                  (priority) =>
+                    homeResource.load?.runs.filter((run) => loadPriority(run.priority) === priority)
+                      .length ?? 0,
+                ),
+              )}
             </p>
           )}
         </>
@@ -226,6 +231,11 @@ export function DeviceResources({
                                 total: amount(report.memoryTotalBytes / 1_000_000_000),
                               })
                           : m.resourceDashboardUnavailable()}
+                    {privateReport?.priorities && (
+                      <div>
+                        {m.uiTaskFactsPriority()}: {priorities(privateReport.priorities)}
+                      </div>
+                    )}
                   </li>
                 );
               })}

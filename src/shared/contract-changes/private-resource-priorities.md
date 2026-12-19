@@ -1,1 +1,1 @@
-Adds a work-computer request for four aggregate declared-run priority counts while its separate resource-reporting grant and current work session permit it. The answer contains no task names, process identifiers, commands or paths.
+Adds a work-computer request for four aggregate declared-run priority counts while its separate resource-reporting grant and current work session permit it. The private Devices response carries fresh counts for the same grant and session. The answer contains no task names, process identifiers, commands or paths.
