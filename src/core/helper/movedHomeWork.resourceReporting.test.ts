@@ -1,0 +1,49 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { ResourceReporting } from "../computers/resourceReporting";
+import { HOME_NUMBER_FILE } from "../devices/homeNumber";
+import { JoinedHome } from "../devices/joinedHome";
+import { handedOverMoves, workHomeMoves } from "./movedHomeWork";
+
+it("SCR-50 revokes the live reporting grant before a home generation change even if saving fails", () => {
+  const dir = scratchDir("reporting-home-generation-");
+  const joined = new JoinedHome(dir);
+  joined.join(
+    {
+      at: "127.0.0.1:1",
+      homeKey: "A".repeat(43),
+      deviceId: "studio",
+      kind: "mac",
+      key: "key",
+      cert: "cert",
+    },
+    1734379200000,
+  );
+  const reporting = new ResourceReporting(join(dir, "old-permission.json"), () => ({
+    homePin: "home",
+    deviceId: "studio",
+    localPin: "local",
+    joinedAt: 1734379200000,
+    homeNumber: joined.homeNumber(),
+  }));
+  const enabled = reporting.set(true);
+  const logs: string[] = [];
+  const moves = handedOverMoves(
+    workHomeMoves(
+      joined,
+      undefined,
+      (message) => logs.push(message),
+      () => {},
+      () => reporting.set(false),
+    ),
+    () => false,
+  );
+  mkdirSync(join(dir, HOME_NUMBER_FILE));
+  moves.onHomeNumber?.(2);
+  expect(joined.homeNumber()).toBe(1);
+  expect(logs).toHaveLength(1);
+  expect(reporting.state().enabled).toBe(false);
+  expect(reporting.state().revision).not.toBe(enabled.revision);
+});
