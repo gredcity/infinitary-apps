@@ -4,6 +4,7 @@
   "resourceDashboardInventoryError": "Не удалось прочитать список Tailscale.",
   "resourceDashboardInventoryStale": "Список Tailscale устарел.",
   "resourceDashboardInventoryUnknown": "Состояние некоторых подключений Tailscale неизвестно.",
+  "resourceDashboardKnownCapacity": "Известная ёмкость отчитывающихся компьютеров: логических ЦП — {cpu} · памяти — {memory} ГБ",
   "resourceDashboardMeasured": "Измерено: ЦП {cpu}% · память {memory} / {total} ГБ",
   "resourceDashboardMemoryUnknown": "Измерено: ЦП {cpu}% · данные памяти недоступны",
   "resourceDashboardNoMatches": "Подходящих компьютеров нет.",

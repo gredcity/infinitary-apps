@@ -2,6 +2,7 @@ import { formatNumber } from "@shared/i18n/format";
 import { loadPriority } from "@shared/load";
 import * as m from "@shared/i18n/messages.generated";
 import { resourceDashboardReading } from "@shared/resourceDashboard";
+import { resourceKnownCapacity } from "@shared/resourceKnownCapacity";
 import {
   type HomeResource,
   type PrivateResourceReportsView,
@@ -107,6 +108,11 @@ export function DeviceResources({
   const localReading = homeResource
     ? resourceDashboardReading({ computerId: null, label: "", ...homeResource })
     : undefined;
+  const knownCapacity = resourceKnownCapacity(
+    homeResource,
+    computers.map((computer) => computer.id),
+    privateReports,
+  );
   const summary =
     reading ??
     (localReading?.measured
@@ -116,6 +122,14 @@ export function DeviceResources({
     <section data-device-resources="" aria-label={m.resourceDashboardTitle()}>
       <SectionLabel>{m.resourceDashboardTitle()}</SectionLabel>
       <p>{m.resourceDashboardPartial()}</p>
+      {knownCapacity && (
+        <p>
+          {m.resourceDashboardKnownCapacity({
+            cpu: formatNumber(knownCapacity.logicalCpus),
+            memory: amount(knownCapacity.memoryTotalBytes / 1_000_000_000),
+          })}
+        </p>
+      )}
       {inventory?.status === "error" && <p role="status">{m.resourceDashboardInventoryError()}</p>}
       {inventory?.status === "stale" && <p role="status">{m.resourceDashboardInventoryStale()}</p>}
       {inventory?.status === "current" && inventory.unknown > 0 && (

@@ -4,6 +4,7 @@
   "resourceDashboardInventoryError": "تعذّرت قراءة قائمة Tailscale.",
   "resourceDashboardInventoryStale": "قائمة Tailscale غير محدّثة.",
   "resourceDashboardInventoryUnknown": "حالة بعض اتصالات Tailscale غير معروفة.",
+  "resourceDashboardKnownCapacity": "سعة الأجهزة المعروفة التي ترسل التقارير: {cpu} معالج منطقي · {memory} غيغابايت ذاكرة",
   "resourceDashboardMeasured": "المقاس: المعالج {cpu}٪ · الذاكرة {memory} / {total} غيغابايت",
   "resourceDashboardMemoryUnknown": "المقاس: المعالج {cpu}٪ · الذاكرة غير متاحة",
   "resourceDashboardNoMatches": "لا توجد أجهزة كمبيوتر مطابقة.",

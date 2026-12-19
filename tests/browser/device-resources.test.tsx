@@ -74,9 +74,54 @@ test("SCR-50 does not start the public multi-computer feed without reporting per
     await expect.poll(() => mount.textContent).toContain("60% CPU");
     expect(mount.textContent).toContain("16.4 / 25.8 GB memory");
     expect(mount.textContent).toContain(
+      "Known reporting capacity: 10 logical CPUs · 25.8 GB memory",
+    );
+    expect(mount.textContent).toContain(
       "This computer · Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 1",
     );
     expect(mount.textContent).toContain("Workstation · Reading unavailable");
+    expect(bridge.requests("inf:computers:resources")).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 shows known capacity once for each verified physical computer", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (!home) throw new Error("Missing recorded home reading");
+  const report = {
+    status: "sampled" as const,
+    sampleMs: 250,
+    logicalCpus: 8,
+    idleFraction: 0.5,
+    memoryTotalBytes: 16000000000,
+  };
+  const bridge = fakeBridge({
+    "inf:devices:home-resource": { reading: home.reading },
+    "inf:devices:private-resources": [
+      { deviceId: "work", enabled: true, physicalGroup: 2, sameAsHome: false, report },
+      { deviceId: "work-user", enabled: true, physicalGroup: 2, sameAsHome: false, report },
+    ],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[
+          { id: "", name: "This computer", selectable: false },
+          { id: "work", name: "Workstation", selectable: true },
+          { id: "work-user", name: "Workstation user", selectable: true },
+        ]}
+      />,
+    );
+    await expect
+      .poll(() => mount.textContent)
+      .toContain("Known reporting capacity: 18 logical CPUs · 41.8 GB memory");
+    expect(mount.textContent).toContain("Network coverage and combined capacity are incomplete.");
     expect(bridge.requests("inf:computers:resources")).toEqual([]);
   } finally {
     root.unmount();

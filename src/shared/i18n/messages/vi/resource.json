@@ -4,6 +4,7 @@
   "resourceDashboardInventoryError": "Không thể đọc danh sách Tailscale.",
   "resourceDashboardInventoryStale": "Danh sách Tailscale đã cũ.",
   "resourceDashboardInventoryUnknown": "Không rõ trạng thái của một số kết nối Tailscale.",
+  "resourceDashboardKnownCapacity": "Dung lượng đã biết của máy tính đang báo cáo: {cpu} CPU logic · {memory} GB bộ nhớ",
   "resourceDashboardMeasured": "Đo được: {cpu}% CPU · {memory} / {total} GB bộ nhớ",
   "resourceDashboardMemoryUnknown": "Đo được: {cpu}% CPU · không có số đo bộ nhớ",
   "resourceDashboardNoMatches": "Không có máy tính phù hợp.",

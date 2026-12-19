@@ -4,6 +4,7 @@
   "resourceDashboardInventoryError": "無法讀取 Tailscale 清單。",
   "resourceDashboardInventoryStale": "Tailscale 清單已過期。",
   "resourceDashboardInventoryUnknown": "部分 Tailscale 連線狀態未知。",
+  "resourceDashboardKnownCapacity": "正在回報的電腦的已知容量：{cpu} 個邏輯 CPU · {memory} GB 記憶體",
   "resourceDashboardMeasured": "實測：CPU {cpu}% · 記憶體 {memory} / {total} GB",
   "resourceDashboardMemoryUnknown": "實測：CPU {cpu}% · 記憶體無法使用",
   "resourceDashboardNoMatches": "沒有相符的電腦。",

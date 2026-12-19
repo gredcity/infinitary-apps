@@ -4,6 +4,7 @@
   "resourceDashboardInventoryError": "Não foi possível ler o inventário do Tailscale.",
   "resourceDashboardInventoryStale": "O inventário do Tailscale está desatualizado.",
   "resourceDashboardInventoryUnknown": "Alguns estados de conexão do Tailscale são desconhecidos.",
+  "resourceDashboardKnownCapacity": "Capacidade conhecida dos computadores que informam: {cpu} CPUs lógicas · {memory} GB de memória",
   "resourceDashboardMeasured": "Medido: {cpu}% de CPU · {memory} / {total} GB de memória",
   "resourceDashboardMemoryUnknown": "Medido: {cpu}% de CPU · memória indisponível",
   "resourceDashboardNoMatches": "Nenhum computador correspondente.",

@@ -4,6 +4,7 @@
   "resourceDashboardInventoryError": "Tailscale の一覧を読み取れませんでした。",
   "resourceDashboardInventoryStale": "Tailscale の一覧は最新ではありません。",
   "resourceDashboardInventoryUnknown": "一部の Tailscale 接続状態は不明です。",
+  "resourceDashboardKnownCapacity": "報告中のコンピュータの既知の容量: 論理 CPU {cpu} 個 · メモリ {memory} GB",
   "resourceDashboardMeasured": "測定値: CPU {cpu}% · メモリ {memory} / {total} GB",
   "resourceDashboardMemoryUnknown": "測定値: CPU {cpu}% · メモリを利用できません",
   "resourceDashboardNoMatches": "一致するコンピュータはありません。",
