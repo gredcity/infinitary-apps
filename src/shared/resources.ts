@@ -209,8 +209,21 @@ export const computerResourceReadingSchema = z.discriminatedUnion("status", [
 ]);
 export type ComputerResourceReading = z.infer<typeof computerResourceReadingSchema>;
 
+const homeResourceReadingSchema = z.discriminatedUnion("status", [
+  computerResourceReadingSchema.options[0].extend({
+    observation: sampledResourceObservationSchema.pick({
+      epoch: true,
+      sequence: true,
+      status: true,
+      sampleMs: true,
+      cpu: true,
+      memory: true,
+    }),
+  }),
+  computerResourceReadingSchema.options[1],
+]);
 export const homeResourceSchema = z.object({
-  reading: computerResourceReadingSchema,
+  reading: homeResourceReadingSchema,
   load: computerLoadReadingSchema.optional(),
 });
 export type HomeResource = z.infer<typeof homeResourceSchema>;

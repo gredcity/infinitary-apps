@@ -1,3 +1,4 @@
+import { homeResourceSchema } from "@shared/resources";
 import type { ComputerLoads } from "../placed/computerLoads";
 import type { ComputerResources } from "../placed/computerResources";
 
@@ -8,5 +9,5 @@ export async function readHomeResource(
 ) {
   const reading = await resources.refresh(null);
   const load = loads.read(null);
-  return { reading, ...(load ? { load } : {}) };
+  return homeResourceSchema.parse({ reading, ...(load ? { load } : {}) });
 }
