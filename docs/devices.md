@@ -2130,10 +2130,10 @@ The tab after Usage, built to the agreed design in the design skill's `component
   It marks coverage and combined capacity incomplete and says readings are unavailable when no reporting source is available.
   The home reading uses a local-only resource request that does not start the public feed's work-computer rounds.
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
-  A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard does not yet use it to join or group rows.
+  A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard uses verified groups to avoid counting the same physical capacity twice, not to infer Tailscale membership.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.
   On the first mate's own computer, a separately confirmed dedicated client and API Tailnet ID can opt in to read-only Tailscale inventory (`devices:core:read`); saving the client alone does not start inventory.
-  The inventory lists network devices separately from paired computers, without matching them by name or granting access or reporting rights.
+  The inventory lists network devices separately from paired computers, without matching them by name or granting access or reporting rights. If saving withdrawal fails, runtime inventory access still stops and the saved client remains available for recovery.
   While opted in, it refreshes every five minutes with backoff after failures, shows the last successful read and distinguishes stale, unknown and unavailable results; revocation clears the cached list.
   The client secret stays in Secrets and inventory requires a fresh opt-in after restart (`TailnetInventory`, `TailnetWindowSetup`).
   Map starts with home selected at the center and puts paired devices in fixed seats around it, up to eight per page.

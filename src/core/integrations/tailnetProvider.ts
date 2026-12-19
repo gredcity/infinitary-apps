@@ -69,8 +69,6 @@ export function createTailnetProvider(
       try {
         store.write({ ...record, enabled: false });
       } catch {
-        // If the opt-out cannot be saved, make the old reference unusable where possible.
-        await transport.forgetReference(record.keyRef);
         return false;
       }
     }

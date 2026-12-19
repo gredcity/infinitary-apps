@@ -34,7 +34,6 @@ export function validApiTailnetId(value: string): boolean {
   }
 }
 
-/** This owner is not registered for production until credential custody and setup are available. */
 export class TailnetAuthorization {
   private pending: Pending | null = null;
   private token: { value: string; expires: number; revision: string } | null = null;
