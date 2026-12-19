@@ -28,22 +28,31 @@ it("SCR-50 revokes the live reporting grant before a home generation change even
     joinedAt: 1734379200000,
     homeNumber: joined.homeNumber(),
   }));
-  const enabled = reporting.set(true);
   const logs: string[] = [];
+  let handedOver = false;
   const moves = handedOverMoves(
     workHomeMoves(
       joined,
       undefined,
       (message) => logs.push(message),
       () => {},
-      () => reporting.set(false),
     ),
-    () => false,
+    () => handedOver,
+    () => reporting.set(false),
   );
   mkdirSync(join(dir, HOME_NUMBER_FILE));
+  const enabled = reporting.set(true);
   moves.onHomeNumber?.(2);
   expect(joined.homeNumber()).toBe(1);
   expect(logs).toHaveLength(1);
   expect(reporting.state().enabled).toBe(false);
   expect(reporting.state().revision).not.toBe(enabled.revision);
+  const next = reporting.set(true);
+  handedOver = true;
+  moves.onHomeNumber?.(3);
+  handedOver = false;
+  expect(joined.homeNumber()).toBe(1);
+  expect(logs).toHaveLength(1);
+  expect(reporting.state().enabled).toBe(false);
+  expect(reporting.state().revision).not.toBe(next.revision);
 });

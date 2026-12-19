@@ -869,17 +869,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.retryMs ? { retryMs: options.retryMs } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...handedOverMoves(
-      workHomeMoves(
-        joinedHome,
-        options.homeAddresses,
-        log,
-        (local) => {
-          dialing = local;
-          place = homePlace(local, options.interfaces);
-        },
-        () => resourceReporting.set(false),
-      ),
+      workHomeMoves(joinedHome, options.homeAddresses, log, (local) => {
+        dialing = local;
+        place = homePlace(local, options.interfaces);
+      }),
       () => handedOver,
+      () => resourceReporting.set(false),
     ),
     // A computer that runs work is sent no pushes.
     onPush: () => {},

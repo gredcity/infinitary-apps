@@ -33,7 +33,6 @@ export function workHomeMoves(
   localAddresses: (() => string[]) | undefined,
   log: (line: string) => void,
   confirmed: (local: DeviceGrant) => void,
-  beforeHomeNumber?: () => void,
 ): Pick<
   HomeLinkOptions,
   "homeNumber" | "movedHere" | "onHomeNumber" | "heardTakeOver" | "onTakeOver"
@@ -55,7 +54,6 @@ export function workHomeMoves(
       }
     },
     onHomeNumber: (homeNumber) => {
-      beforeHomeNumber?.();
       try {
         joinedHome.keepHomeNumber(homeNumber);
       } catch (error) {
@@ -85,11 +83,13 @@ export function workHomeMoves(
 export function handedOverMoves(
   moves: ReturnType<typeof workHomeMoves>,
   handedOver: () => boolean,
+  beforeHomeNumber?: () => void,
 ): ReturnType<typeof workHomeMoves> {
   return {
     ...moves,
     movedHere: (moved) => (handedOver() ? null : (moves.movedHere?.(moved) ?? null)),
     onHomeNumber: (homeNumber) => {
+      beforeHomeNumber?.();
       if (!handedOver()) moves.onHomeNumber?.(homeNumber);
     },
     onTakeOver: (heard) => {
