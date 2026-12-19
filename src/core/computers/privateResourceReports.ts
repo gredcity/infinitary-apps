@@ -6,25 +6,28 @@ import { readPrivateResources } from "./privateResourceReader";
 
 type Work = Pick<WorkDevices, "workSession" | "onWorkSession" | "ask">;
 type Report = Awaited<ReturnType<typeof readPrivateResources>>;
+type Grant = { session: symbol; revision: string; enabled: boolean };
+type IdentityRun = { grant: Grant; at: number; pending: boolean };
+const IDENTITY_REFRESH_MS = 60_000;
 
 /** Keeps private readings only while the same work session and permission remain current. */
 export class PrivateResourceReports {
-  private readonly grants = new Map<
-    string,
-    { session: symbol; revision: string; enabled: boolean }
-  >();
+  private readonly grants = new Map<string, Grant>();
   private readonly readings = new Map<string, { report: Report; at: number }>();
   private readonly pending = new Map<
     string,
     { grant: { session: symbol; revision: string; enabled: boolean }; result: Promise<void> }
   >();
   private readonly identities = new ResourceIdentities();
+  private readonly identityRuns = new Map<string, IdentityRun>();
+  private homeIdentityRun: { at: number; pending: boolean } | undefined;
   private readonly listeners = new Set<() => void>();
   private readonly stop: () => void;
 
   constructor(
     private readonly work: Work,
     private readonly now: () => number = Date.now,
+    private readonly readHomeIdentity?: () => Promise<string | null>,
   ) {
     this.stop = work.onWorkSession((deviceId) => this.clear(deviceId));
   }
@@ -46,6 +49,7 @@ export class PrivateResourceReports {
 
   clear(deviceId: string): void {
     this.identities.invalidate(deviceId);
+    this.identityRuns.delete(deviceId);
     this.grants.delete(deviceId);
     this.readings.delete(deviceId);
     this.notify();
@@ -55,6 +59,7 @@ export class PrivateResourceReports {
     const session = this.work.workSession(deviceId);
     if (!session) return;
     this.identities.invalidate(deviceId);
+    this.identityRuns.delete(deviceId);
     this.readings.delete(deviceId);
     this.grants.set(deviceId, { session: session.generation, enabled, revision });
     this.notify();
@@ -99,7 +104,27 @@ export class PrivateResourceReports {
   }
 
   refreshAll(): void {
-    for (const deviceId of this.grants.keys()) void this.refresh(deviceId);
+    const now = this.now();
+    const due = (run: { at: number; pending: boolean } | undefined) =>
+      !run || (!run.pending && (now < run.at || now - run.at >= IDENTITY_REFRESH_MS));
+    if (this.readHomeIdentity && due(this.homeIdentityRun)) {
+      const run = { at: now, pending: true };
+      this.homeIdentityRun = run;
+      void this.refreshHomeIdentity(this.readHomeIdentity).finally(() => {
+        run.pending = false;
+      });
+    }
+    for (const [deviceId, grant] of this.grants) {
+      void this.refresh(deviceId);
+      if (!grant.enabled) continue;
+      const previous = this.identityRuns.get(deviceId);
+      if (previous?.grant === grant && !due(previous)) continue;
+      const run = { grant, at: now, pending: true };
+      this.identityRuns.set(deviceId, run);
+      void this.refreshIdentity(deviceId).finally(() => {
+        run.pending = false;
+      });
+    }
   }
 
   async refresh(deviceId: string): Promise<void> {
@@ -131,6 +156,8 @@ export class PrivateResourceReports {
     this.identities.invalidate("");
     for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);
     this.grants.clear();
+    this.identityRuns.clear();
+    this.homeIdentityRun = undefined;
     this.readings.clear();
     this.pending.clear();
     this.listeners.clear();

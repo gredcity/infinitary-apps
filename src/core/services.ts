@@ -22,6 +22,7 @@ import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex
 import { type Computer, homeCopyKeeper, type SignInsNow } from "./computers/computers";
 import { startHomeComputerPort } from "./computers/homeComputerPort";
 import { PrivateResourceReports } from "./computers/privateResourceReports";
+import { physicalComputerId } from "./placed/placementFacts";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -580,7 +581,11 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
-  const privateResourceReports = new PrivateResourceReports(workDevices);
+  const privateResourceReports = new PrivateResourceReports(
+    workDevices,
+    Date.now,
+    physicalComputerId,
+  );
   privateResourceReports.subscribe(() =>
     emit("inf:devices:private-resources", privateResourceReports.view()),
   );

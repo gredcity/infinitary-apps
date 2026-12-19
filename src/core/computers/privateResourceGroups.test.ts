@@ -36,7 +36,15 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
   const b = peer(second, secondPermission);
   const work = new WorkDevices();
   const detach = work.attach(at.connection());
-  const reports = new PrivateResourceReports(work);
+  let homeReads = 0;
+  const reports = new PrivateResourceReports(
+    work,
+    () => 1000,
+    async () => {
+      homeReads++;
+      return identity;
+    },
+  );
   a.link.start();
   b.link.start();
   const ids = [first.deviceId, second.deviceId];
@@ -46,8 +54,18 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
     expect(reports.identityGroups(ids).partial).toBe(true);
     reports.heard(first.deviceId, true, "first-grant");
     reports.heard(second.deviceId, true, "second-grant");
-    await Promise.all(ids.map((id) => reports.refreshIdentity(id)));
-    await reports.refreshHomeIdentity(async () => identity);
+    const grouped = new Promise<void>((resolve) => {
+      const off = reports.subscribe(() => {
+        if (!reports.identityGroups(["", ...ids]).partial) {
+          off();
+          resolve();
+        }
+      });
+    });
+    reports.refreshAll();
+    reports.refreshAll();
+    await grouped;
+    expect(homeReads).toBe(1);
     expect(reports.identityGroups(["", ...ids])).toEqual({
       groups: [
         { endpoint: "", group: 1 },
