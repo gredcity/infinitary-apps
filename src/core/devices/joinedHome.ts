@@ -26,7 +26,6 @@ import {
   themeSchema,
 } from "@shared/preferences";
 import { z } from "zod";
-import { forgetResourceReporting, RESOURCE_REPORTING_FILE } from "../computers/resourceReporting";
 import { LOOPBACK_ADDRESS } from "../connection/addresses";
 import {
   FIRST_HOME_NUMBER,
@@ -298,7 +297,6 @@ export class JoinedHome {
    * write of the name could fail and leave the grant nameless.
    */
   join(grant: DeviceGrant, joinedAt: number, name: string | null = null): Joined {
-    forgetResourceReporting(join(this.dir, RESOURCE_REPORTING_FILE));
     const joined: Joined = { version: 1, grant, name, joinedAt };
     this.writeHome(joined);
     rmSync(join(this.dir, LEFT_FILE), { force: true });
@@ -532,7 +530,6 @@ export class JoinedHome {
 
   /** Deletes the grant and what belongs to it alone, as Leave does, without a note. */
   dropGrant(): void {
-    forgetResourceReporting(join(this.dir, RESOURCE_REPORTING_FILE));
     rmSync(join(this.dir, HOME_FILE), { force: true });
     rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
     rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -25,8 +25,17 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
     { ...authority, localPin: "other-worker-public-key" },
     { ...authority, joinedAt: authority.joinedAt + 1 },
     { ...authority, deviceId: "other-work-computer" },
-  ])
-    expect(new ResourceReporting(path, () => changed).state().enabled).toBe(false);
+  ]) {
+    let active = authority;
+    const instance = new ResourceReporting(path, () => active);
+    const grant = instance.set(true);
+    active = changed;
+    const revoked = instance.state();
+    expect(revoked.enabled).toBe(false);
+    expect(revoked.revision).not.toBe(grant.revision);
+    active = authority;
+    expect(instance.state().enabled).toBe(false);
+  }
   current = { ...authority, homeNumber: 2 };
   expect(reporting.state()).toMatchObject({ enabled: false });
   expect(reporting.state().revision).not.toBe(enabled.revision);
@@ -37,7 +46,7 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
   expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
 });
 
-it("SCR-50 does not restore an old enabled grant after withdrawal or a failed withdrawal write", () => {
+it("SCR-50 ignores a replayed grant and withdraws even when the old path is obstructed", () => {
   const path = join(scratchDir("resource-reporting-replay-"), "reporting.json");
   const authority = {
     homePin: "home-public-key",
@@ -47,18 +56,16 @@ it("SCR-50 does not restore an old enabled grant after withdrawal or a failed wi
     homeNumber: 1,
   };
   const reporting = new ResourceReporting(path, () => authority);
-  reporting.set(true);
-  const old = readFileSync(path);
-  reporting.set(false);
+  const old = JSON.stringify({ version: 1, authority, enabled: true });
   writeFileSync(path, old);
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
   reporting.set(true);
+  reporting.set(false);
+  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
   rmSync(path);
   mkdirSync(path);
-  expect(() => reporting.set(false)).toThrow();
+  reporting.set(true);
+  expect(reporting.set(false).enabled).toBe(false);
   expect(reporting.state().enabled).toBe(false);
-  rmSync(path, { recursive: true });
-  writeFileSync(path, old);
   expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
 });
 

@@ -1,8 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, rmSync } from "node:fs";
-import { dirname } from "node:path";
 import { z } from "zod";
-import { writePrivate } from "../devices/identity";
 
 const authoritySchema = z.strictObject({
   homePin: z.string().min(1),
@@ -14,9 +11,6 @@ const authoritySchema = z.strictObject({
 type Authority = z.infer<typeof authoritySchema>;
 export const RESOURCE_REPORTING_FILE = "resource-reporting.json";
 
-export function forgetResourceReporting(path: string): void {
-  rmSync(path, { force: true });
-}
 /** The local computer alone owns this consent, and an authority change never inherits it. */
 export class ResourceReporting {
   private revision = randomUUID();
@@ -40,7 +34,7 @@ export class ResourceReporting {
   }
 
   constructor(
-    private readonly path: string,
+    _path: string,
     private readonly authority: () => Authority | null,
   ) {}
 
@@ -65,11 +59,11 @@ export class ResourceReporting {
     this.enabled = false;
     this.bound = null;
     this.changed();
-    const authority = authoritySchema.parse(this.authority());
-    mkdirSync(dirname(this.path), { recursive: true, mode: 0o700 });
-    writePrivate(this.path, JSON.stringify({ version: 1, authority, enabled }));
-    this.bound = JSON.stringify(authority);
-    this.enabled = enabled;
+    if (enabled) {
+      const authority = authoritySchema.parse(this.authority());
+      this.bound = JSON.stringify(authority);
+      this.enabled = true;
+    }
     const state = this.state();
     this.changed();
     return state;
