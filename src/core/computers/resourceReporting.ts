@@ -58,14 +58,15 @@ export class ResourceReporting {
     this.revision = randomUUID();
     this.enabled = false;
     this.bound = null;
-    this.changed();
-    if (enabled) {
-      const authority = authoritySchema.parse(this.authority());
-      this.bound = JSON.stringify(authority);
-      this.enabled = true;
+    try {
+      if (enabled) {
+        const authority = authoritySchema.parse(this.authority());
+        this.bound = JSON.stringify(authority);
+        this.enabled = true;
+      }
+    } finally {
+      this.changed();
     }
-    const state = this.state();
-    this.changed();
-    return state;
+    return this.state();
   }
 }

@@ -85,7 +85,27 @@ it("SCR-50 notifies observers when reporting permission changes", () => {
   reporting.set(false);
   stop();
   reporting.set(true);
-  expect(states).toEqual([false, true, false, false]);
+  expect(states).toEqual([true, false]);
+});
+
+it("SCR-50 notifies withdrawal if reauthorization lacks a current home", () => {
+  const path = join(scratchDir("resource-reporting-"), "reporting.json");
+  const authority = {
+    homePin: "home-public-key",
+    deviceId: "work-computer",
+    localPin: "worker-public-key",
+    joinedAt: 1734379200000,
+    homeNumber: 1,
+  };
+  let connected = true;
+  const reporting = new ResourceReporting(path, () => (connected ? authority : null));
+  reporting.set(true);
+  const states: boolean[] = [];
+  reporting.subscribe(() => states.push(reporting.state().enabled));
+  connected = false;
+  expect(() => reporting.set(true)).toThrow();
+  expect(states).toEqual([false]);
+  expect(reporting.state().enabled).toBe(false);
 });
 
 it("SCR-50 treats a damaged or unrecognized local grant as off", () => {
