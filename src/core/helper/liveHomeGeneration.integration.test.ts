@@ -1,0 +1,40 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, expect, it } from "vitest";
+import { home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { HOME_NUMBER_FILE } from "../devices/homeNumber";
+import { JoinedHome } from "../devices/joinedHome";
+import { askDoor } from "../policy/localYesDoor";
+import { startHelper } from "./run";
+
+afterEach(stopHomeLinks);
+
+it("SCR-50 reports off after a higher-number welcome even when its home generation cannot be saved", async () => {
+  const notices: boolean[] = [];
+  const at = await home({ onWorkReporting: (_device, enabled) => notices.push(enabled) });
+  const grant = await at.joinWork();
+  const dir = scratchDir("reporting-live-generation-");
+  new JoinedHome(dir).join(grant, 1734379200000);
+  const started = startHelper({ dataDir: dir, say: () => {}, retryMs: [20] });
+  if (!started.ok) throw new Error(started.reason);
+  try {
+    await expect.poll(() => started.run.state().contact).toBe("in-reach");
+    await expect
+      .poll(async () => (await askDoor(dir, { verb: "resource-reporting", enabled: true })).ok)
+      .toBe(true);
+    await expect.poll(() => notices.at(-1)).toBe(true);
+    await at.quit();
+    mkdirSync(join(dir, HOME_NUMBER_FILE));
+    at.pairing.raiseHomeNumber(2);
+    await at.listen();
+    await expect.poll(() => notices.at(-1)).toBe(false);
+    expect(new JoinedHome(dir).homeNumber()).toBe(1);
+    expect(await askDoor(dir, { verb: "resource-reporting", enabled: false })).toMatchObject({
+      ok: true,
+      resourceReporting: { enabled: false },
+    });
+  } finally {
+    started.run.stop();
+  }
+});
