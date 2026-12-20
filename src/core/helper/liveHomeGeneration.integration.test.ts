@@ -35,6 +35,6 @@ it("SCR-50 reports off after a higher-number welcome even when its home generati
       resourceReporting: { enabled: false },
     });
   } finally {
-    started.run.stop();
+    await started.run.stop();
   }
 });
