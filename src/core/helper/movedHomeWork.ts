@@ -2,6 +2,7 @@ import { X509Certificate } from "node:crypto";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
 import { type DeviceGrant, splitDialAddress } from "@shared/devices";
+import type { ResourceReporting } from "../computers/resourceReporting";
 import type { HomeLinkOptions } from "../devices/homeLink";
 import { keyPin, ownHomePin } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
@@ -73,6 +74,21 @@ export function workHomeMoves(
       }
     },
   };
+}
+
+export function reportingHomeMoves(
+  joinedHome: JoinedHome,
+  localAddresses: (() => string[]) | undefined,
+  log: (line: string) => void,
+  confirmed: (local: DeviceGrant) => void,
+  handedOver: () => boolean,
+  reporting: Pick<ResourceReporting, "set">,
+): ReturnType<typeof workHomeMoves> {
+  return handedOverMoves(
+    workHomeMoves(joinedHome, localAddresses, log, confirmed),
+    handedOver,
+    () => reporting.set(false),
+  );
 }
 
 /**

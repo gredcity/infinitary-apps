@@ -132,7 +132,7 @@ import { HandOverEnd } from "./handOverEnd";
 import { homePlace, workKindsOf } from "./homePlace";
 import { homeDialAddress } from "./join";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
-import { handedOverMoves, workHomeMoves } from "./movedHomeWork";
+import { reportingHomeMoves } from "./movedHomeWork";
 import { giveWayBackToPackage } from "./packageCopy";
 import { PlacedTasks } from "./placedTasks";
 import { homeDialOptions } from "./route";
@@ -868,13 +868,16 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     ...(options.retryMs ? { retryMs: options.retryMs } : {}),
     ...(options.now ? { now: options.now } : {}),
-    ...handedOverMoves(
-      workHomeMoves(joinedHome, options.homeAddresses, log, (local) => {
+    ...reportingHomeMoves(
+      joinedHome,
+      options.homeAddresses,
+      log,
+      (local) => {
         dialing = local;
         place = homePlace(local, options.interfaces);
-      }),
+      },
       () => handedOver,
-      () => resourceReporting.set(false),
+      resourceReporting,
     ),
     // A computer that runs work is sent no pushes.
     onPush: () => {},
