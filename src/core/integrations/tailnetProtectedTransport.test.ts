@@ -83,6 +83,48 @@ function syntheticKeys(
 }
 
 describe("the approved dedicated Tailscale inventory client", () => {
+  it("SCR-50 checks the confirming document at exchange dispatch but not later authorized refreshes", async () => {
+    let local = true;
+    let invalidate = true;
+    let now = 1000;
+    const keys = syntheticKeys(async () => {
+      if (invalidate) local = false;
+    });
+    let sends = 0;
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async (_url, init) => {
+        sends++;
+        return init.method === "POST"
+          ? new Response(
+              '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":1,"scope":"devices:core:read"}',
+            )
+          : new Response('{"devices":[]}');
+      },
+      copy,
+    );
+    const provider = createTailnetProvider(transport, () => now, syntheticStore());
+    expect(
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
+      }),
+    ).toBe(true);
+    expect((await provider.enable("T1234CNTRL", () => local)).kind).not.toBe("success");
+    expect(sends).toBe(0);
+    local = true;
+    invalidate = false;
+    const enabled = await provider.enable("T1234CNTRL", () => local);
+    expect(enabled.kind).toBe("success");
+    if (enabled.kind !== "success") throw new Error("Synthetic opt-in failed");
+    expect(sends).toBe(2);
+    local = false;
+    now += 2000;
+    expect((await provider.inventory.read(enabled.selection)).kind).toBe("success");
+    expect(sends).toBe(4);
+  });
+
   it("SCR-50 keeps the prior client when a valid replacement cannot be saved", async () => {
     const keys = syntheticKeys();
     const keep = keys.keepHidden;

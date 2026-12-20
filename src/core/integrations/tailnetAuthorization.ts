@@ -18,6 +18,7 @@ export type TailnetSyntheticTransport = {
     credential: string;
     form: { grant_type: "client_credentials"; scope: "devices:core:read" };
     redirect: "error";
+    current?: () => boolean;
   }): Promise<Response>;
   list(input: { url: string; bearer: string; redirect: "error" }): Promise<Response>;
 };
@@ -97,6 +98,7 @@ export class TailnetAuthorization {
           credential: pending.credential,
           form: { grant_type: "client_credentials", scope: SCOPE },
           redirect: "error",
+          current,
         });
         if (this.pending !== pending || !current()) throw new Error();
         if (

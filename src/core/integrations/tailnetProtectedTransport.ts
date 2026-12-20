@@ -20,7 +20,7 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
   private issuedBearer: string | null = null;
   private readonly pending = new Map<
     string,
-    { client: Client; generation: number; controller: AbortController }
+    { client: Client; generation: number; controller: AbortController; current: () => boolean }
   >();
   private readonly active = new Set<AbortController>();
 
@@ -30,7 +30,7 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
     private readonly copy: { label: string; operation: string; result: string; reason: string },
     private readonly timeoutMs = 10_000,
   ) {
-    const brokerFor = (signal?: AbortSignal) =>
+    const brokerFor = (signal?: AbortSignal, current: () => boolean = () => true) =>
       httpSecretBroker({
         id: BROKER,
         label: copy.label,
@@ -40,7 +40,12 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
           const ticket = input.ticket;
           if (typeof ticket !== "string") return undefined;
           const held = this.pending.get(ticket);
-          if (!held || this.client !== held.client || this.generation !== held.generation)
+          if (
+            !held ||
+            !held.current() ||
+            this.client !== held.client ||
+            this.generation !== held.generation
+          )
             return undefined;
           const client = held.client;
           return {
@@ -60,7 +65,10 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
             result: copy.result,
           };
         },
-        send: (url, init) => send(url, { ...init, signal }),
+        send: (url, init) => {
+          if (!current()) throw new Error();
+          return send(url, { ...init, signal });
+        },
       });
     keys.registerBroker({
       ...brokerFor(),
@@ -70,13 +78,18 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
         if (typeof ticket !== "string") return undefined;
         const held = this.pending.get(ticket);
         if (!held) return undefined;
-        const prepared = await brokerFor(held.controller.signal).prepare(input);
+        const prepared = await brokerFor(held.controller.signal, held.current).prepare(input);
         if (!prepared) return undefined;
         return {
           ...prepared,
           run: async (values) => {
             const held = this.pending.get(ticket);
-            if (!held || this.client !== held.client || this.generation !== held.generation)
+            if (
+              !held ||
+              !held.current() ||
+              this.client !== held.client ||
+              this.generation !== held.generation
+            )
               throw new Error();
             return prepared.run(values);
           },
@@ -214,7 +227,12 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
     const generation = this.generation;
     const ticket = randomUUID();
     return this.bounded(async (controller) => {
-      this.pending.set(ticket, { client, generation, controller });
+      this.pending.set(ticket, {
+        client,
+        generation,
+        controller,
+        current: input.current ?? (() => true),
+      });
       try {
         const used = await this.keys.use({
           id: randomUUID(),
