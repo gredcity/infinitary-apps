@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "tailnet-inventory-contract",
-      "reason": "Adds an internal fail-closed inventory interface without enabling a provider."
+      "reason": "The inventory interface is internal; a separately configured provider supplies the Devices view."
     }
   ]
 }

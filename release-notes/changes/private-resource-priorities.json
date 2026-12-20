@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "private-resource-priorities",
-      "reason": "Adds an internal work-computer priority count request that no view uses yet."
+      "reason": "The priority count request is internal; Devices displays the resulting aggregate counts."
     }
   ]
 }

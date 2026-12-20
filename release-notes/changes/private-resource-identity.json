@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "private-resource-identity",
-      "reason": "The work-side identity request is internal and is not yet used by a view."
+      "reason": "The identity request is internal; Devices uses it to group physical capacity without showing the identity."
     }
   ]
 }
