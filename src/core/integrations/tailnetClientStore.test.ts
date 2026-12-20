@@ -1,18 +1,12 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { TailnetClientStore } from "./tailnetClientStore";
-
-const folders: string[] = [];
-afterEach(() => {
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
-});
 
 describe("the dedicated inventory client's restart record", () => {
   it("keeps only a synthetic client reference and separate opt-in across a new store", () => {
-    const folder = mkdtempSync(join(tmpdir(), "synthetic-tailnet-"));
-    folders.push(folder);
+    const folder = scratchDir("synthetic-tailnet-");
     const first = new TailnetClientStore(folder);
     first.write({
       version: 1,
@@ -36,8 +30,7 @@ describe("the dedicated inventory client's restart record", () => {
   });
 
   it("does not restore malformed or pending enabled records", () => {
-    const folder = mkdtempSync(join(tmpdir(), "synthetic-tailnet-"));
-    folders.push(folder);
+    const folder = scratchDir("synthetic-tailnet-");
     const store = new TailnetClientStore(folder);
     writeFileSync(
       join(folder, "tailnet-inventory.json"),

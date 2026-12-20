@@ -22,7 +22,8 @@ describe("the approved Tailscale inventory authorization", () => {
       },
     };
     const owner = new TailnetAuthorization(transport, () => 1000);
-    const result = await owner.optIn("T1234CNTRL", "synthetic-reference");
+    const current = () => true;
+    const result = await owner.optIn("T1234CNTRL", "synthetic-reference", current);
     expect(result.kind).toBe("success");
     expect(owner.inventory.selection()?.namespace).toBe("T1234CNTRL");
     expect(calls).toEqual([
@@ -31,6 +32,7 @@ describe("the approved Tailscale inventory authorization", () => {
         credential: "synthetic-reference",
         form: { grant_type: "client_credentials", scope: "devices:core:read" },
         redirect: "error",
+        current,
       },
       {
         url: "https://api.tailscale.com/api/v2/tailnet/T1234CNTRL/devices",

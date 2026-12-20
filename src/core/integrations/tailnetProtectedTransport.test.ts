@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -467,7 +466,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
     const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
     const service = new IntegrationsService({
       bindings: [],
-      store: new IntegrationSettingsStore(join(tmpdir(), "synthetic-tailnet-integration")),
+      store: new IntegrationSettingsStore(scratchDir("synthetic-tailnet-integration-")),
       tailnetProvider: provider,
     });
     const notices: (string | null)[] = [];
@@ -989,7 +988,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
   });
 
   it("SCR-50 requires fresh inventory opt-in after restart until a protected grant exists", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "synthetic-tailnet-provider-"));
+    const folder = scratchDir("synthetic-tailnet-provider-");
     try {
       const deleted: string[] = [];
       const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
@@ -1042,7 +1041,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
   });
 
   it("cleans an interrupted owned setup but preserves a foreign synthetic entry", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "synthetic-tailnet-pending-"));
+    const folder = scratchDir("synthetic-tailnet-pending-");
     try {
       const deleted: string[] = [];
       const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
