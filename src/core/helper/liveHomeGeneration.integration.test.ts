@@ -16,7 +16,16 @@ it("SCR-50 reports off after a higher-number welcome even when its home generati
   const grant = await at.joinWork();
   const dir = scratchDir("reporting-live-generation-");
   new JoinedHome(dir).join(grant, 1734379200000);
-  const started = startHelper({ dataDir: dir, say: () => {}, retryMs: [20] });
+  const started = startHelper({
+    dataDir: dir,
+    homeFolder: scratchDir("reporting-live-home-"),
+    homeAddresses: () => [],
+    interfaces: () => ({}),
+    privateNetwork: () => false,
+    homeFirewall: async () => null,
+    say: () => {},
+    retryMs: [20],
+  });
   if (!started.ok) throw new Error(started.reason);
   try {
     await expect.poll(() => started.run.state().contact).toBe("in-reach");
