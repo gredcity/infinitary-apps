@@ -22,6 +22,8 @@ it("SCR-50 reports off after a higher-number welcome even when its home generati
     homeAddresses: () => [],
     interfaces: () => ({}),
     privateNetwork: () => false,
+    system: { system: "linux", chip: "x64" },
+    resourceMemory: async () => null,
     homeFirewall: async () => null,
     say: () => {},
     retryMs: [20],
