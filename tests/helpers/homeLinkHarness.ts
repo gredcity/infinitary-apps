@@ -29,7 +29,7 @@ import { scratchDir } from "./scratchDirs";
  */
 
 export function standInCore(
-  onWorkReporting?: (deviceId: string, enabled: boolean, revision: string) => void,
+  onWorkReporting?: (deviceId: string, enabled: boolean, revision: string) => unknown,
 ) {
   const asked: { channel: string; args: unknown }[] = [];
   /** The home's windows, which hear a window's answer to an ask as its dispatcher hands it on. */
@@ -59,7 +59,7 @@ export function standInCore(
     if (channel === "inf:work:progress") return held.then(() => ({ text: "Noted." }));
     if (channel === "inf:work:resource-reporting" && actor?.kind === "device") {
       const [permission] = parseInvokeRequest("inf:work:resource-reporting", args);
-      onWorkReporting?.(actor.deviceId, permission.enabled, permission.revision);
+      await onWorkReporting?.(actor.deviceId, permission.enabled, permission.revision);
       return { ok: true };
     }
     // A message the home reads against its real contract, answered by what it read.
@@ -135,7 +135,7 @@ export async function home(
     removalGraceMs?: number;
     /** The contract version its welcome says, as a home on an older major says its own. */
     protocolVersion?: string;
-    onWorkReporting?: (deviceId: string, enabled: boolean, revision: string) => void;
+    onWorkReporting?: (deviceId: string, enabled: boolean, revision: string) => unknown;
   } = {},
 ) {
   const core = standInCore(options.onWorkReporting);

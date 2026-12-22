@@ -13,10 +13,15 @@ it("SCR-50 does not acknowledge an unattached work notice and reconciles after a
   const work = new WorkDevices();
   const reports = new PrivateResourceReports(work);
   let rejected = 0;
+  let releaseRejection: () => void = () => {};
+  const heldRejection = new Promise<void>((resolve) => {
+    releaseRejection = resolve;
+  });
   const at = await home({
-    onWorkReporting: (id, enabled, revision) => {
+    onWorkReporting: async (id, enabled, revision) => {
       if (!reports.heard(id, enabled, revision)) {
         rejected++;
+        await heldRejection;
         throw new Error("The work session is not attached yet.");
       }
     },
@@ -47,11 +52,14 @@ it("SCR-50 does not acknowledge an unattached work notice and reconciles after a
   try {
     await followed.until(() => rejected > 0);
     detach = work.attach(at.connection());
+    expect(rejected).toBe(1);
+    releaseRejection();
     await followed.until(() =>
       reports.view().some((entry) => entry.deviceId === grant.deviceId && entry.enabled),
     );
     expect(reports.view()).toMatchObject([{ deviceId: grant.deviceId, enabled: true }]);
   } finally {
+    releaseRejection();
     notice.stop();
     detach?.();
     reports.dispose();
