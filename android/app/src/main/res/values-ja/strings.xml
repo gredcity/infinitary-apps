@@ -4660,9 +4660,12 @@
     <string name="resourceDashboardSearch">コンピュータを検索</string>
     <string name="resourceDashboardTitle">リソース</string>
     <string name="resourceDashboardUnavailable">測定値を利用できません</string>
+    <string name="resourceReportingChangeFailed">リソース報告を変更できませんでした。</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020このコンピュータのリソース報告権限を変更または確認</string>
     <string name="resourceReportingNoRun">リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。</string>
     <string name="resourceReportingPermissionOff">このコンピュータのリソース報告の許可はオフです。</string>
     <string name="resourceReportingPermissionOn">このコンピュータのリソース報告の許可はオンです。</string>
+    <string name="resourceReportingUnavailable">このコンピュータではリソース報告を利用できません。</string>
     <string name="restartNotCarriedOn">アプリを再び開いた後、続行していません。%1$s</string>
     <string name="riskBehavior">動作</string>
     <string name="riskBehaviorHigh">既定の動作が変わる</string>

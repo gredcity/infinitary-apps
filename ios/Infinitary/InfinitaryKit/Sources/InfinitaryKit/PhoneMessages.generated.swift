@@ -4306,9 +4306,12 @@ public enum PhoneMessages {
     public static func `resourceDashboardSearch`() -> String { PhoneWords.format("resourceDashboardSearch", []) }
     public static func `resourceDashboardTitle`() -> String { PhoneWords.format("resourceDashboardTitle", []) }
     public static func `resourceDashboardUnavailable`() -> String { PhoneWords.format("resourceDashboardUnavailable", []) }
+    public static func `resourceReportingChangeFailed`() -> String { PhoneWords.format("resourceReportingChangeFailed", []) }
+    public static func `resourceReportingCliUsage`() -> String { PhoneWords.format("resourceReportingCliUsage", []) }
     public static func `resourceReportingNoRun`() -> String { PhoneWords.format("resourceReportingNoRun", []) }
     public static func `resourceReportingPermissionOff`() -> String { PhoneWords.format("resourceReportingPermissionOff", []) }
     public static func `resourceReportingPermissionOn`() -> String { PhoneWords.format("resourceReportingPermissionOn", []) }
+    public static func `resourceReportingUnavailable`() -> String { PhoneWords.format("resourceReportingUnavailable", []) }
     public static func `restartNotCarriedOn`(`reason`: String) -> String { PhoneWords.format("restartNotCarriedOn", [`reason`]) }
     public static func `riskBehavior`() -> String { PhoneWords.format("riskBehavior", []) }
     public static func `riskBehaviorHigh`() -> String { PhoneWords.format("riskBehaviorHigh", []) }
@@ -11943,9 +11946,12 @@ extension PhoneWords {
         "resourceDashboardSearch": [],
         "resourceDashboardTitle": [],
         "resourceDashboardUnavailable": [],
+        "resourceReportingChangeFailed": [],
+        "resourceReportingCliUsage": [],
         "resourceReportingNoRun": [],
         "resourceReportingPermissionOff": [],
         "resourceReportingPermissionOn": [],
+        "resourceReportingUnavailable": [],
         "restartNotCarriedOn": ["reason"],
         "riskBehavior": [],
         "riskBehaviorHigh": [],

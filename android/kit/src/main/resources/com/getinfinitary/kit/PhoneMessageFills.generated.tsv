@@ -4300,9 +4300,12 @@ resourceDashboardPartial
 resourceDashboardSearch		
 resourceDashboardTitle		
 resourceDashboardUnavailable		
+resourceReportingChangeFailed		
+resourceReportingCliUsage		
 resourceReportingNoRun		
 resourceReportingPermissionOff		
 resourceReportingPermissionOn		
+resourceReportingUnavailable		
 restartNotCarriedOn	reason	
 riskBehavior		
 riskBehaviorHigh		

@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import {
   LOCAL_YES_DOOR_FILE,
   type LocalYesDoor,
@@ -30,7 +31,10 @@ const BODY_MAX = 4096;
 export type LocalYesDoorOptions = {
   folder: string;
   yes: LocalYes;
-  resourceReporting?: { state(): { enabled: boolean }; set(enabled: boolean): { enabled: boolean } };
+  resourceReporting?: {
+    state(): { enabled: boolean };
+    set(enabled: boolean): { enabled: boolean };
+  };
   /** The running process whose descendants are the crew's; this one unless a test names another. */
   appPid?: number;
   /** A crewmate shell's group while its task is open, where this computer keeps them. */
@@ -119,14 +123,20 @@ export class LocalYesDoorServer {
     if (asked.verb === "resource-reporting") {
       const reporting = this.options.resourceReporting;
       if (!reporting) {
-        send(403, { ok: false, refused: "Resource reporting is not available on this computer." });
+        send(403, { ok: false, refused: m.resourceReportingUnavailable() });
         return;
       }
       try {
-        const state = asked.enabled === undefined ? reporting.state() : reporting.set(asked.enabled);
-        send(200, { ok: true, state: yes.state(), answered: 0, resourceReporting: { enabled: state.enabled } });
+        const state =
+          asked.enabled === undefined ? reporting.state() : reporting.set(asked.enabled);
+        send(200, {
+          ok: true,
+          state: yes.state(),
+          answered: 0,
+          resourceReporting: { enabled: state.enabled },
+        });
       } catch {
-        send(500, { ok: false, refused: "Resource reporting could not be changed." });
+        send(500, { ok: false, refused: m.resourceReportingChangeFailed() });
       }
       return;
     }

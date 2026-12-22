@@ -14,7 +14,10 @@
   "resourceDashboardSearch": "Buscar computadoras",
   "resourceDashboardTitle": "Recursos",
   "resourceDashboardUnavailable": "Medición no disponible",
+  "resourceReportingChangeFailed": "No se pudo cambiar el permiso de informes de recursos.",
+  "resourceReportingCliUsage": "  resources on|off|status  cambiar o consultar el permiso de informes de recursos de este equipo",
   "resourceReportingNoRun": "Inicia el trabajo en este ordenador antes de cambiar el permiso para informar de los recursos.",
   "resourceReportingPermissionOff": "El permiso para informar de los recursos está desactivado en este ordenador.",
-  "resourceReportingPermissionOn": "El permiso para informar de los recursos está activado en este ordenador."
+  "resourceReportingPermissionOn": "El permiso para informar de los recursos está activado en este ordenador.",
+  "resourceReportingUnavailable": "Los informes de recursos no están disponibles en este equipo."
 }

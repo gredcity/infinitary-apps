@@ -5016,9 +5016,12 @@
     <string name="resourceDashboardSearch">Rechercher des ordinateurs</string>
     <string name="resourceDashboardTitle">Ressources</string>
     <string name="resourceDashboardUnavailable">Mesure indisponible</string>
+    <string name="resourceReportingChangeFailed">L’autorisation des rapports de ressources n’a pas pu être modifiée.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020modifier ou lire l’autorisation des rapports de ressources de cet ordinateur</string>
     <string name="resourceReportingNoRun">Démarrez le travail sur cet ordinateur avant de modifier l’autorisation de communiquer les ressources.</string>
     <string name="resourceReportingPermissionOff">L’autorisation de communiquer les ressources est désactivée pour cet ordinateur.</string>
     <string name="resourceReportingPermissionOn">L’autorisation de communiquer les ressources est activée pour cet ordinateur.</string>
+    <string name="resourceReportingUnavailable">Les rapports de ressources ne sont pas disponibles sur cet ordinateur.</string>
     <string name="restartNotCarriedOn">N’a pas repris après la réouverture de l’app. %1$s</string>
     <string name="riskBehavior">Comportement</string>
     <string name="riskBehaviorHigh">change ce qui se passe par défaut</string>

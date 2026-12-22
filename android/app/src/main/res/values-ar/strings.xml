@@ -5550,9 +5550,12 @@
     <string name="resourceDashboardSearch">ابحث عن أجهزة الكمبيوتر</string>
     <string name="resourceDashboardTitle">الموارد</string>
     <string name="resourceDashboardUnavailable">القراءة غير متاحة</string>
+    <string name="resourceReportingChangeFailed">تعذّر تغيير تقارير الموارد.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020تغيير إذن تقارير موارد هذا الكمبيوتر أو قراءته</string>
     <string name="resourceReportingNoRun">ابدأ العمل على هذا الكمبيوتر قبل تغيير إذن الإبلاغ عن الموارد.</string>
     <string name="resourceReportingPermissionOff">إذن الإبلاغ عن الموارد متوقف لهذا الكمبيوتر.</string>
     <string name="resourceReportingPermissionOn">إذن الإبلاغ عن الموارد مفعّل لهذا الكمبيوتر.</string>
+    <string name="resourceReportingUnavailable">تقارير الموارد غير متاحة على هذا الكمبيوتر.</string>
     <string name="restartNotCarriedOn">لم يتابع بعد إعادة فتح التطبيق. %1$s</string>
     <string name="riskBehavior">السلوك</string>
     <string name="riskBehaviorHigh">يغيّر ما يحدث افتراضيًا</string>

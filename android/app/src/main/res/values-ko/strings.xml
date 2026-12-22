@@ -4660,9 +4660,12 @@
     <string name="resourceDashboardSearch">컴퓨터 검색</string>
     <string name="resourceDashboardTitle">리소스</string>
     <string name="resourceDashboardUnavailable">측정값을 사용할 수 없음</string>
+    <string name="resourceReportingChangeFailed">리소스 보고를 변경할 수 없습니다.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020이 컴퓨터의 리소스 보고 권한 변경 또는 확인</string>
     <string name="resourceReportingNoRun">리소스 보고 권한을 변경하기 전에 이 컴퓨터에서 작업을 시작하세요.</string>
     <string name="resourceReportingPermissionOff">이 컴퓨터의 리소스 보고 권한이 꺼져 있습니다.</string>
     <string name="resourceReportingPermissionOn">이 컴퓨터의 리소스 보고 권한이 켜져 있습니다.</string>
+    <string name="resourceReportingUnavailable">이 컴퓨터에서 리소스 보고를 사용할 수 없습니다.</string>
     <string name="restartNotCarriedOn">앱을 다시 연 뒤 이어서 진행하지 않았습니다. %1$s</string>
     <string name="riskBehavior">동작</string>
     <string name="riskBehaviorHigh">기본으로 일어나는 일이 바뀜</string>

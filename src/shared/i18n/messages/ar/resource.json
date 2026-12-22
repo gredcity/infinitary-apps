@@ -14,7 +14,10 @@
   "resourceDashboardSearch": "ابحث عن أجهزة الكمبيوتر",
   "resourceDashboardTitle": "الموارد",
   "resourceDashboardUnavailable": "القراءة غير متاحة",
+  "resourceReportingChangeFailed": "تعذّر تغيير تقارير الموارد.",
+  "resourceReportingCliUsage": "  resources on|off|status  تغيير إذن تقارير موارد هذا الكمبيوتر أو قراءته",
   "resourceReportingNoRun": "ابدأ العمل على هذا الكمبيوتر قبل تغيير إذن الإبلاغ عن الموارد.",
   "resourceReportingPermissionOff": "إذن الإبلاغ عن الموارد متوقف لهذا الكمبيوتر.",
-  "resourceReportingPermissionOn": "إذن الإبلاغ عن الموارد مفعّل لهذا الكمبيوتر."
+  "resourceReportingPermissionOn": "إذن الإبلاغ عن الموارد مفعّل لهذا الكمبيوتر.",
+  "resourceReportingUnavailable": "تقارير الموارد غير متاحة على هذا الكمبيوتر."
 }

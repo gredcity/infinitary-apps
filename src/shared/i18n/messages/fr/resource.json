@@ -14,7 +14,10 @@
   "resourceDashboardSearch": "Rechercher des ordinateurs",
   "resourceDashboardTitle": "Ressources",
   "resourceDashboardUnavailable": "Mesure indisponible",
+  "resourceReportingChangeFailed": "L’autorisation des rapports de ressources n’a pas pu être modifiée.",
+  "resourceReportingCliUsage": "  resources on|off|status  modifier ou lire l’autorisation des rapports de ressources de cet ordinateur",
   "resourceReportingNoRun": "Démarrez le travail sur cet ordinateur avant de modifier l’autorisation de communiquer les ressources.",
   "resourceReportingPermissionOff": "L’autorisation de communiquer les ressources est désactivée pour cet ordinateur.",
-  "resourceReportingPermissionOn": "L’autorisation de communiquer les ressources est activée pour cet ordinateur."
+  "resourceReportingPermissionOn": "L’autorisation de communiquer les ressources est activée pour cet ordinateur.",
+  "resourceReportingUnavailable": "Les rapports de ressources ne sont pas disponibles sur cet ordinateur."
 }

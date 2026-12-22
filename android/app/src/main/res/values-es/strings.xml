@@ -5016,9 +5016,12 @@
     <string name="resourceDashboardSearch">Buscar computadoras</string>
     <string name="resourceDashboardTitle">Recursos</string>
     <string name="resourceDashboardUnavailable">Medición no disponible</string>
+    <string name="resourceReportingChangeFailed">No se pudo cambiar el permiso de informes de recursos.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020cambiar o consultar el permiso de informes de recursos de este equipo</string>
     <string name="resourceReportingNoRun">Inicia el trabajo en este ordenador antes de cambiar el permiso para informar de los recursos.</string>
     <string name="resourceReportingPermissionOff">El permiso para informar de los recursos está desactivado en este ordenador.</string>
     <string name="resourceReportingPermissionOn">El permiso para informar de los recursos está activado en este ordenador.</string>
+    <string name="resourceReportingUnavailable">Los informes de recursos no están disponibles en este equipo.</string>
     <string name="restartNotCarriedOn">No ha continuado tras reabrir la app. %1$s</string>
     <string name="riskBehavior">Comportamiento</string>
     <string name="riskBehaviorHigh">cambia lo que ocurre de forma predeterminada</string>

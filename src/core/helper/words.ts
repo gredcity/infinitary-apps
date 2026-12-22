@@ -54,18 +54,20 @@ const RUNS_GIVEN = "It runs only the projects you give it, with sign-ins of its 
 export type InBackground = "running" | "at-login" | "failed" | "none" | "unavailable" | "unknown";
 
 export const helperWords = {
-  usage: [
-    `Joins ${HERE.this}, or this user on it, to Infinitary on another ${COMPUTER.one} and runs its work.`,
-    "",
-    "  join <link>   join with the link in a command from Infinitary (asks you first)",
-    "  run           stay in reach of Infinitary and take its work",
-    "  status        say what this user has joined, and any device that asks for a yes here",
-    "  resources on|off|status  change or read this computer's resource reporting permission",
-    "  allow [name]  let the device that asks, or the one so named, drive this computer",
-    "  allow --update [name]  let the update it asks for run here, once",
-    "  end [name]    end the yes given to the device so named, or every yes",
-    "  version       say the version of Infinitary here",
-  ],
+  get usage() {
+    return [
+      `Joins ${HERE.this}, or this user on it, to Infinitary on another ${COMPUTER.one} and runs its work.`,
+      "",
+      "  join <link>   join with the link in a command from Infinitary (asks you first)",
+      "  run           stay in reach of Infinitary and take its work",
+      "  status        say what this user has joined, and any device that asks for a yes here",
+      m.resourceReportingCliUsage(),
+      "  allow [name]  let the device that asks, or the one so named, drive this computer",
+      "  allow --update [name]  let the update it asks for run here, once",
+      "  end [name]    end the yes given to the device so named, or every yes",
+      "  version       say the version of Infinitary here",
+    ];
+  },
 
   /** A device waits for a yes here (docs/managed-policy.md, "A yes on this computer"). */
   localYesAsks: (device: string, asksTo: string) => m.localYesCliAsks({ device, asksTo }),

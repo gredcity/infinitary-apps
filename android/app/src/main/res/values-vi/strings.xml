@@ -4660,9 +4660,12 @@
     <string name="resourceDashboardSearch">Tìm máy tính</string>
     <string name="resourceDashboardTitle">Tài nguyên</string>
     <string name="resourceDashboardUnavailable">Không có số đo</string>
+    <string name="resourceReportingChangeFailed">Không thể thay đổi báo cáo tài nguyên.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020thay đổi hoặc xem quyền báo cáo tài nguyên của máy tính này</string>
     <string name="resourceReportingNoRun">Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.</string>
     <string name="resourceReportingPermissionOff">Quyền báo cáo tài nguyên đã tắt trên máy tính này.</string>
     <string name="resourceReportingPermissionOn">Quyền báo cáo tài nguyên đã bật trên máy tính này.</string>
+    <string name="resourceReportingUnavailable">Báo cáo tài nguyên không khả dụng trên máy tính này.</string>
     <string name="restartNotCarriedOn">Chưa tiếp tục sau khi ứng dụng mở lại. %1$s</string>
     <string name="riskBehavior">Hành vi</string>
     <string name="riskBehaviorHigh">thay đổi hành vi mặc định</string>

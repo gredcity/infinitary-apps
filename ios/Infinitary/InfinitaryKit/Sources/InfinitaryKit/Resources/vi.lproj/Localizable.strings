@@ -4123,9 +4123,12 @@
 "resourceDashboardSearch" = "Tìm máy tính";
 "resourceDashboardTitle" = "Tài nguyên";
 "resourceDashboardUnavailable" = "Không có số đo";
+"resourceReportingChangeFailed" = "Không thể thay đổi báo cáo tài nguyên.";
+"resourceReportingCliUsage" = "  resources on|off|status  thay đổi hoặc xem quyền báo cáo tài nguyên của máy tính này";
 "resourceReportingNoRun" = "Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.";
 "resourceReportingPermissionOff" = "Quyền báo cáo tài nguyên đã tắt trên máy tính này.";
 "resourceReportingPermissionOn" = "Quyền báo cáo tài nguyên đã bật trên máy tính này.";
+"resourceReportingUnavailable" = "Báo cáo tài nguyên không khả dụng trên máy tính này.";
 "restartNotCarriedOn" = "Chưa tiếp tục sau khi ứng dụng mở lại. %1$@";
 "riskBehavior" = "Hành vi";
 "riskBehaviorHigh" = "thay đổi hành vi mặc định";

@@ -4838,9 +4838,12 @@
     <string name="resourceDashboardSearch">Search computers</string>
     <string name="resourceDashboardTitle">Resources</string>
     <string name="resourceDashboardUnavailable">Reading unavailable</string>
+    <string name="resourceReportingChangeFailed">Resource reporting could not be changed.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020change or read this computer’s resource reporting permission</string>
     <string name="resourceReportingNoRun">Start work on this computer before changing resource reporting permission.</string>
     <string name="resourceReportingPermissionOff">Resource reporting permission is off for this computer.</string>
     <string name="resourceReportingPermissionOn">Resource reporting permission is on for this computer.</string>
+    <string name="resourceReportingUnavailable">Resource reporting is not available on this computer.</string>
     <string name="restartNotCarriedOn">Has not carried on after the app reopened. %1$s</string>
     <string name="riskBehavior">Behavior</string>
     <string name="riskBehaviorHigh">changes what happens by default</string>

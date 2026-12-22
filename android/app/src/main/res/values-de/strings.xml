@@ -4838,9 +4838,12 @@
     <string name="resourceDashboardSearch">Computer suchen</string>
     <string name="resourceDashboardTitle">Ressourcen</string>
     <string name="resourceDashboardUnavailable">Messung nicht verfügbar</string>
+    <string name="resourceReportingChangeFailed">Die Freigabe der Ressourcenberichte konnte nicht geändert werden.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020Freigabe der Ressourcenberichte dieses Computers ändern oder lesen</string>
     <string name="resourceReportingNoRun">Starte die Arbeit auf diesem Computer, bevor du die Berechtigung zur Ressourcenmeldung änderst.</string>
     <string name="resourceReportingPermissionOff">Die Berechtigung zur Ressourcenmeldung ist für diesen Computer deaktiviert.</string>
     <string name="resourceReportingPermissionOn">Die Berechtigung zur Ressourcenmeldung ist für diesen Computer aktiviert.</string>
+    <string name="resourceReportingUnavailable">Ressourcenberichte sind auf diesem Computer nicht verfügbar.</string>
     <string name="restartNotCarriedOn">Hat nach dem erneuten Öffnen der App nicht weitergemacht. %1$s</string>
     <string name="riskBehavior">Verhalten</string>
     <string name="riskBehaviorHigh">ändert, was standardmäßig geschieht</string>

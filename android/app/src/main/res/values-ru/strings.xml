@@ -5194,9 +5194,12 @@
     <string name="resourceDashboardSearch">Поиск компьютеров</string>
     <string name="resourceDashboardTitle">Ресурсы</string>
     <string name="resourceDashboardUnavailable">Данные недоступны</string>
+    <string name="resourceReportingChangeFailed">Не удалось изменить отчёты о ресурсах.</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020изменить или проверить разрешение на отчёты о ресурсах этого компьютера</string>
     <string name="resourceReportingNoRun">Запустите работу на этом компьютере, прежде чем менять разрешение на передачу сведений о ресурсах.</string>
     <string name="resourceReportingPermissionOff">Разрешение на передачу сведений о ресурсах выключено на этом компьютере.</string>
     <string name="resourceReportingPermissionOn">Разрешение на передачу сведений о ресурсах включено на этом компьютере.</string>
+    <string name="resourceReportingUnavailable">Отчёты о ресурсах на этом компьютере недоступны.</string>
     <string name="restartNotCarriedOn">Работа не продолжилась после повторного открытия приложения. %1$s</string>
     <string name="riskBehavior">Поведение</string>
     <string name="riskBehaviorHigh">меняет то, что происходит по умолчанию</string>

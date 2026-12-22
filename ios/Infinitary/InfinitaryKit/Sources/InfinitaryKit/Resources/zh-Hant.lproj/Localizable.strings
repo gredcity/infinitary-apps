@@ -4123,9 +4123,12 @@
 "resourceDashboardSearch" = "搜尋電腦";
 "resourceDashboardTitle" = "資源";
 "resourceDashboardUnavailable" = "讀數無法使用";
+"resourceReportingChangeFailed" = "無法更改資源報告權限。";
+"resourceReportingCliUsage" = "  resources on|off|status  更改或查看此電腦的資源報告權限";
 "resourceReportingNoRun" = "請先在此電腦上啟動工作，再變更資源報告權限。";
 "resourceReportingPermissionOff" = "此電腦的資源報告權限已關閉。";
 "resourceReportingPermissionOn" = "此電腦的資源報告權限已開啟。";
+"resourceReportingUnavailable" = "此電腦無法使用資源報告。";
 "restartNotCarriedOn" = "應用程式重新開啟後未繼續。%1$@";
 "riskBehavior" = "行為";
 "riskBehaviorHigh" = "改變預設會發生的事";

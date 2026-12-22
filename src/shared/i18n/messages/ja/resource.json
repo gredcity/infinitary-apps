@@ -14,7 +14,10 @@
   "resourceDashboardSearch": "コンピュータを検索",
   "resourceDashboardTitle": "リソース",
   "resourceDashboardUnavailable": "測定値を利用できません",
+  "resourceReportingChangeFailed": "リソース報告を変更できませんでした。",
+  "resourceReportingCliUsage": "  resources on|off|status  このコンピュータのリソース報告権限を変更または確認",
   "resourceReportingNoRun": "リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。",
   "resourceReportingPermissionOff": "このコンピュータのリソース報告の許可はオフです。",
-  "resourceReportingPermissionOn": "このコンピュータのリソース報告の許可はオンです。"
+  "resourceReportingPermissionOn": "このコンピュータのリソース報告の許可はオンです。",
+  "resourceReportingUnavailable": "このコンピュータではリソース報告を利用できません。"
 }

@@ -14,7 +14,10 @@
   "resourceDashboardSearch": "Computer suchen",
   "resourceDashboardTitle": "Ressourcen",
   "resourceDashboardUnavailable": "Messung nicht verfügbar",
+  "resourceReportingChangeFailed": "Die Freigabe der Ressourcenberichte konnte nicht geändert werden.",
+  "resourceReportingCliUsage": "  resources on|off|status  Freigabe der Ressourcenberichte dieses Computers ändern oder lesen",
   "resourceReportingNoRun": "Starte die Arbeit auf diesem Computer, bevor du die Berechtigung zur Ressourcenmeldung änderst.",
   "resourceReportingPermissionOff": "Die Berechtigung zur Ressourcenmeldung ist für diesen Computer deaktiviert.",
-  "resourceReportingPermissionOn": "Die Berechtigung zur Ressourcenmeldung ist für diesen Computer aktiviert."
+  "resourceReportingPermissionOn": "Die Berechtigung zur Ressourcenmeldung ist für diesen Computer aktiviert.",
+  "resourceReportingUnavailable": "Ressourcenberichte sind auf diesem Computer nicht verfügbar."
 }

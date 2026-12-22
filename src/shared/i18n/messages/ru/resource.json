@@ -14,7 +14,10 @@
   "resourceDashboardSearch": "Поиск компьютеров",
   "resourceDashboardTitle": "Ресурсы",
   "resourceDashboardUnavailable": "Данные недоступны",
+  "resourceReportingChangeFailed": "Не удалось изменить отчёты о ресурсах.",
+  "resourceReportingCliUsage": "  resources on|off|status  изменить или проверить разрешение на отчёты о ресурсах этого компьютера",
   "resourceReportingNoRun": "Запустите работу на этом компьютере, прежде чем менять разрешение на передачу сведений о ресурсах.",
   "resourceReportingPermissionOff": "Разрешение на передачу сведений о ресурсах выключено на этом компьютере.",
-  "resourceReportingPermissionOn": "Разрешение на передачу сведений о ресурсах включено на этом компьютере."
+  "resourceReportingPermissionOn": "Разрешение на передачу сведений о ресурсах включено на этом компьютере.",
+  "resourceReportingUnavailable": "Отчёты о ресурсах на этом компьютере недоступны."
 }

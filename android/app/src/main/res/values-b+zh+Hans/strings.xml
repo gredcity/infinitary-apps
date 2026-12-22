@@ -4660,9 +4660,12 @@
     <string name="resourceDashboardSearch">搜索电脑</string>
     <string name="resourceDashboardTitle">资源</string>
     <string name="resourceDashboardUnavailable">读数不可用</string>
+    <string name="resourceReportingChangeFailed">无法更改资源报告权限。</string>
+    <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020更改或查看此计算机的资源报告权限</string>
     <string name="resourceReportingNoRun">请先在此电脑上启动工作，再更改资源报告权限。</string>
     <string name="resourceReportingPermissionOff">此电脑的资源报告权限已关闭。</string>
     <string name="resourceReportingPermissionOn">此电脑的资源报告权限已开启。</string>
+    <string name="resourceReportingUnavailable">此计算机无法使用资源报告。</string>
     <string name="restartNotCarriedOn">应用重新打开后未继续。%1$s</string>
     <string name="riskBehavior">行为</string>
     <string name="riskBehaviorHigh">改变了默认情况下发生的事</string>
