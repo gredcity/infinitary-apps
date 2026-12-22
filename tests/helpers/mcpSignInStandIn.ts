@@ -72,6 +72,8 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   renewals: string[];
   /** Every lasting key a renewal was asked with, refused or not, in order. */
   renewalsAsked: string[];
+  /** All token requests, including ones rejected before client authentication. */
+  readonly tokenRequests: number;
   /** Every token revoked, in order. */
   revoked: string[];
   /** How many times the sign-in's document was asked for. */
@@ -140,6 +142,7 @@ export async function serveSignIn<Server extends SignedInServer>(
   const lasting = new Set<string>();
   const renewals: string[] = [];
   const renewalsAsked: string[] = [];
+  let tokenRequests = 0;
   const revoked: string[] = [];
   const token = () => randomBytes(18).toString("base64url");
   let notesOrigin = "";
@@ -250,6 +253,7 @@ export async function serveSignIn<Server extends SignedInServer>(
         return;
       }
       if (request.method === "POST" && url.pathname === "/token") {
+        tokenRequests++;
         const basic = /^Basic (.+)$/.exec(request.headers.authorization ?? "")?.[1];
         const [basicId, basicSecret] = basic
           ? Buffer.from(basic, "base64").toString("utf8").split(":")
@@ -341,6 +345,9 @@ export async function serveSignIn<Server extends SignedInServer>(
     scopesAsked,
     renewals,
     renewalsAsked,
+    get tokenRequests() {
+      return tokenRequests;
+    },
     revoked,
     get documentsAsked() {
       return documentsAsked;

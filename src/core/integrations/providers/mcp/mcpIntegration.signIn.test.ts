@@ -147,7 +147,7 @@ describe("an MCP server that asks for a sign-in", () => {
       const resumed = serviceIn(world.root, world.secrets.keys, { now: () => world.clock.now });
       opened.push({ service: resumed.service, close: resumed.close });
       allowIntegrationReads(resumed.service);
-      const asked = world.standIn.renewalsAsked.length;
+      const asked = world.standIn.tokenRequests;
       const answer = await resumed.service.call(
         task,
         "Notes",
@@ -157,7 +157,7 @@ describe("an MCP server that asks for a sign-in", () => {
       );
       expect(answer.refused).toBe("refused");
       expect(answer.text).toContain(guidance);
-      expect(world.standIn.renewalsAsked).toHaveLength(asked);
+      expect(world.standIn.tokenRequests).toBe(asked);
       expect(
         resumed.service
           .view()

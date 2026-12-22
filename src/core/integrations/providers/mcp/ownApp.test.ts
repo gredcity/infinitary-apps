@@ -17,7 +17,7 @@ import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
 import { exchangeForm, oneHost } from "./ownApp";
-import type { McpSavedSignIn } from "./store";
+import { McpSignInStore, type McpSavedSignIn } from "./store";
 
 /**
  * A web MCP server whose sign-in lets no app register itself, signed in with
@@ -175,6 +175,30 @@ describe("an MCP server that signs in only with the person's own app", () => {
       expect(world.secrets.cards).toEqual([]);
     },
   );
+
+  it("SCR-50 refuses a personal-app exchange with an unowned secret without changing switches", async () => {
+    const world = await ownAppWorld({ secret: APP_SECRET, clientAuth: "client_secret_post" });
+    await world.add({ clientId: APP_ID, clientSecret: APP_SECRET });
+    world.service.configure("mcp-notes", { actions: { add_note: false } });
+    const legacy = await world.secrets.keys.keepHidden({
+      label: "Legacy app",
+      value: Buffer.from(APP_SECRET),
+    });
+    if (!legacy) throw new Error("The synthetic app secret was not saved");
+    const store = new McpSignInStore(world.root);
+    const saved = store.read()?.[0];
+    if (!saved) throw new Error("The synthetic sign-in was not saved");
+    store.write([{ ...saved, clientKey: legacy }]);
+    const asked = world.standIn.tokenRequests;
+    await expect(world.service.signInAgain("mcp-notes")).rejects.toThrow(
+      "Remove and set up the connection again",
+    );
+    expect(world.standIn.tokenRequests).toBe(asked);
+    expect(world.row()?.actions.find((action) => action.name === "add_note")?.enabled).toBe(false);
+    expect(await world.secrets.entries()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ ref: legacy })]),
+    );
+  });
 
   it.each(["client_secret_basic", "client_secret_post"] as const)(
     "signs in again with the same app, its secret added inside Secrets with no card (%s)",
