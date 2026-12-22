@@ -1195,12 +1195,6 @@ export type FirstmateApi = {
     onChange: (listener: (policy: ManagedPolicy) => void) => () => void;
     onWorkerChange: (listener: (event: null) => void) => () => void;
   };
-  /**
-   * The yes at this computer (docs/managed-policy.md, "A yes on this
-   * computer"): its own first mate's, answered through its connection, and
-   * the work it runs for another first mate's, answered through that run's
-   * door. Only the person here answers either.
-   */
   homeResourcePermission: {
     status: () => Promise<InvokeResponse<"inf:home-resource:permission">>;
     set: (enabled: boolean) => Promise<boolean>;
@@ -1211,6 +1205,12 @@ export type FirstmateApi = {
     status: () => Promise<InvokeResponse<"inf:tailnet:setup-status">>;
     run: (input: TailnetSetupInput) => Promise<boolean>;
   };
+  /**
+   * The yes at this computer (docs/managed-policy.md, "A yes on this
+   * computer"): its own first mate's, answered through its connection, and
+   * the work it runs for another first mate's, answered through that run's
+   * door. Only the person here answers either.
+   */
   localYes: {
     get: () => Promise<LocalYesState>;
     answer: (ask: string, answer: LocalYesAnswer) => Promise<LocalYesState>;

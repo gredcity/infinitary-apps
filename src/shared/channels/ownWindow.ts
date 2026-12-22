@@ -162,10 +162,6 @@ export const ownWindowChannels = {
     request: z.tuple([localYesAskSchema.shape.device.optional()]),
     response: localYesStateSchema,
   },
-  /**
-   * The same, for the work this computer runs for another first mate: its
-   * window reads and answers that run's yes through the run's own door.
-   */
   "inf:tailnet:inventory": {
     effect: "read",
     surface: "host",
@@ -215,6 +211,10 @@ export const ownWindowChannels = {
     request: z.tuple([tailnetSetupInputSchema]),
     response: z.boolean(),
   },
+  /**
+   * The same, for the work this computer runs for another first mate: its
+   * window reads and answers that run's yes through the run's own door.
+   */
   "inf:local-yes:work-get": {
     effect: "read",
     surface: "host",
