@@ -131,6 +131,7 @@ describe("an MCP server that asks for a sign-in", () => {
     async ({ ownApp, guidance }) => {
       const world = await signInWorld("modern", { clientAuth: "client_secret_post" });
       await world.add();
+      world.service.configure("mcp-notes", { actions: { add_note: false } });
       await world.service.dispose();
       const store = new McpSignInStore(world.root);
       const signIn = store.read()?.[0];
@@ -146,6 +147,7 @@ describe("an MCP server that asks for a sign-in", () => {
       const resumed = serviceIn(world.root, world.secrets.keys, { now: () => world.clock.now });
       opened.push({ service: resumed.service, close: resumed.close });
       allowIntegrationReads(resumed.service);
+      const asked = world.standIn.renewalsAsked.length;
       const answer = await resumed.service.call(
         task,
         "Notes",
@@ -155,6 +157,13 @@ describe("an MCP server that asks for a sign-in", () => {
       );
       expect(answer.refused).toBe("refused");
       expect(answer.text).toContain(guidance);
+      expect(world.standIn.renewalsAsked).toHaveLength(asked);
+      expect(
+        resumed.service
+          .view()
+          .integrations.find((one) => one.id === "mcp-notes")
+          ?.actions.find((one) => one.name === "add_note")?.enabled,
+      ).toBe(false);
       expect(await world.secrets.entries()).toEqual(
         expect.arrayContaining([expect.objectContaining({ ref: legacy })]),
       );
