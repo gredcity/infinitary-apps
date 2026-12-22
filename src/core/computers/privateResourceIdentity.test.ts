@@ -36,7 +36,7 @@ it("SCR-50 reads only a permitted identity from the current work session", async
   const receivedOrders: { channel: string; args: unknown }[] = [];
   const { link, until } = follow(grant, {
     changes: ["private-resource-identity"],
-    onInvoke: (channel, args, session) => {
+    onInvoke: async (channel, args, session) => {
       receivedOrders.push({ channel, args });
       if (channel !== PRIVATE_RESOURCE_IDENTITY_ORDER) return null;
       return readResourceIdentity(reporting, session, async () => {

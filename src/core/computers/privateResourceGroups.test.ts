@@ -31,7 +31,7 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
   const peer = (grant: typeof first, reporting: ResourceReporting) =>
     follow(grant, {
       changes: ["private-resource-identity"],
-      onInvoke: (channel, args, session) => {
+      onInvoke: async (channel, args, session) => {
         receivedOrders.push({ deviceId: grant.deviceId, channel, args });
         if (channel !== PRIVATE_RESOURCE_IDENTITY_ORDER) return null;
         return readResourceIdentity(reporting, session, async () => identity);

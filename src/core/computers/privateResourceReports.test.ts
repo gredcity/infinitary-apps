@@ -122,7 +122,7 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     onLive: (channel) => {
       if (channel === PRIVATE_RESOURCE_SELECTION_LIVE) notice?.reached();
     },
-    onInvoke: (channel, args, session) => {
+    onInvoke: async (channel, args, session) => {
       receivedOrders.push({ channel, args });
       if (channel !== PRIVATE_RESOURCE_ORDER) return null;
       return readResourceReporting(reporting, session, async () => {
