@@ -466,6 +466,39 @@ describe("infinitary-axi", () => {
     expect(old).toMatchObject({ reloaded: true });
   });
 
+  it("SCR-50 never replays withdrawn private resource pushes to an older watch cursor", async () => {
+    const before = answer((await run(["watch", "--for", "0"])).stdout) as { cursor: string };
+    core.events.emit("inf:devices:home-resource-permission", true);
+    core.events.emit("inf:devices:private-resources", [
+      {
+        deviceId: "synthetic-work",
+        enabled: true,
+        report: {
+          status: "sampled",
+          sampleMs: 250,
+          logicalCpus: 8,
+          idleFraction: 0.5,
+          memoryTotalBytes: 17179869184,
+        },
+      },
+    ]);
+    core.events.emit("inf:devices:home-resource-permission", false);
+    core.events.emit("inf:devices:private-resources", []);
+    core.events.emit("inf:devices", []);
+    const watched = answer(
+      (await run(["watch", "--after", before.cursor, "--for", "0"])).stdout,
+    ) as {
+      changes: { channel: string }[];
+    };
+    expect(watched.changes.map((change) => change.channel)).toContain("inf:devices");
+    expect(watched.changes.map((change) => change.channel)).not.toContain(
+      "inf:devices:private-resources",
+    );
+    expect(watched.changes.map((change) => change.channel)).not.toContain(
+      "inf:devices:home-resource-permission",
+    );
+  });
+
   it("admits only the door's key, never a task's shell, and is off with the inbox's switch", async () => {
     const door = readLocalDoor(core.paths.localDoorDir);
     if (!door) throw new Error("no local door");

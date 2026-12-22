@@ -76,9 +76,14 @@ export function commandReaches(channel: CoreInvokeChannel): boolean {
   );
 }
 
-/** The pushes `watch` never prints: Secrets stay the window's alone. */
+/** Private resource pushes cannot be replayed after their reporting grant is withdrawn. */
 function watchSees(channel: string): boolean {
-  return !channel.includes("secret") && channel !== "inf:browser:frame";
+  return (
+    !channel.includes("secret") &&
+    channel !== "inf:browser:frame" &&
+    channel !== "inf:devices:private-resources" &&
+    channel !== "inf:devices:home-resource-permission"
+  );
 }
 
 export const COMMAND_CHANNELS: readonly CoreInvokeChannel[] =
