@@ -126,9 +126,10 @@ test("SCR-50 clears the home reading when permission reconciliation stalls after
 test("SCR-50 rejects a delayed home reading after permission withdrawal starts", async () => {
   const home = macBookResourcesView.computers[0];
   if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");
+  const reading = home.reading;
   let enabled = true;
-  let finish!: (value: { reading: typeof home.reading }) => void;
-  const delayed = new Promise<{ reading: typeof home.reading }>((resolve) => {
+  let finish!: (value: { reading: typeof reading }) => void;
+  const delayed = new Promise<{ reading: typeof reading }>((resolve) => {
     finish = resolve;
   });
   let finishSetter!: (value: boolean) => void;
