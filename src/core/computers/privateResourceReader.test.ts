@@ -45,10 +45,11 @@ it("SCR-50 accepts only a permitted aggregate report on the current work connect
       availableBytes: 10 * 1024 ** 3,
     },
   };
+  const receivedOrders: { channel: string; args: unknown }[] = [];
   const { link, until } = follow(grant, {
     onInvoke: async (channel, args, session) => {
-      expect(channel).toBe(PRIVATE_RESOURCE_ORDER);
-      expect(args).toEqual([]);
+      receivedOrders.push({ channel, args });
+      if (channel !== PRIVATE_RESOURCE_ORDER) return null;
       const result = await readResourceReporting(reporting, session, async () => {
         if (delay) {
           started();
@@ -62,12 +63,22 @@ it("SCR-50 accepts only a permitted aggregate report on the current work connect
   });
   const work = new WorkDevices();
   const detach = work.attach(at.connection());
+  const sentOrders: Parameters<WorkDevices["ask"]>[] = [];
+  const currentWork = {
+    workSession: work.workSession.bind(work),
+    ask: (...args: Parameters<WorkDevices["ask"]>) => {
+      sentOrders.push(args);
+      return work.ask(...args);
+    },
+  };
   link.start();
   try {
     await until(() => link.state().contact === "in-reach");
-    expect(await readPrivateResources(work, grant.deviceId)).toEqual({ status: "unavailable" });
+    expect(await readPrivateResources(currentWork, grant.deviceId)).toEqual({
+      status: "unavailable",
+    });
     reporting.set(true);
-    expect(await readPrivateResources(work, grant.deviceId)).toEqual({
+    expect(await readPrivateResources(currentWork, grant.deviceId)).toEqual({
       status: "sampled",
       sampleMs: 250,
       logicalCpus: 8,
@@ -75,12 +86,24 @@ it("SCR-50 accepts only a permitted aggregate report on the current work connect
       memoryTotalBytes: 16 * 1024 ** 3,
       memoryUsedBytes: 6 * 1024 ** 3,
     });
+    const session = work.workSession(grant.deviceId);
+    expect(session).toBeDefined();
+    expect(sentOrders).toEqual([
+      [grant.deviceId, PRIVATE_RESOURCE_ORDER, [], { binding: session?.generation }],
+      [grant.deviceId, PRIVATE_RESOURCE_ORDER, [], { binding: session?.generation }],
+    ]);
+    expect(receivedOrders).toEqual([
+      { channel: PRIVATE_RESOURCE_ORDER, args: [] },
+      { channel: PRIVATE_RESOURCE_ORDER, args: [] },
+    ]);
     revokeBeforeSend = true;
-    expect(await readPrivateResources(work, grant.deviceId)).toEqual({ status: "unavailable" });
+    expect(await readPrivateResources(currentWork, grant.deviceId)).toEqual({
+      status: "unavailable",
+    });
     revokeBeforeSend = false;
     reporting.set(true);
     delay = true;
-    const pending = readPrivateResources(work, grant.deviceId);
+    const pending = readPrivateResources(currentWork, grant.deviceId);
     await entered;
     reporting.set(false);
     release();

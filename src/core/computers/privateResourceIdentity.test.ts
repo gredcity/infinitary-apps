@@ -33,11 +33,12 @@ it("SCR-50 reads only a permitted identity from the current work session", async
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
+  const receivedOrders: { channel: string; args: unknown }[] = [];
   const { link, until } = follow(grant, {
     changes: ["private-resource-identity"],
     onInvoke: (channel, args, session) => {
-      expect(channel).toBe(PRIVATE_RESOURCE_IDENTITY_ORDER);
-      expect(args).toEqual([]);
+      receivedOrders.push({ channel, args });
+      if (channel !== PRIVATE_RESOURCE_IDENTITY_ORDER) return null;
       return readResourceIdentity(reporting, session, async () => {
         if (delay) {
           entered();
@@ -58,9 +59,11 @@ it("SCR-50 reads only a permitted identity from the current work session", async
   const withheld = new Promise<void>((resolve) => {
     deliver = resolve;
   });
+  const sentOrders: Parameters<WorkDevices["ask"]>[] = [];
   const currentWork = {
     workSession: work.workSession.bind(work),
     ask: async (...args: Parameters<WorkDevices["ask"]>) => {
+      sentOrders.push(args);
       const result = await work.ask(...args);
       if (holdReceipt) {
         received();
@@ -75,6 +78,16 @@ it("SCR-50 reads only a permitted identity from the current work session", async
     expect(await readPrivateResourceIdentity(currentWork, grant.deviceId)).toBeNull();
     reporting.set(true);
     expect(await readPrivateResourceIdentity(currentWork, grant.deviceId)).toBe(identity);
+    const session = work.workSession(grant.deviceId);
+    expect(session).toBeDefined();
+    expect(sentOrders).toEqual([
+      [grant.deviceId, PRIVATE_RESOURCE_IDENTITY_ORDER, [], { binding: session?.generation }],
+      [grant.deviceId, PRIVATE_RESOURCE_IDENTITY_ORDER, [], { binding: session?.generation }],
+    ]);
+    expect(receivedOrders).toEqual([
+      { channel: PRIVATE_RESOURCE_IDENTITY_ORDER, args: [] },
+      { channel: PRIVATE_RESOURCE_IDENTITY_ORDER, args: [] },
+    ]);
     delay = true;
     const pending = readPrivateResourceIdentity(currentWork, grant.deviceId);
     await started;

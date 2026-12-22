@@ -41,11 +41,12 @@ it("SCR-50 clears private work priority counts on withdrawal and rejects an old 
       priority: 3,
     },
   ];
+  const receivedOrders: { channel: string; args: unknown }[] = [];
   const { link, until } = follow(grant, {
     changes: ["private-resource-priorities"],
     onInvoke: async (channel, args, session) => {
-      expect(channel).toBe(PRIVATE_RESOURCE_PRIORITIES_ORDER);
-      expect(args).toEqual([]);
+      receivedOrders.push({ channel, args });
+      if (channel !== PRIVATE_RESOURCE_PRIORITIES_ORDER) return null;
       return readResourcePriorities(reporting, session, () => ({ runs }));
     },
   });
@@ -60,10 +61,12 @@ it("SCR-50 clears private work priority counts on withdrawal and rejects an old 
   const withheld = new Promise<void>((resolve) => {
     release = resolve;
   });
+  const sentOrders: Parameters<WorkDevices["ask"]>[] = [];
   const currentWork = {
     workSession: work.workSession.bind(work),
     onWorkSession: work.onWorkSession.bind(work),
     ask: async (...args: Parameters<WorkDevices["ask"]>) => {
+      sentOrders.push(args);
       const result = await work.ask(...args);
       if (hold) {
         received();
@@ -79,6 +82,12 @@ it("SCR-50 clears private work priority counts on withdrawal and rejects an old 
     reporting.set(true);
     reports.heard(grant.deviceId, true, "first-grant");
     await reports.refreshPriorities(grant.deviceId);
+    const session = work.workSession(grant.deviceId);
+    expect(session).toBeDefined();
+    expect(sentOrders).toEqual([
+      [grant.deviceId, PRIVATE_RESOURCE_PRIORITIES_ORDER, [], { binding: session?.generation }],
+    ]);
+    expect(receivedOrders).toEqual([{ channel: PRIVATE_RESOURCE_PRIORITIES_ORDER, args: [] }]);
     expect(reports.view()[0]?.priorities).toEqual([1, 0, 0, 1]);
     hold = true;
     const pending = reports.refreshPriorities(grant.deviceId);

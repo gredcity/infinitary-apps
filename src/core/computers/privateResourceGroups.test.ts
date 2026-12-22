@@ -27,12 +27,13 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
   firstPermission.set(true);
   secondPermission.set(true);
   const identity = "a".repeat(64);
+  const receivedOrders: { deviceId: string; channel: string; args: unknown }[] = [];
   const peer = (grant: typeof first, reporting: ResourceReporting) =>
     follow(grant, {
       changes: ["private-resource-identity"],
       onInvoke: (channel, args, session) => {
-        expect(channel).toBe(PRIVATE_RESOURCE_IDENTITY_ORDER);
-        expect(args).toEqual([]);
+        receivedOrders.push({ deviceId: grant.deviceId, channel, args });
+        if (channel !== PRIVATE_RESOURCE_IDENTITY_ORDER) return null;
         return readResourceIdentity(reporting, session, async () => identity);
       },
     });
@@ -41,8 +42,16 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
   const work = new WorkDevices();
   const detach = work.attach(at.connection());
   let homeReads = 0;
+  const sentOrders: Parameters<WorkDevices["ask"]>[] = [];
   const reports = new PrivateResourceReports(
-    work,
+    {
+      workSession: work.workSession.bind(work),
+      onWorkSession: work.onWorkSession.bind(work),
+      ask: (...args) => {
+        sentOrders.push(args);
+        return work.ask(...args);
+      },
+    },
     () => 1000,
     async () => {
       homeReads++;
@@ -71,6 +80,21 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
     reports.refreshAll();
     await grouped;
     expect(homeReads).toBe(1);
+    for (const deviceId of ids) {
+      const session = work.workSession(deviceId);
+      expect(session).toBeDefined();
+      expect(sentOrders).toContainEqual([
+        deviceId,
+        PRIVATE_RESOURCE_IDENTITY_ORDER,
+        [],
+        { binding: session?.generation },
+      ]);
+      expect(receivedOrders).toContainEqual({
+        deviceId,
+        channel: PRIVATE_RESOURCE_IDENTITY_ORDER,
+        args: [],
+      });
+    }
     expect(reports.view()).toEqual([
       {
         deviceId: first.deviceId,

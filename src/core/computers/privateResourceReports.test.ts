@@ -115,6 +115,7 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     release = resolve;
   });
   let notice: ReturnType<typeof reportResourcePermission> | undefined;
+  const receivedOrders: { channel: string; args: unknown }[] = [];
   const { link, until } = follow(grant, {
     changes: ["private-resource-reporting", "private-resource-selection"],
     onCaughtUp: () => notice?.reached(),
@@ -122,8 +123,8 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
       if (channel === PRIVATE_RESOURCE_SELECTION_LIVE) notice?.reached();
     },
     onInvoke: (channel, args, session) => {
-      expect(channel).toBe(PRIVATE_RESOURCE_ORDER);
-      expect(args).toEqual([]);
+      receivedOrders.push({ channel, args });
+      if (channel !== PRIVATE_RESOURCE_ORDER) return null;
       return readResourceReporting(reporting, session, async () => {
         if (hold) {
           entered();
@@ -146,11 +147,13 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     deliver = resolve;
   });
   let requests = 0;
+  const sentOrders: Parameters<WorkDevices["ask"]>[] = [];
   const currentWork = {
     workSession: work.workSession.bind(work),
     onWorkSession: work.onWorkSession.bind(work),
     ask: async (...args: Parameters<WorkDevices["ask"]>) => {
       requests++;
+      sentOrders.push(args);
       const result = await work.ask(...args);
       if (holdReceipt) {
         received();
@@ -171,6 +174,12 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     await firstEnable;
     await reports.refresh(grant.deviceId);
     expect(reports.get(grant.deviceId)).toMatchObject({ status: "sampled", logicalCpus: 8 });
+    const session = work.workSession(grant.deviceId);
+    expect(session).toBeDefined();
+    expect(sentOrders).toEqual([
+      [grant.deviceId, PRIVATE_RESOURCE_ORDER, [], { binding: session?.generation }],
+    ]);
+    expect(receivedOrders).toEqual([{ channel: PRIVATE_RESOURCE_ORDER, args: [] }]);
     now -= 1;
     expect(reports.get(grant.deviceId)).toEqual({ status: "unavailable" });
     now += 10001;
