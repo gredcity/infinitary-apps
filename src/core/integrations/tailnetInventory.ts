@@ -21,6 +21,7 @@ export type TailnetInventoryResult =
 
 export interface TailnetInventoryAccess {
   selection(): TailnetSelection | null;
+  initial?(selection: TailnetSelection): { result: TailnetInventoryResult; at: number } | null;
   subscribe(listener: (selection: TailnetSelection | null) => void): () => void;
   read(selection: TailnetSelection): Promise<TailnetInventoryResult>;
 }
@@ -53,6 +54,7 @@ export function parseTailnetDevices(value: unknown): readonly TailnetDevice[] | 
 
 export class TailnetInventoryController implements TailnetInventoryAccess {
   private current: TailnetSelection | null = null;
+  private initialDevices: { devices: readonly TailnetDevice[]; at: number } | null = null;
   private readonly listeners = new Set<(selection: TailnetSelection | null) => void>();
 
   constructor(private readonly transport: (namespace: string) => Promise<unknown>) {}
@@ -61,12 +63,31 @@ export class TailnetInventoryController implements TailnetInventoryAccess {
     return this.current ? { ...this.current } : null;
   }
 
+  initial(selection: TailnetSelection): { result: TailnetInventoryResult; at: number } | null {
+    if (!this.current || !this.matches(this.current, selection) || !this.initialDevices)
+      return null;
+    return {
+      result: {
+        kind: "success",
+        selection: { ...this.current },
+        devices: this.initialDevices.devices.map((device) => ({ ...device })),
+      },
+      at: this.initialDevices.at,
+    };
+  }
+
   subscribe(listener: (selection: TailnetSelection | null) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  replaceVerified(namespace: string | null): void {
+  replaceVerified(
+    namespace: string | null,
+    devices: readonly TailnetDevice[] | null = null,
+    at = Date.now(),
+  ): void {
+    this.initialDevices =
+      namespace && devices ? { devices: devices.map((device) => ({ ...device })), at } : null;
     this.current = namespace
       ? { namespace, revision: randomUUID(), scope: "devices:core:read" }
       : null;

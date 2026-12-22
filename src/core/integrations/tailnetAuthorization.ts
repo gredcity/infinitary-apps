@@ -63,6 +63,7 @@ export class TailnetAuthorization {
     namespace: string,
     credential: string,
     current: () => boolean = () => true,
+    beforeActivate: () => void = () => {},
   ): Promise<TailnetInventoryResult> {
     this.revoke();
     if (!current() || !validApiTailnetId(namespace) || !credential) return this.unavailable();
@@ -73,7 +74,10 @@ export class TailnetAuthorization {
       if (this.pending !== pending || !current()) return this.unavailable();
       const devices = parseTailnetDevices(body);
       if (!devices) return { kind: "error", reason: "invalid-inventory" };
-      this.inventory.replaceVerified(namespace);
+      const readAt = this.now();
+      beforeActivate();
+      if (this.pending !== pending || !current()) return this.unavailable();
+      this.inventory.replaceVerified(namespace, devices, readAt);
       const selection = this.inventory.selection();
       if (!selection) return this.unavailable();
       return { kind: "success", selection, devices };

@@ -2,6 +2,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { keepInventoryFresh, TailnetInventory } from "../computers/tailnetInventory";
 import { LocalApprovals } from "../secrets/approvals";
 import type { SecretBroker } from "../secrets/brokers";
 import type { IntegrationKeys } from "./secrets";
@@ -879,6 +880,76 @@ describe("the approved dedicated Tailscale inventory client", () => {
       ).status,
     ).toBe(200);
     await transport.removeClient();
+  });
+
+  it("SCR-50 publishes the verified first inventory only after saving consent, without listing twice", async () => {
+    let now = 1000;
+    let lists = 0;
+    let rejectEnabledWrite = false;
+    const store = syntheticStore();
+    const write = store.write;
+    store.write = (record) => {
+      if (rejectEnabledWrite && record.enabled) throw new Error("Synthetic save failure");
+      write(record);
+    };
+    const transport = new TailnetProtectedTransport(
+      syntheticKeys(),
+      async (_url, init) => {
+        if (init.method === "POST")
+          return new Response(
+            '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":60,"scope":"devices:core:read"}',
+          );
+        lists++;
+        return new Response(
+          '{"devices":[{"nodeId":"synthetic-node","name":"Synthetic device","connectedToControl":true}]}',
+        );
+      },
+      copy,
+    );
+    const provider = createTailnetProvider(transport, () => now, store);
+    const inventory = new TailnetInventory(provider.inventory, () => now);
+    const selectedWhileSaved: boolean[] = [];
+    const stopSelection = provider.inventory.subscribe((selection) => {
+      if (selection) selectedWhileSaved.push(store.read()?.enabled === true);
+    });
+    const stopFresh = keepInventoryFresh(inventory, provider.inventory, () => () => {});
+    try {
+      expect(
+        await provider.configure({
+          clientId: "synthetic-client",
+          clientSecret: Buffer.from("synthetic-secret"),
+          dedicatedReadOnlyClient: true,
+        }),
+      ).toBe(true);
+      rejectEnabledWrite = true;
+      expect((await provider.enable("T1234CNTRL")).kind).toBe("unavailable");
+      expect(inventory.state()).toEqual({ status: "unavailable" });
+      expect(selectedWhileSaved).toEqual([]);
+      expect(lists).toBe(1);
+      rejectEnabledWrite = false;
+      expect((await provider.enable("T1234CNTRL")).kind).toBe("success");
+      await Promise.resolve();
+      expect(selectedWhileSaved).toEqual([true]);
+      expect(lists).toBe(2);
+      expect(inventory.state()).toEqual({
+        status: "current",
+        total: 1,
+        online: 1,
+        unknown: 0,
+        lastSuccess: 1000,
+      });
+      expect(inventory.devices()).toMatchObject([
+        { nodeId: "synthetic-node", name: "Synthetic device" },
+      ]);
+      now += 300_000;
+      await inventory.refresh();
+      expect(lists).toBe(3);
+    } finally {
+      stopFresh();
+      stopSelection();
+      inventory.dispose();
+      await provider.remove();
+    }
   });
 
   it("requires a local confirmation separately for client setup and inventory opt-in", async () => {

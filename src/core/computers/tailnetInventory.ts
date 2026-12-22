@@ -94,6 +94,19 @@ export class TailnetInventory {
     this.failures = 0;
     this.next = 0;
     this.pending = null;
+    const initial = selection && this.access.initial?.(selection);
+    if (
+      selection &&
+      initial?.result.kind === "success" &&
+      this.now() >= initial.at &&
+      this.now() - initial.at < TAILNET_INVENTORY_REFRESH_MS
+    ) {
+      try {
+        this.accept(selection, initial.result, initial.at);
+      } catch {
+        this.failed = true;
+      }
+    }
     this.notify();
   }
 
@@ -139,6 +152,28 @@ export class TailnetInventory {
     return this.last?.devices.map((device) => ({ ...device })) ?? [];
   }
 
+  private accept(
+    selection: Selection,
+    result: Extract<Awaited<ReturnType<TailnetInventoryAccess["read"]>>, { kind: "success" }>,
+    at = this.now(),
+  ): void {
+    if (!sameSelection(selection, result.selection))
+      throw new Error("Inventory selection mismatch");
+    const ids = new Set(result.devices.map((device) => device.nodeId));
+    if (ids.size !== result.devices.length || ids.has(""))
+      throw new Error("Duplicate or empty inventory identity");
+    this.last = {
+      total: result.devices.length,
+      online: result.devices.filter((device) => device.connectedToControl === true).length,
+      unknown: result.devices.filter((device) => device.connectedToControl === null).length,
+      at,
+      devices: result.devices.map((device) => ({ ...device })),
+    };
+    this.failed = false;
+    this.failures = 0;
+    this.next = at + TAILNET_INVENTORY_REFRESH_MS;
+  }
+
   refresh(): Promise<void> {
     if (this.pending) return this.pending;
     if (!this.selection || this.now() < this.next) return Promise.resolve();
@@ -158,22 +193,7 @@ export class TailnetInventory {
           return;
         }
         if (result.kind === "error") throw new Error("Inventory unavailable");
-        if (!sameSelection(selection, result.selection))
-          throw new Error("Inventory selection mismatch");
-        const ids = new Set(result.devices.map((device) => device.nodeId));
-        if (ids.size !== result.devices.length || ids.has(""))
-          throw new Error("Duplicate or empty inventory identity");
-        const at = this.now();
-        this.last = {
-          total: result.devices.length,
-          online: result.devices.filter((device) => device.connectedToControl === true).length,
-          unknown: result.devices.filter((device) => device.connectedToControl === null).length,
-          at,
-          devices: result.devices.map((device) => ({ ...device })),
-        };
-        this.failed = false;
-        this.failures = 0;
-        this.next = at + TAILNET_INVENTORY_REFRESH_MS;
+        this.accept(selection, result);
       })
       .catch(() => {
         if (generation !== this.generation) return;

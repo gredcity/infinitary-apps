@@ -202,19 +202,20 @@ export function createTailnetProvider(
         )
           return unavailable();
         transport.selectNamespace(apiTailnetId);
-        const result = await authority.optIn(apiTailnetId, ref, currentWindow);
+        const result = await authority.optIn(apiTailnetId, ref, currentWindow, () => {
+          if (current !== generation || !currentWindow())
+            throw new Error("The inventory approval is no longer current.");
+          try {
+            store.write({ ...record, enabled: true, apiTailnetId });
+          } catch (error) {
+            invalidate();
+            throw error;
+          }
+        });
         if (current !== generation) return unavailable();
         if (!currentWindow()) {
           invalidate();
           return unavailable();
-        }
-        if (result.kind === "success" && record) {
-          try {
-            store.write({ ...record, enabled: true, apiTailnetId });
-          } catch {
-            invalidate();
-            return unavailable();
-          }
         }
         return result;
       } finally {
