@@ -206,6 +206,7 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:computers:presence",
   "inf:computers:resources",
   "inf:devices:private-resources",
+  "inf:devices:home-resource-permission",
   // Settings -> Secrets follows the first mate's Secrets (`secrets-from-a-view`); the push carries no secret.
   "inf:secrets:changed",
   // The captain's panels, drawn here from the first mate's own files.
@@ -709,6 +710,8 @@ export class ViewBackend {
           options.broadcast("inf:computers:resources", payload);
         if (channel === "inf:devices:private-resources" && !this.background)
           options.broadcast("inf:devices:private-resources", payload);
+        if (channel === "inf:devices:home-resource-permission" && !this.background)
+          options.broadcast("inf:devices:home-resource-permission", payload);
         // An open card's draft another window changed, outside the numbering.
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload);
       },
@@ -728,7 +731,10 @@ export class ViewBackend {
       },
       onCaughtUp: (catchUp) => {
         // A return within the link's grace changes no state, so it is said here.
-        if (this.linkBackUntold) this.changed();
+        if (this.linkBackUntold) {
+          if (!this.background) options.broadcast("inf:devices:home-resource-permission", false);
+          this.changed();
+        }
         this.giveAddress();
         this.taking?.heardAgain();
         // The first mate there forgot it with the last connection.
@@ -756,7 +762,10 @@ export class ViewBackend {
       // Catching up with the other Mac's version ends with the connection it read it on.
       onDropped: () => {
         this.follows.lost();
-        if (!this.background) options.broadcast("inf:devices:private-resources", []);
+        if (!this.background) {
+          options.broadcast("inf:devices:private-resources", []);
+          options.broadcast("inf:devices:home-resource-permission", false);
+        }
       },
       onReplayed: () => {
         if (!this.replaying) return;

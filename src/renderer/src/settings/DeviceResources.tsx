@@ -39,6 +39,7 @@ export function DeviceResources({
   const [privateReports, setPrivateReports] = useState<PrivateResourceReportsView>([]);
   const [homeResource, setHomeResource] = useState<HomeResource>();
   const [homePermission, setHomePermission] = useState<{ available: boolean; enabled: boolean }>();
+  const [permissionRefresh, setPermissionRefresh] = useState(0);
   useEffect(() => {
     let current = true;
     let generation = 0;
@@ -72,6 +73,10 @@ export function DeviceResources({
           if (!current || permissionEpoch !== requested) return;
           allowed = enabled;
           if (enabled) read();
+          else {
+            generation++;
+            setHomeResource(undefined);
+          }
         })
         .catch(() => {
           if (current && permissionEpoch === requested) {
@@ -104,7 +109,7 @@ export function DeviceResources({
       offPermission();
       offFirstMates();
     };
-  }, []);
+  }, [permissionRefresh]);
   useEffect(() => {
     let current = true;
     let generation = 0;
@@ -180,9 +185,12 @@ export function DeviceResources({
           </p>
           <Button
             variant="secondary"
-            onClick={() =>
-              void window.infinitary.homeResourcePermission.set(!homePermission.enabled)
-            }
+            onClick={() => {
+              void window.infinitary.homeResourcePermission
+                .set(!homePermission.enabled)
+                .catch(() => false)
+                .finally(() => setPermissionRefresh((value) => value + 1));
+            }}
           >
             {homePermission.enabled
               ? m.settingsDevicesAbilityTurnOff()
