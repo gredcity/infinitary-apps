@@ -1,5 +1,4 @@
 import { formatNumber } from "@shared/i18n/format";
-import { loadPriority } from "@shared/load";
 import * as m from "@shared/i18n/messages.generated";
 import { resourceDashboardReading } from "@shared/resourceDashboard";
 import { resourceKnownCapacity } from "@shared/resourceKnownCapacity";
@@ -242,20 +241,12 @@ export function DeviceResources({
       {!summary && localReading?.holdsCurrent && (
         <p>{m.resourceDashboardHolds({ count: formatNumber(localReading.holds.length) })}</p>
       )}
-      {homeResource?.load?.status === "fresh" &&
+      {localReading?.priorities &&
         (["running", "waiting"] as const).map((state) => (
           <p key={state}>
             {homeName ? `${homeName} · ` : null}
             {state === "running" ? m.crewSummaryRunning() : m.cardLastPartWaiting()} ·{" "}
-            {m.uiTaskFactsPriority()}:{" "}
-            {priorities(
-              [0, 1, 2, 3].map(
-                (priority) =>
-                  homeResource.load?.runs.filter(
-                    (run) => run.state === state && loadPriority(run.priority) === priority,
-                  ).length ?? 0,
-              ),
-            )}
+            {m.uiTaskFactsPriority()}: {priorities(localReading.priorities?.[state] ?? [])}
           </p>
         ))}
       <TailnetInventoryPanel />
