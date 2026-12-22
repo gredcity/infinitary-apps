@@ -98,6 +98,40 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it.each([false, true])(
+    "SCR-50 excludes refused frames from the reply allowance, parts %s",
+    (parts) => {
+      const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+      out.parts = parts;
+      const blocker = "b".repeat(128);
+      const earlier = "e".repeat(4205);
+      const ordinary = "l".repeat(4050);
+      const refused = "r".repeat(44);
+      const current = "p".repeat(67);
+      const off = "o".repeat(77);
+      let authorized = true;
+      let acknowledgedPieces = 0;
+      let acknowledgedFrames: string[] | undefined;
+      out.send(blocker);
+      out.send(earlier, undefined, "result");
+      out.send(ordinary, undefined, "live");
+      out.send(refused, undefined, "result", () => authorized);
+      out.whenAnswered(() => {
+        acknowledgedFrames = framesRead(socket, parts, acknowledgedPieces);
+      });
+      authorized = false;
+      out.currentLive("private", () => current);
+      out.send(off, undefined, "live");
+      let answered = 0;
+      while (answered < socket.pings.length) {
+        acknowledgedPieces = socket.pingedAfter[answered] as number;
+        socket.answer(socket.pings[answered++] as string);
+      }
+      expect(framesRead(socket, parts)).toEqual([blocker, ordinary, current, off, earlier]);
+      expect(acknowledgedFrames).toEqual([blocker, ordinary, current, off, earlier]);
+    },
+  );
+
   // SCR-50: a push ahead of an earlier reply can grow from 55 to 60 bytes or
   // shrink from 557. Only the bytes of the numbered replacement should pass.
   describe.each([false, true])("replaced push allowance (parts: %s)", (parts) => {

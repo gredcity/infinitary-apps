@@ -443,12 +443,12 @@ export class Outbox {
   private pump(): void {
     while (this.queue.length && this.unanswered < this.window) {
       if (this.ws.readyState !== WebSocket.OPEN) return;
-      this.promoteNext();
+      const promotion = this.promoteNext();
       const frame = this.queue[0] as Frame;
       if (!frame.begun && frame.currentLive) {
         this.materializeCurrentLive(frame, Buffer.from(frame.currentLive.read(), "utf8"));
       }
-      if (!frame.begun && frame.beforeWrite && !frame.beforeWrite()) {
+      if (!frame.begun && (promotion?.refused || (frame.beforeWrite && !frame.beforeWrite()))) {
         this.queue.shift();
         for (const piece of frame.pieces) {
           this.counted(piece, -1);
@@ -466,6 +466,7 @@ export class Outbox {
         for (const wait of completed) wait.go(true);
         continue;
       }
+      if (promotion) for (const earlier of promotion.earlier) earlier.passed += frame.bytes;
       const piece = frame.pieces.shift() as Piece;
       frame.begun = true;
       if (!frame.pieces.length) this.queue.shift();
@@ -510,28 +511,35 @@ export class Outbox {
    * still grow or shrink when replaced. Only the first frame after the
    * leading long replies can pass them, and only at its current size.
    */
-  private promoteNext(): void {
+  private promoteNext(): { earlier: Frame[]; refused: boolean } | undefined {
     let at = 0;
+    let refused = false;
     while (at < this.queue.length) {
       const frame = this.queue[at] as Frame;
       if (frame.begun || frame.about !== "result" || !frame.long) break;
+      if (frame.beforeWrite && !frame.beforeWrite()) {
+        if (at === 0) return;
+        refused = true;
+        break;
+      }
       at++;
     }
     if (at === 0) return;
     const current = this.queue[at];
     if (!current || current.about === undefined) return;
-    const data = current.currentLive && Buffer.from(current.currentLive.read(), "utf8");
-    const bytes = data?.length ?? current.bytes;
+    refused ||= !!current.beforeWrite && !current.beforeWrite();
+    const data = !refused && current.currentLive && Buffer.from(current.currentLive.read(), "utf8");
+    const bytes = data ? data.length : current.bytes;
     const earlier = this.queue.slice(0, at);
-    if (earlier.some((frame) => frame.passed + bytes > frame.bytes)) return;
+    if (!refused && earlier.some((frame) => frame.passed + bytes > frame.bytes)) return;
     this.queue.splice(at, 1);
-    for (const frame of earlier) frame.passed += bytes;
     if (data) this.materializeCurrentLive(current, data);
     this.queue.unshift(current);
     const lastEarlier = earlier.at(-1);
     if (lastEarlier) {
       for (const wait of this.awaited) if (wait.after === current) wait.after = lastEarlier;
     }
+    return { earlier, refused };
   }
 
   /**
