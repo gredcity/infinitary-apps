@@ -68,6 +68,8 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
     expect(reports.identityGroups(ids).partial).toBe(true);
     reports.heard(first.deviceId, true, "first-grant");
     reports.heard(second.deviceId, true, "second-grant");
+    // Resolving both identities must not revoke an answer queued under these grants.
+    const authorityRevision = reports.authorityRevision();
     const grouped = new Promise<void>((resolve) => {
       const off = reports.subscribe(() => {
         if (!reports.identityGroups(["", ...ids]).partial) {
@@ -97,6 +99,7 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
     }
     expect(reports.view()).toEqual([
       {
+        authorityRevision,
         deviceId: first.deviceId,
         report: { status: "unavailable" },
         enabled: true,
@@ -104,6 +107,7 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
         sameAsHome: true,
       },
       {
+        authorityRevision,
         deviceId: second.deviceId,
         report: { status: "unavailable" },
         enabled: true,
@@ -127,7 +131,9 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
       partial: false,
     });
     reports.heard(first.deviceId, false, "withdrawn-grant");
+    expect(reports.authorityRevision()).not.toBe(authorityRevision);
     expect(reports.view()[0]).toEqual({
+      authorityRevision: reports.authorityRevision(),
       deviceId: first.deviceId,
       report: { status: "unavailable" },
       enabled: false,
