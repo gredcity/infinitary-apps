@@ -67,30 +67,33 @@ async function ownAppWorld(
   const tasks = new TaskService({ db, strict: true });
   seedTask(tasks, { id: task.taskId, title: "Keep the week's notes", status: "idle" });
   let service: IntegrationsService | undefined;
-  const binding = mcpIntegration({
-    root,
-    env: () => hostEnv(),
-    belowUi: (file, args) => atUtilityQos(file, args),
-    cwd: () => root,
-    version: "0.0.0-test",
-    changed: () => service?.changed(),
-    keys: secrets.keys,
-    open: async (page) => {
-      pages.push(page);
-      browsed = standIn.browse(page);
-    },
-    ownAppPort: port,
-  });
-  const integrations = new IntegrationsService({
-    bindings: [binding],
-    store: new IntegrationSettingsStore(root),
-    asks: {
-      keep: (taskId, ask) => tasks.delivery.keepWriteAsk(taskId, ask),
-      take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
-      record: (taskId, askId, outcome) =>
-        tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
-    },
-  });
+  const makeService = () => {
+    const binding = mcpIntegration({
+      root,
+      env: () => hostEnv(),
+      belowUi: (file, args) => atUtilityQos(file, args),
+      cwd: () => root,
+      version: "0.0.0-test",
+      changed: () => service?.changed(),
+      keys: secrets.keys,
+      open: async (page) => {
+        pages.push(page);
+        browsed = standIn.browse(page);
+      },
+      ownAppPort: port,
+    });
+    return new IntegrationsService({
+      bindings: [binding],
+      store: new IntegrationSettingsStore(root),
+      asks: {
+        keep: (taskId, ask) => tasks.delivery.keepWriteAsk(taskId, ask),
+        take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
+        record: (taskId, askId, outcome) =>
+          tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
+      },
+    });
+  };
+  let integrations = makeService();
   service = integrations;
   closing.push(
     () => standIn.close(),
@@ -100,7 +103,15 @@ async function ownAppWorld(
     () => integrations.dispose(),
   );
   return {
-    service: integrations,
+    get service() {
+      return integrations;
+    },
+    restart: async () => {
+      await integrations.dispose();
+      secrets.restart();
+      integrations = makeService();
+      service = integrations;
+    },
     root,
     port,
     secrets,
@@ -189,6 +200,7 @@ describe("an MCP server that signs in only with the person's own app", () => {
     const saved = store.read()?.[0];
     if (!saved) throw new Error("The synthetic sign-in was not saved");
     store.write([{ ...saved, clientKey: legacy }]);
+    await world.restart();
     const asked = world.standIn.tokenRequests;
     await expect(world.service.signInAgain("mcp-notes")).rejects.toThrow(
       "Remove and set up the connection again",
