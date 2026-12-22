@@ -6,6 +6,7 @@ import {
   type HomeResource,
   type PrivateResourceReportsView,
   RESOURCE_DEMAND_RENEW_MS,
+  RESOURCE_MAX_AGE_MS,
 } from "@shared/resources";
 import { useEffect, useState } from "react";
 import { Button, Input } from "../design";
@@ -39,21 +40,42 @@ export function DeviceResources({
   const [homeResource, setHomeResource] = useState<HomeResource>();
   const [homePermission, setHomePermission] = useState<{ available: boolean; enabled: boolean }>();
   const [permissionRefresh, setPermissionRefresh] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a completed local permission change must reread both authority sources.
   useEffect(() => {
     let current = true;
     let generation = 0;
     let permissionEpoch = 0;
     let allowed = false;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
+    const clearHomeResource = () => {
+      clearTimeout(expiry);
+      expiry = undefined;
+      setHomeResource(undefined);
+    };
     const read = () => {
       if (!allowed) return;
       const requested = ++generation;
+      const started = Date.now();
       void window.infinitary.devices
         .homeResource()
         .then((value) => {
-          if (current && generation === requested) setHomeResource(value);
+          if (!current || generation !== requested) return;
+          const elapsed = Date.now() - started;
+          const age = value.reading.status === "fresh" ? value.reading.ageMs : 0;
+          const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
+          if (elapsed < 0 || remaining <= 0) {
+            clearHomeResource();
+            return;
+          }
+          clearTimeout(expiry);
+          setHomeResource(value);
+          expiry = setTimeout(() => {
+            expiry = undefined;
+            setHomeResource(undefined);
+          }, remaining);
         })
         .catch(() => {
-          if (current && generation === requested) setHomeResource(undefined);
+          if (current && generation === requested) clearHomeResource();
         });
     };
     const readPermission = () => {
@@ -74,13 +96,13 @@ export function DeviceResources({
           if (enabled) read();
           else {
             generation++;
-            setHomeResource(undefined);
+            clearHomeResource();
           }
         })
         .catch(() => {
           if (current && permissionEpoch === requested) {
             allowed = false;
-            setHomeResource(undefined);
+            clearHomeResource();
           }
         });
     };
@@ -88,14 +110,14 @@ export function DeviceResources({
       permissionEpoch++;
       generation++;
       allowed = enabled;
-      setHomeResource(undefined);
+      clearHomeResource();
       setHomePermission((previous) => (previous?.available ? { ...previous, enabled } : previous));
       readPermission();
     });
     const offFirstMates = window.infinitary.devices.onFirstMates(() => {
       generation++;
       allowed = false;
-      setHomeResource(undefined);
+      clearHomeResource();
       readPermission();
     });
     readPermission();
@@ -105,6 +127,7 @@ export function DeviceResources({
       generation++;
       permissionEpoch++;
       clearInterval(timer);
+      clearTimeout(expiry);
       offPermission();
       offFirstMates();
     };
