@@ -977,7 +977,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
       copy,
     );
     const provider = createTailnetProvider(transport, () => now, store);
-    const inventory = new TailnetInventory(provider.inventory, () => now);
+    const inventory = new TailnetInventory(provider.inventory, () => now, () => now);
     const selectedWhileSaved: boolean[] = [];
     const stopSelection = provider.inventory.subscribe((selection) => {
       if (selection) selectedWhileSaved.push(store.read()?.enabled === true);
@@ -1012,6 +1012,8 @@ describe("the approved dedicated Tailscale inventory client", () => {
       expect(inventory.devices()).toMatchObject([
         { nodeId: "synthetic-node", name: "Synthetic device" },
       ]);
+      await inventory.refresh();
+      expect(lists).toBe(2);
       now += 300_000;
       await inventory.refresh();
       expect(lists).toBe(3);

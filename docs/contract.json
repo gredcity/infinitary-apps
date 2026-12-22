@@ -16309,6 +16309,14 @@
                 }
               ]
             },
+            "reportAgeMs": {
+              "type": "number",
+              "minimum": 0
+            },
+            "prioritiesAgeMs": {
+              "type": "number",
+              "minimum": 0
+            },
             "enabled": {
               "type": "boolean"
             },
@@ -174865,6 +174873,14 @@
                   ]
                 }
               ]
+            },
+            "reportAgeMs": {
+              "type": "number",
+              "minimum": 0
+            },
+            "prioritiesAgeMs": {
+              "type": "number",
+              "minimum": 0
             },
             "enabled": {
               "type": "boolean"
