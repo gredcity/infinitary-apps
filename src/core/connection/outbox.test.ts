@@ -152,9 +152,13 @@ describe("the outbox that paces what the home writes to a device", () => {
       drained = answered;
     });
     expect(reads).toBe(0);
-    socket.answerAll();
-    expect(framesRead(socket, false)).toEqual([blocker, earlier, current, later]);
+    socket.answer(socket.pings[0] as string);
     expect(reads).toBe(1);
+    current = "q".repeat(384);
+    let answered = 1;
+    while (answered < socket.pings.length) socket.answer(socket.pings[answered++] as string);
+    expect(framesRead(socket, false)).toEqual([blocker, earlier, current, later]);
+    expect(reads).toBe(2);
     expect(drained).toBe(true);
   });
   it("writes a long frame in pieces of whole characters, the last finishing it and hearing it went", () => {
