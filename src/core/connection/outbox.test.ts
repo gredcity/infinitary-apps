@@ -159,6 +159,10 @@ describe("the outbox that paces what the home writes to a device", () => {
         finalWait = framesRead(socket, false, acknowledgedPieces);
       });
       let answered = 0;
+      acknowledgedPieces = socket.pingedAfter[answered] as number;
+      socket.answer(socket.pings[answered++] as string);
+      const queue = (out as unknown as { queue: { bytes: number; passed: number }[] }).queue;
+      expect(queue.at(-1)).toMatchObject({ bytes: 384, passed: 0 });
       while (answered < socket.pings.length) {
         acknowledgedPieces = socket.pingedAfter[answered] as number;
         socket.answer(socket.pings[answered++] as string);
