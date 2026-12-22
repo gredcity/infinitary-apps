@@ -188,7 +188,7 @@ export type WorkDeviceVersion = {
 
 export type ConnectionOptions = {
   dispatch: CoreDispatch;
-  resourceAuthority?: () => string;
+  resourceAuthority?: (scope: "home" | "work") => string;
   events: CoreEventBus;
   devices: PairedDevices;
   policy?: Pick<ManagedPolicyOwner, "current" | "subscribe">;

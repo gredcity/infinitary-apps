@@ -18,8 +18,12 @@ export function openHomeConnection(
   const commandDoor = openCommandDoor(core);
   const connection = startConnection({
     dispatch: core.dispatch,
-    resourceAuthority: () =>
-      `${core.services.homeResourcePermission.state().revision}:${core.services.privateResourceReports.authorityRevision()}`,
+    resourceAuthority: (scope) => {
+      const home = core.services.homeResourcePermission.state().revision;
+      return scope === "home"
+        ? String(home)
+        : `${home}:${core.services.privateResourceReports.authorityRevision()}`;
+    },
     events: core.events,
     devices: core.services.resetFarewells.answering(core.services.devices),
     policy: core.services.policy,

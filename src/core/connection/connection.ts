@@ -635,8 +635,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       perMessageDeflate: false,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
-    let resourceEventRevision = 0;
-    const resourceAuthority = () => options.resourceAuthority?.() ?? String(resourceEventRevision);
+    let homeResourceRevision = 0;
+    let workResourceRevision = 0;
+    const resourceAuthority = (scope: "home" | "work") =>
+      options.resourceAuthority?.(scope) ??
+      (scope === "home"
+        ? String(homeResourceRevision)
+        : `${homeResourceRevision}:${workResourceRevision}`);
     const send = (
       client: Client,
       frame: string,
@@ -672,13 +677,18 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (mode === "none") continue;
         const spelled = channelIn(channel, client.spelling);
         if (mode === "live") {
-          const authority =
-            channel === "inf:devices:private-resources" ? resourceAuthority() : null;
+          const scope =
+            channel === "inf:devices:private-resources"
+              ? "work"
+              : channel === "inf:devices:home-resource-permission"
+                ? "home"
+                : null;
+          const authority = scope ? resourceAuthority(scope) : null;
           send(
             client,
             JSON.stringify({ t: "live", channel: spelled, payload }),
             "live",
-            authority === null ? undefined : () => resourceAuthority() === authority,
+            scope === null ? undefined : () => resourceAuthority(scope) === authority,
           );
           continue;
         }
@@ -693,11 +703,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // Never throws into the core's emit. A push that cannot be written would
     // leave every device with a hole it cannot see, so they all start over.
     const detach = events.subscribe((channel, payload) => {
-      if (
-        channel === "inf:devices:private-resources" ||
-        channel === "inf:devices:home-resource-permission"
-      )
-        resourceEventRevision++;
+      if (channel === "inf:devices:private-resources") workResourceRevision++;
+      if (channel === "inf:devices:home-resource-permission") homeResourceRevision++;
       const unnumbered =
         channel === "inf:event" && isStreamedEvent(payload as FmEvent)
           ? (client: Client) => client.streamed
@@ -1030,10 +1037,14 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const answer = async (client: Client, asked: Extract<ClientFrame, { t: "invoke" }>) => {
       // Read in this home's own spelling, whichever the device wrote, with each string sent ahead in place.
       const { frame, refused } = readRequest(client, asked, ownChannel, CORE_CHANNELS);
-      const privateRead =
+      const scope =
         frame.channel === "inf:devices:home-resource" ||
-        frame.channel === "inf:devices:private-resources";
-      const authority = privateRead ? resourceAuthority() : null;
+        frame.channel === "inf:devices:home-resource-permission"
+          ? "home"
+          : frame.channel === "inf:devices:private-resources"
+            ? "work"
+            : null;
+      const authority = scope ? resourceAuthority(scope) : null;
       const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
         let text: string;
         let wholeBytes: number;
@@ -1057,10 +1068,21 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           client,
           text,
           "result",
-          outcome.ok && authority !== null
+          outcome.ok && scope !== null
             ? () => {
-                if (resourceAuthority() === authority) return true;
-                terminate(client);
+                if (resourceAuthority(scope) === authority) return true;
+                queueMicrotask(() =>
+                  send(
+                    client,
+                    JSON.stringify({
+                      t: "result",
+                      id: frame.id,
+                      ok: false,
+                      error: "The resource permission changed; request the current reading again.",
+                    }),
+                    "result",
+                  ),
+                );
                 return false;
               }
             : undefined,
