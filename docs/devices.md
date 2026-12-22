@@ -2145,6 +2145,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   If saving withdrawal fails, runtime inventory access still stops and the saved client remains available for recovery.
   While opted in, it uses the verified first listing after saving the opt-in, then refreshes every five minutes with backoff after failures; it shows the last successful read, each device's last-seen time when valid, and connection to Tailscale's control service rather than claiming general reachability.
   It distinguishes stale, unknown and unavailable results.
+  If the local clock moves behind the last success, that listing is stale and the next refresh tries again; a failed retry still backs off.
   Revocation clears the cached list.
   The client secret stays in Secrets and inventory requires a fresh opt-in after its owning core restarts; reopening a window alone does not revoke an active opt-in (`TailnetInventory`, `TailnetWindowSetup`).
   Startup attaches Secrets before recovering a client; interrupted reference cleanup retries on a later Secrets change without enabling inventory.

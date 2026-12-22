@@ -75,6 +75,7 @@ export class TailnetInventory {
   private failed = false;
   private failures = 0;
   private next = 0;
+  private checkedAt: number | undefined;
   private pending: Promise<void> | null = null;
   private readonly unsubscribe: () => void;
   private readonly listeners = new Set<() => void>();
@@ -94,6 +95,7 @@ export class TailnetInventory {
     this.failed = false;
     this.failures = 0;
     this.next = 0;
+    this.checkedAt = this.now();
     this.pending = null;
     const initial = selection && this.access.initial?.(selection);
     if (
@@ -137,9 +139,10 @@ export class TailnetInventory {
   state(): InventoryState {
     if (!this.selection) return { status: "unavailable" };
     if (!this.last) return { status: this.failed ? "error" : "unavailable" };
+    const now = this.now();
     return {
       status:
-        this.failed || this.now() - this.last.at >= TAILNET_INVENTORY_REFRESH_MS
+        this.failed || now < this.last.at || now - this.last.at >= TAILNET_INVENTORY_REFRESH_MS
           ? "stale"
           : "current",
       namespace: this.selection.namespace,
@@ -173,12 +176,16 @@ export class TailnetInventory {
     };
     this.failed = false;
     this.failures = 0;
+    this.checkedAt = at;
     this.next = at + TAILNET_INVENTORY_REFRESH_MS;
   }
 
   refresh(): Promise<void> {
     if (this.pending) return this.pending;
-    if (!this.selection || this.now() < this.next) return Promise.resolve();
+    const now = this.now();
+    if (this.checkedAt !== undefined && now < this.checkedAt) this.next = 0;
+    this.checkedAt = now;
+    if (!this.selection || now < this.next) return Promise.resolve();
     const generation = this.generation;
     const selection = { ...this.selection };
     const attempt = Promise.resolve()
@@ -191,7 +198,8 @@ export class TailnetInventory {
         if (result.kind === "unavailable") {
           this.last = null;
           this.failed = false;
-          this.next = this.now() + TAILNET_INVENTORY_REFRESH_MS;
+          this.checkedAt = this.now();
+          this.next = this.checkedAt + TAILNET_INVENTORY_REFRESH_MS;
           return;
         }
         if (result.kind === "error") throw new Error("Inventory unavailable");
@@ -201,8 +209,9 @@ export class TailnetInventory {
         if (generation !== this.generation) return;
         this.failed = true;
         this.failures++;
+        this.checkedAt = this.now();
         this.next =
-          this.now() +
+          this.checkedAt +
           Math.min(TAILNET_INVENTORY_REFRESH_MS * 2 ** (this.failures - 1), MAX_BACKOFF_MS);
       })
       .finally(() => {

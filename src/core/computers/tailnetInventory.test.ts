@@ -154,6 +154,46 @@ it("SCR-50 keeps inventory scoped, distinguishes unknown connectivity, backs off
   inventory.dispose();
 });
 
+it("SCR-50 treats an inventory dated in the future as stale and retries without bypassing backoff", async () => {
+  let now = 1_734_379_200_000;
+  const source = fixture();
+  source.read.mockResolvedValue({ kind: "success", selection: alpha, devices });
+  const inventory = new TailnetInventory(source.access, () => now);
+  source.notify(alpha);
+  await inventory.refresh();
+  expect(inventory.state()).toMatchObject({ status: "current", total: 3 });
+  now -= 600_000;
+  expect(inventory.state()).toMatchObject({ status: "stale", total: 3 });
+  source.read.mockResolvedValueOnce({ kind: "error", reason: "read-failed" });
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(2);
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(2);
+  now += 300_000;
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(3);
+  expect(inventory.state()).toMatchObject({ status: "current", lastSuccess: now });
+  inventory.dispose();
+});
+
+it("SCR-50 marks inventory current only within the five-minute nonnegative age window", async () => {
+  const start = 1_734_379_200_000;
+  let now = start;
+  const source = fixture();
+  source.read.mockResolvedValue({ kind: "success", selection: alpha, devices });
+  const inventory = new TailnetInventory(source.access, () => now);
+  source.notify(alpha);
+  await inventory.refresh();
+  const mismatches: number[] = [];
+  for (let elapsed = -1_000; elapsed <= 301_000; elapsed++) {
+    now = start + elapsed;
+    const expected = elapsed >= 0 && elapsed < 300_000 ? "current" : "stale";
+    if (inventory.state().status !== expected) mismatches.push(elapsed);
+  }
+  expect(mismatches).toEqual([]);
+  inventory.dispose();
+});
+
 it("SCR-50 retains separately listed network devices only while the same inventory grant is current", async () => {
   const source = fixture();
   const inventory = new TailnetInventory(source.access, () => 1_734_379_200_000);
