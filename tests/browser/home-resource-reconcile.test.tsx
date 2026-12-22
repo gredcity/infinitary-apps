@@ -234,6 +234,48 @@ test("SCR-50 accepts a slow home reading without starting overlapping polls", as
   }
 });
 
+test("SCR-50 rejects a home reading delayed past its limit when wall time lags elapsed time", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");
+  const reading = home.reading;
+  let finish!: (value: { reading: typeof reading }) => void;
+  const delayed = new Promise<{ reading: typeof reading }>((resolve) => {
+    finish = resolve;
+  });
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: true }),
+    "inf:devices:home-resource-permission": () => true,
+    "inf:devices:home-resource": () => {
+      requests++;
+      return delayed;
+    },
+    "inf:devices:private-resources": [],
+  });
+  const now = performance.now.bind(performance);
+  let elapsed = 0;
+  const clock = vi.spyOn(performance, "now").mockImplementation(() => now() + elapsed);
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => requests).toBe(1);
+    elapsed = 10_001;
+    finish({ reading });
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    expect(mount.textContent).toContain("Reading unavailable");
+    expect(mount.textContent).not.toContain("60% CPU");
+  } finally {
+    clock.mockRestore();
+    root.unmount();
+    mount.remove();
+  }
+});
+
 test("SCR-50 does not show a home reading already at the freshness boundary", async () => {
   const home = macBookResourcesView.computers[0];
   if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");

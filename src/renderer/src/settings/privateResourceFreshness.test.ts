@@ -1,6 +1,17 @@
 import type { PrivateResourceReportsView } from "@shared/resources";
 import { expect, it } from "vitest";
-import { privateResourceFreshness } from "./privateResourceFreshness";
+import { privateResourceFreshness, resourceElapsed } from "./privateResourceFreshness";
+
+it("SCR-50 never treats a reading as fresh when either clock reaches ten seconds", () => {
+  const readings = [-1, 0, 1, 9_999, 10_000, 10_001];
+  for (const wall of readings) {
+    for (const clock of readings) {
+      const elapsed = resourceElapsed(wall, clock);
+      const expired = wall < 0 || clock < 0 || wall >= 10_000 || clock >= 10_000;
+      expect(elapsed >= 10_000, `wall ${wall}, clock ${clock}`).toBe(expired);
+    }
+  }
+});
 
 it("SCR-50 withholds each private fact at the ten-second boundary, including time in transit", () => {
   const reading: PrivateResourceReportsView = [

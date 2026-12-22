@@ -10,7 +10,7 @@ import {
 } from "@shared/resources";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
-import { privateResourceFreshness } from "./privateResourceFreshness";
+import { privateResourceFreshness, resourceElapsed } from "./privateResourceFreshness";
 import { SectionLabel } from "./settingRows";
 import { TailnetInventoryPanel } from "./TailnetInventoryPanel";
 
@@ -67,12 +67,15 @@ export function DeviceResources({
       }
       pending = true;
       const requested = generation;
-      const started = Date.now();
+      const wallStart = Date.now();
+      const clockStart = performance.now();
       void window.infinitary.devices
         .homeResource()
         .then((value) => {
           if (!isCurrent() || generation !== requested) return;
-          const elapsed = Date.now() - started;
+          const wall = Date.now() - wallStart;
+          const clock = performance.now() - clockStart;
+          const elapsed = resourceElapsed(wall, clock);
           const age = value.reading.status === "fresh" ? value.reading.ageMs : 0;
           const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
           if (elapsed < 0 || remaining <= 0) {
@@ -197,8 +200,7 @@ export function DeviceResources({
             if (!current || displayed !== version) return;
             const wall = Date.now() - wallStart;
             const clock = performance.now() - clockStart;
-            const elapsed =
-              wall < 0 || clock < 0 ? Number.POSITIVE_INFINITY : Math.max(wall, clock);
+            const elapsed = resourceElapsed(wall, clock);
             const fresh = privateResourceFreshness(reports, elapsed);
             setPrivateReports(fresh.reports);
             expiry = fresh.next === undefined ? undefined : setTimeout(update, fresh.next);

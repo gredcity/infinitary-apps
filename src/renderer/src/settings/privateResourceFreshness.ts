@@ -1,5 +1,9 @@
 import { type PrivateResourceReportsView, RESOURCE_MAX_AGE_MS } from "@shared/resources";
 
+export function resourceElapsed(wallMs: number, clockMs: number): number {
+  return wallMs < 0 || clockMs < 0 ? Number.POSITIVE_INFINITY : Math.max(wallMs, clockMs);
+}
+
 export function privateResourceFreshness(reports: PrivateResourceReportsView, elapsedMs: number) {
   let next: number | undefined;
   const current = Number.isFinite(elapsedMs) && elapsedMs >= 0;
