@@ -120,6 +120,26 @@ describe("setting up the person's own Google client", () => {
     });
   });
 
+  it("SCR-50 gives setup guidance when an ownerless Google client cannot exchange a code", async () => {
+    let legacyRef = "";
+    const { google, integrations, keys } = await released(async (folder, _google, saved) => {
+      legacyRef =
+        (await saved.keys.keepHidden({
+          label: "Google client",
+          value: Buffer.from(OWN_CLIENT_SECRET),
+        })) ?? "";
+      if (!legacyRef) throw new Error("Secrets did not keep the legacy client");
+      new GoogleClientStore(folder).write({ id: OWN_CLIENT_ID, secret: legacyRef });
+    });
+    await expect(integrations.signIn("google", NOTICE_ACCEPTED)).rejects.toThrow(
+      "Set up the client and sign in again",
+    );
+    expect(google.tokens).toEqual([]);
+    expect(await keys.entries()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ ref: legacyRef })]),
+    );
+  });
+
   it("SCR-50 replaces an ownerless client with a fresh owned reference without claiming the old entry", async () => {
     let legacyRef = "";
     const { dir, integrations, keys } = await released(async (folder, _google, saved) => {

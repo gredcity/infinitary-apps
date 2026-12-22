@@ -625,6 +625,19 @@ export function mcpIntegration(
         input: { server: id, op: "exchange", form: Object.fromEntries(form) },
       });
       if (used.state === "completed" && used.result instanceof Response) return used.result;
+      if (used.state === "unavailable" && held.signIn.clientKey) {
+        const ownership = await keys.signInStatus?.([held.signIn.clientKey], SIGN_IN_BROKER);
+        const current = signInOf(id);
+        if (
+          ownership === "needs-setup" &&
+          held.signIn.ownApp &&
+          current?.clientKey === held.signIn.clientKey &&
+          current.ownApp === held.signIn.ownApp &&
+          current.signedInAt === held.signIn.signedInAt &&
+          exchanging.get(id) === held
+        )
+          throw new McpSignInError(m.integrationsMcpSavedAppUnverified({ name }));
+      }
       throw new McpSignInError(
         used.state === "unavailable"
           ? `${name} could not finish its sign-in: Secrets is locked. Unlock it in Settings → Secrets.`
@@ -666,11 +679,12 @@ export function mcpIntegration(
         const sameSignIn =
           current?.key === signIn.key &&
           current?.clientKey === signIn.clientKey &&
+          current?.ownApp === signIn.ownApp &&
           current?.signedInAt === signIn.signedInAt;
         if (ownership === "needs-setup" && sameSignIn && appOwnership !== "unavailable") {
           signedOut(id);
           throw new McpSignedOutError(
-            appOwnership === "needs-setup"
+            appOwnership === "needs-setup" && signIn.ownApp
               ? m.integrationsMcpSavedAppUnverified({ name })
               : m.integrationsMcpSavedSignInUnverified({ name }),
           );

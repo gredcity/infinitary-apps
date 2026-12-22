@@ -84,10 +84,10 @@ import { googleWaits } from "./waits";
  * again or the app starts again. The row has no key fields, since nothing
  * about it is pasted.
  *
- * Health is the forge sign-in's words: `needs_reauth` only from proof - Google
- * refused the lasting key or the person's own client, or the sign-in was
- * made with a client the person no longer keeps - and `unavailable` when
- * Google could not be reached or failed. A key refused again just after a
+ * Health is the forge sign-in's words: `needs_reauth` when Google refuses
+ * the key or client, the client is no longer kept, or complete Secrets metadata
+ * cannot verify an entry's owner; `unavailable` covers unreadable custody and
+ * Google being unreachable or failing. A key refused again just after a
  * real renewal is not the sign-in's fault: Google asks an AI-powered agent
  * to use a client marked for one, so that refusal is read as the missing
  * mark, the sign-in stays and the row says what to tick (`client().mcp`), as
@@ -875,6 +875,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       if (signal.aborted) throw new Error("Could not reach Google to finish signing in.");
       register();
       const id = randomUUID();
+      const earlierSignIn = store.read();
       exchanges.set(id, { own, form });
       try {
         const used = await options.keys.use({
@@ -883,8 +884,25 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
           broker: GOOGLE_BROKER,
           input: { exchange: id },
         });
-        if (used.state === "unavailable")
+        if (used.state === "unavailable") {
+          const ownership = await options.keys.signInStatus?.([own.secret], GOOGLE_BROKER);
+          const currentClient = clients.read();
+          if (
+            ownership === "needs-setup" &&
+            currentClient?.id === own.id &&
+            currentClient.secret === own.secret &&
+            !signal.aborted
+          ) {
+            const currentSignIn = store.read();
+            if (
+              currentSignIn?.key === earlierSignIn?.key &&
+              currentSignIn?.signedInAt === earlierSignIn?.signedInAt
+            )
+              setHealth("needs_reauth");
+            throw new Error(m.integrationsGoogleSavedClientUnverified());
+          }
           throw new Error(options.keys.shown() ? SECRETS_LOCKED : NO_SECRETS);
+        }
         const response = used.state === "completed" ? used.result : undefined;
         if (!(response instanceof Response))
           throw new Error("Could not reach Google to finish signing in.");

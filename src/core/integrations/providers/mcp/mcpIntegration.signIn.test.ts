@@ -123,6 +123,44 @@ describe("an MCP server that asks for a sign-in", () => {
     );
   });
 
+  it.each([
+    { ownApp: false, guidance: "Set up its sign-in again" },
+    { ownApp: true, guidance: "Remove and set up the connection again" },
+  ])(
+    "SCR-50 preserves connection settings when a $ownApp personal-app flag is saved",
+    async ({ ownApp, guidance }) => {
+      const world = await signInWorld("modern");
+      await world.add();
+      await world.service.dispose();
+      const store = new McpSignInStore(world.root);
+      const signIn = store.read()?.[0];
+      if (!signIn) throw new Error("The synthetic server has no sign-in");
+      const legacy = await world.secrets.keys.keepHidden({
+        label: "Notes app",
+        value: Buffer.from("synthetic-legacy-app-secret"),
+      });
+      if (!legacy) throw new Error("The synthetic app secret was not saved");
+      const { ownApp: _oldOwnApp, ...other } = signIn;
+      store.write([{ ...other, clientKey: legacy, ...(ownApp ? { ownApp: true as const } : {}) }]);
+      world.secrets.restart();
+      const resumed = serviceIn(world.root, world.secrets.keys, { now: () => world.clock.now });
+      opened.push({ service: resumed.service, close: resumed.close });
+      allowIntegrationReads(resumed.service);
+      const answer = await resumed.service.call(
+        task,
+        "Notes",
+        "list_notes",
+        {},
+        "To perform the task’s requested action.",
+      );
+      expect(answer.refused).toBe("refused");
+      expect(answer.text).toContain(guidance);
+      expect(await world.secrets.entries()).toEqual(
+        expect.arrayContaining([expect.objectContaining({ ref: legacy })]),
+      );
+    },
+  );
+
   describe.each(["legacy", "modern"] as const)("in the %s era", (era) => {
     it("signs in in the browser as Settings adds it, keeps the lasting key in Secrets alone, and lists its tools", async () => {
       const world = await signInWorld(era);
