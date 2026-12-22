@@ -117,15 +117,15 @@ public struct PhoneResourceHold: Equatable, Sendable {
         let reading = answer?["reading"] ?? .null
         let fresh = reading["status"].text == "fresh"
         let homeLeft = permission == true ? remaining(fresh ? reading["ageMs"].numeric : 0, since: home?.askedAt) : 0
-        let load = homeLeft > 0 && answer?["load"]["status"].text == "fresh" ? answer?["load"]["runs"].list : nil
+        let load = homeLeft > 0 ? Self.freshRuns(answer?["load"]) : nil
         rows.append(PhoneResourceSummary.Row(
             id: "",
             name: homeName,
             reading: permission == false ? PhoneMessages.resourceReportingPermissionOff()
                 : homeLeft > 0 && fresh ? Self.measured(
-                    cpu: (1 - (reading["observation"]["cpu"]["idleFraction"].numeric ?? 1)) * 100,
+                    idle: reading["observation"]["cpu"]["idleFraction"].numeric,
                     used: reading["memoryUsedBytes"].numeric,
-                    total: reading["observation"]["memory"]["totalBytes"].numeric ?? 0)
+                    total: reading["observation"]["memory"]["totalBytes"].numeric)
                 : PhoneMessages.resourceDashboardUnavailable(),
             holds: load.map { runs in
                 PhoneMessages.resourceDashboardHolds(count: Self.count(runs.filter { $0["state"].text == "running" }.count))
@@ -134,24 +134,22 @@ public struct PhoneResourceHold: Equatable, Sendable {
         for computer in computers where !computer.id.isEmpty {
             let entry = reports.first { $0["deviceId"].text == computer.id }
             let report = entry?["report"] ?? .null
-            let sampled = report["status"].text == "sampled"
+            let permitted = entry?["enabled"] == .bool(true)
+            let sampled = permitted && report["status"].text == "sampled"
             let reportLeft = sampled ? remaining(entry?["reportAgeMs"].numeric, since: reportsAskedAt) : 0
             let counts = entry?["priorities"] ?? .null
-            let countsLeft = counts == .null ? 0 : remaining(entry?["prioritiesAgeMs"].numeric, since: reportsAskedAt)
+            let countsLeft = !permitted || counts == .null ? 0 : remaining(entry?["prioritiesAgeMs"].numeric, since: reportsAskedAt)
             rows.append(PhoneResourceSummary.Row(
                 id: computer.id,
                 name: computer.name,
                 reading: entry?["enabled"] == .bool(false) ? PhoneMessages.resourceReportingPermissionOff()
                     : reportLeft > 0 ? Self.measured(
-                        cpu: (1 - (report["idleFraction"].numeric ?? 1)) * 100,
+                        idle: report["idleFraction"].numeric,
                         used: report["memoryUsedBytes"].numeric,
-                        total: report["memoryTotalBytes"].numeric ?? 0)
+                        total: report["memoryTotalBytes"].numeric)
                     : PhoneMessages.resourceDashboardUnavailable(),
                 holds: nil,
-                priorities: countsLeft > 0
-                    ? Self.priorities(running: counts["running"].list.map { Int($0.numeric ?? 0) },
-                                      waiting: counts["waiting"].list.map { Int($0.numeric ?? 0) })
-                    : []))
+                priorities: countsLeft > 0 ? Self.reportedPriorities(counts) : []))
         }
         return PhoneResourceSummary(rows: rows, nextExpiryMs: next)
     }
@@ -161,27 +159,56 @@ public struct PhoneResourceHold: Equatable, Sendable {
         PhoneResourceHold().summary(homeName: homeName, computers: [], now: 0)
     }
 
-    private static func measured(cpu: Double, used: Double?, total: Double) -> String {
-        guard let used else { return PhoneMessages.resourceDashboardMemoryUnknown(cpu: amount(cpu)) }
+    // The wire carries nonnegative safe integers. Never round a malformed count or trap converting it.
+    private static func whole(_ number: Double?) -> Int? {
+        guard let number, (0...9_007_199_254_740_991).contains(number) else { return nil }
+        return Int(exactly: number)
+    }
+
+    private static func measured(idle: Double?, used: Double?, total: Double?) -> String {
+        guard let idle, (0...1).contains(idle) else { return PhoneMessages.resourceDashboardUnavailable() }
+        let cpu = (1 - idle) * 100
+        guard let used, let total, whole(used) != nil, whole(total) != nil, total > 0, used <= total else {
+            return PhoneMessages.resourceDashboardMemoryUnknown(cpu: amount(cpu))
+        }
         return PhoneMessages.resourceDashboardMeasured(cpu: amount(cpu), memory: amount(used / 1_000_000_000),
                                                        total: amount(total / 1_000_000_000))
     }
 
+    private static func freshRuns(_ load: PhoneJSON?) -> [PhoneJSON]? {
+        guard load?["status"].text == "fresh", case .array(let runs) = load?["runs"],
+              runs.allSatisfy({ $0["state"].text == "running" || $0["state"].text == "waiting" }) else { return nil }
+        return runs
+    }
+
+    private static func reportedPriorities(_ counts: PhoneJSON) -> [String] {
+        func buckets(_ values: [PhoneJSON]) -> [Int]? {
+            guard values.count == 4 else { return nil }
+            let result = values.compactMap { whole($0.numeric) }
+            return result.count == 4 ? result : nil
+        }
+        guard let running = buckets(counts["running"].list), let waiting = buckets(counts["waiting"].list) else { return [] }
+        return priorities(running: running, waiting: waiting)
+    }
+
     /// A declared run's priority counts by its state: urgent, high, normal and low, a run with none counted normal.
-    private static func counts(_ runs: [PhoneJSON], _ state: String) -> [Int] {
+    private static func counts(_ runs: [PhoneJSON], _ state: String) -> [Int]? {
         var counts = [0, 0, 0, 0]
         for run in runs where run["state"].text == state {
-            let priority = run["priority"].numeric.map(Int.init).flatMap { (0...3).contains($0) ? $0 : nil } ?? 2
+            guard case .object(let fields) = run else { return nil }
+            let priority = fields["priority"] == nil ? 2 : whole(run["priority"].numeric)
+            guard let priority, counts.indices.contains(priority) else { return nil }
             counts[priority] += 1
         }
         return counts
     }
 
-    private static func priorities(running: [Int], waiting: [Int]) -> [String] {
+    private static func priorities(running: [Int]?, waiting: [Int]?) -> [String] {
+        guard let running, let waiting else { return [] }
         let labels = [PhoneMessages.uiTaskPriorityUrgent(), PhoneMessages.uiTaskPriorityHigh(),
                       PhoneMessages.uiTaskPriorityNormal(), PhoneMessages.uiTaskPriorityLow()]
         func line(_ state: String, _ counts: [Int]) -> String {
-            let each = labels.enumerated().map { "\($0.element): \(count(counts.indices.contains($0.offset) ? counts[$0.offset] : 0))" }
+            let each = labels.enumerated().map { "\($0.element): \(count(counts[$0.offset]))" }
             return "\(state) · \(PhoneMessages.uiTaskFactsPriority()): \(each.joined(separator: " · "))"
         }
         return [line(PhoneMessages.crewSummaryRunning(), running), line(PhoneMessages.cardLastPartWaiting(), waiting)]
@@ -212,11 +239,6 @@ public struct PhoneResourceHold: Equatable, Sendable {
     @ObservationIgnored private let origin = ContinuousClock.now
     @ObservationIgnored private var following = false
     @ObservationIgnored private var expiry: Task<Void, Never>?
-    @ObservationIgnored private var readingHome = false
-    @ObservationIgnored private var homeAgain = false
-    @ObservationIgnored private var readingWork = false
-    @ObservationIgnored private var workAgain = false
-
     public init(session: ReadOnlySession) {
         self.session = session
         summary = PhoneResourceHold.waiting(homeName: session.mac.name)
@@ -224,62 +246,88 @@ public struct PhoneResourceHold: Equatable, Sendable {
 
     /// Reads until cancelled. The sample has no computer to read, so its page says the reading is unavailable.
     public func follow() async {
-        guard !session.isSample, !following else { return }
+        guard !session.isSample else { return }
+        await follow(read: { [session] channel in try? await session.request(channel, as: PhoneJSON.self) },
+                     wait: { try? await Task.sleep(for: .milliseconds(PhoneResourceContract.refreshMs)) })
+    }
+
+    // Each reader has its own one-place mailbox. Ticks and pushes coalesce even during a slow request.
+    func follow(read: @escaping @MainActor (PhoneRequest) async -> PhoneJSON?, wait: @MainActor () async -> Void) async {
+        guard !following else { return }
         following = true
-        session.onResourcesHeard = { [weak self] channel, payload in self?.heard(channel, payload) }
+        let home = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let work = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        defer {
+            session.onResourceContact = nil
+            session.onResourcesHeard = nil
+            following = false
+            clear()
+        }
+        func refresh() {
+            guard session.contact == "in-reach" else { return }
+            home.continuation.yield(())
+            work.continuation.yield(())
+        }
+        session.onResourceContact = { [weak self] connected in
+            guard let self else { return }
+            guard connected else { self.clear(); return }
+            self.render()
+            refresh()
+        }
+        session.onResourcesHeard = { [weak self] channel, payload in
+            guard let self, self.session.contact == "in-reach" else { return }
+            if channel == PhoneResourceContract.permissionLive, case .bool(let enabled) = payload {
+                self.hold.heardPermission(enabled)
+                home.continuation.yield(())
+            } else if channel == PhoneResourceContract.reportsLive {
+                self.hold.heardReports(payload)
+                work.continuation.yield(())
+            }
+            self.render()
+        }
+        async let homes: Void = readHome(home.stream, read: read)
+        async let reports: Void = readWork(work.stream, read: read)
         while !Task.isCancelled {
-            async let home: Void = readHome()
-            async let work: Void = readWork()
-            _ = await (home, work)
-            try? await Task.sleep(for: .milliseconds(PhoneResourceContract.refreshMs))
+            refresh()
+            await wait()
         }
-        following = false
-        session.onResourcesHeard = nil
+        home.continuation.finish()
+        work.continuation.finish()
+        _ = await (homes, reports)
+    }
+
+    private func clear() {
         hold.clear()
-        render()
+        expiry?.cancel()
+        expiry = nil
+        summary = PhoneResourceHold.waiting(homeName: session.mac.name)
     }
 
-    private func heard(_ channel: String, _ payload: PhoneJSON) {
-        guard following else { return }
-        if channel == PhoneResourceContract.permissionLive, case .bool(let enabled) = payload {
-            hold.heardPermission(enabled)
-            render()
-            Task { await readHome() }
-        } else if channel == PhoneResourceContract.reportsLive {
-            hold.heardReports(payload)
-            render()
-            Task { await readWork() }
+    private func readHome(_ ticks: AsyncStream<Void>, read: @MainActor (PhoneRequest) async -> PhoneJSON?) async {
+        for await _ in ticks where session.contact == "in-reach" && !Task.isCancelled {
+            let generation = hold.homeGeneration
+            let permission = await read(.homeResourcePermission)
+            guard generation == hold.homeGeneration, !Task.isCancelled else { continue }
+            let enabled: Bool? = if case .bool(let value) = permission { value } else { nil }
+            hold.readPermission(enabled, generation: generation)
+            if enabled == true {
+                let asked = now()
+                let answer = await read(.homeResource)
+                hold.readHome(answer, askedAt: asked, generation: generation)
+            }
+            if generation == hold.homeGeneration { render() }
         }
     }
 
-    private func readHome() async {
-        guard following else { return }
-        guard !readingHome else { homeAgain = true; return }
-        readingHome = true
-        let generation = hold.homeGeneration
-        let enabled = try? await session.request(.homeResourcePermission, as: Bool.self)
-        hold.readPermission(enabled, generation: generation)
-        if enabled == true, following, generation == hold.homeGeneration {
+    private func readWork(_ ticks: AsyncStream<Void>, read: @MainActor (PhoneRequest) async -> PhoneJSON?) async {
+        for await _ in ticks where session.contact == "in-reach" && !Task.isCancelled {
+            let generation = hold.workGeneration
             let asked = now()
-            let answer = try? await session.request(.homeResource, as: PhoneJSON.self)
-            hold.readHome(answer, askedAt: asked, generation: generation)
+            let answer = await read(.privateResources)
+            guard generation == hold.workGeneration else { continue }
+            hold.readReports(answer, askedAt: asked, generation: generation)
+            render()
         }
-        readingHome = false
-        render()
-        if homeAgain { homeAgain = false; await readHome() }
-    }
-
-    private func readWork() async {
-        guard following else { return }
-        guard !readingWork else { workAgain = true; return }
-        readingWork = true
-        let generation = hold.workGeneration
-        let asked = now()
-        let answer = try? await session.request(.privateResources, as: PhoneJSON.self)
-        hold.readReports(answer, askedAt: asked, generation: generation)
-        readingWork = false
-        render()
-        if workAgain { workAgain = false; await readWork() }
     }
 
     private func now() -> Double {

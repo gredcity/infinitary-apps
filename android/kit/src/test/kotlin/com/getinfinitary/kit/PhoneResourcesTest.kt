@@ -1,6 +1,13 @@
 package com.getinfinitary.kit
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -113,5 +120,124 @@ class PhoneResourcesTest {
         val ageless = PhoneResourceHold()
         ageless.readReports(laptopReports(3, reportAge = "null"), 1000.0, ageless.workGeneration)
         assertEquals("Reading unavailable", ageless.summary("Studio", listOf(laptop), 1000.0).rows[1].reading)
+    }
+
+    // SCR-50: no late reply from before the disconnect can refill either row, in any delivery order.
+    @Test fun aDropInvalidatesEveryOutstandingAnswer() {
+        for (first in 0..2) for (second in 0..2) {
+            if (first == second) continue
+            for (drop in 0..3) {
+                val hold = PhoneResourceHold()
+                val home = hold.homeGeneration
+                val work = hold.workGeneration
+                val order = listOf(first, second, 3 - first - second)
+                for (i in 0..3) {
+                    if (i == drop) hold.clear()
+                    when (order.getOrNull(i)) {
+                        0 -> hold.readPermission(true, home)
+                        1 -> hold.readHome(homeReading(), 0.0, home)
+                        2 -> hold.readReports(laptopReports(1), 0.0, work)
+                    }
+                    if (i >= drop) {
+                        assertNull(hold.permission)
+                        assertNull(hold.home)
+                        assertTrue(hold.reports.isEmpty())
+                        assertNull(hold.authority)
+                    }
+                }
+            }
+        }
+    }
+
+    // SCR-50: absence is not zero. Each measurement needs its own inputs, not those of a different fact.
+    @Test fun partialAnswersNeverSupplyMissingNumbersOrUnauthorizedCounts() {
+        for (permission in listOf("true", "false", "null")) for (idle in listOf("1", "null", "-1")) {
+            for (total in listOf("8000000000", "null", "0")) for (running in listOf("[0,0,0,0]", "[]", "[0,0,null,0]", "[1e40,0,0,0]")) {
+                val hold = PhoneResourceHold()
+                hold.readReports(PhoneJson.parse("""[{"deviceId":"device-laptop","enabled":$permission,"authorityRevision":3,
+                    "reportAgeMs":0,"report":{"status":"sampled","idleFraction":$idle,"memoryTotalBytes":$total,"memoryUsedBytes":0},
+                    "prioritiesAgeMs":0,"priorities":{"running":$running,"waiting":[0,0,0,0]}}]"""), 0.0, 0)
+                val row = hold.summary("Studio", listOf(laptop), 0.0).rows[1]
+                val expected = when {
+                    permission == "false" -> "Resource reporting permission is off for this computer."
+                    permission != "true" || idle != "1" -> "Reading unavailable"
+                    total != "8000000000" -> "Measured: 0% CPU · memory unavailable"
+                    else -> "Measured: 0% CPU · 0 / 8 GB memory"
+                }
+                assertEquals(expected, row.reading)
+                assertEquals(if (permission == "true" && running == "[0,0,0,0]") 2 else 0, row.priorities.size)
+            }
+        }
+        val hold = PhoneResourceHold()
+        hold.readPermission(true, 0)
+        for (idle in listOf("1", "null")) {
+            hold.readHome(PhoneJson.parse("""{"reading":{"status":"fresh","ageMs":0,"memoryUsedBytes":0,
+                "observation":{"cpu":{"idleFraction":$idle}}},"load":{"status":"fresh"}}"""), 0.0, 0)
+            val row = hold.summary("Studio", emptyList(), 0.0).rows.single()
+            assertEquals(if (idle == "1") "Measured: 0% CPU · memory unavailable" else "Reading unavailable", row.reading)
+            assertNull(row.holds)
+            assertTrue(row.priorities.isEmpty())
+        }
+    }
+
+    // SCR-50: drive the real session through a quick redial, while the patient reach label stays unchanged.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun readsStayIndependentAndRedialClearsBeforeTheNextPoll() = runTest {
+        val served = mapOf(
+            PhoneRequest.computers.raw to PhoneJson.parse("""[{"id":"device-laptop","name":"Travel laptop","inReach":true}]"""),
+            PhoneRequest.homeResourcePermission.raw to JsonPrimitive(true),
+            PhoneRequest.homeResource.raw to homeReading(), PhoneRequest.privateResources.raw to laptopReports(3),
+        )
+        val first = StandInComputer(served)
+        val second = StandInComputer(served)
+        val sockets = mutableListOf(first, second)
+        val session = PhoneSession(JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio"),
+            dialer = { sockets.removeFirst() }, scope = backgroundScope, now = { testScheduler.currentTime },
+            decoding = StandardTestDispatcher(testScheduler))
+        var sleepMs = 0L
+        val reader = PhoneResources(session) { testScheduler.currentTime + sleepMs }
+        fun connect(socket: StandInComputer) {
+            socket.welcome(0, "reload"); runCurrent()
+            repeat(3) { socket.answer(); runCurrent() }
+        }
+        fun sent(channel: PhoneRequest) = first.invokes.filter { it["channel"].text == channel.raw }
+        session.start(); runCurrent()
+        connect(first)
+        val following = backgroundScope.launch { reader.follow() }
+        runCurrent()
+        repeat(2) { first.answer(); runCurrent() }
+        val shown = reader.summary.value.rows
+        assertEquals("Declared holds: 1", shown.first().holds)
+        assertEquals(2, shown[1].priorities.size)
+
+        // Hold the second work reply across two ticks and live notices. Only home should continue to poll.
+        repeat(3) { index ->
+            advanceTimeBy(PhoneResourceContract.refreshMs.toLong()); runCurrent()
+            first.frame("t" to "live", "channel" to PhoneResourceContract.reportsLive, "payload" to laptopReports(3))
+            runCurrent()
+            assertEquals(index + 2, sent(PhoneRequest.homeResourcePermission).size)
+            assertEquals(2, sent(PhoneRequest.privateResources).size)
+            for (request in listOf(PhoneRequest.homeResourcePermission, PhoneRequest.homeResource)) {
+                first.frame("t" to "result", "id" to sent(request).last()["id"].whole, "ok" to true, "value" to served[request.raw]); runCurrent()
+            }
+        }
+        first.frame("t" to "result", "id" to sent(PhoneRequest.privateResources).last()["id"].whole, "ok" to true, "value" to laptopReports(3))
+        runCurrent()
+        assertEquals(3, sent(PhoneRequest.privateResources).size)
+        first.frame("t" to "result", "id" to sent(PhoneRequest.privateResources).last()["id"].whole, "ok" to true, "value" to laptopReports(3))
+        runCurrent()
+        assertEquals(3, sent(PhoneRequest.privateResources).size)
+        first.inbox.close(); runCurrent()
+        assertEquals(PhoneReach.InReach, session.reach.value)
+        assertEquals(PhoneResourceHold.waiting("Studio"), reader.summary.value)
+        connect(second)
+        assertEquals(shown, reader.summary.value.rows)
+        // A kept socket on foreground must age out the pre-sleep answers before any reply arrives.
+        sleepMs = PhoneResourceContract.maxAgeMs.toLong()
+        session.start()
+        assertTrue(reader.summary.value.rows.all { it.reading == "Reading unavailable" && it.holds == null && it.priorities.isEmpty() })
+        following.cancel(); runCurrent()
+        assertEquals(PhoneResourceHold.waiting("Studio"), reader.summary.value)
+        session.stop()
     }
 }

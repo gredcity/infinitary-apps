@@ -110,4 +110,109 @@ struct PhoneResourcesTests {
         ageless.readReports(try laptopReports(revision: 3, reportAge: "null"), askedAt: 1000, generation: ageless.workGeneration)
         #expect(ageless.summary(homeName: "Studio", computers: [laptop], now: 1000).rows[1].reading == "Reading unavailable")
     }
+
+    // SCR-50: no late reply from before the disconnect can refill either row, in any delivery order.
+    @Test func aDropInvalidatesEveryOutstandingAnswer() throws {
+        for first in 0...2 { for second in 0...2 where second != first {
+            for drop in 0...3 {
+                var hold = PhoneResourceHold()
+                let home = hold.homeGeneration, work = hold.workGeneration
+                let order = [first, second, 3 - first - second]
+                for i in 0...3 {
+                    if i == drop { hold.clear() }
+                    if i < 3 {
+                        switch order[i] {
+                        case 0: hold.readPermission(true, generation: home)
+                        case 1: hold.readHome(try homeReading(), askedAt: 0, generation: home)
+                        default: hold.readReports(try laptopReports(revision: 1), askedAt: 0, generation: work)
+                        }
+                    }
+                    if i >= drop {
+                        #expect(hold.permission == nil)
+                        #expect(hold.home == nil)
+                        #expect(hold.reports.isEmpty)
+                        #expect(hold.authority == nil)
+                    }
+                }
+            }
+        }}
+    }
+
+    // SCR-50: absence is not zero. Each measurement needs its own inputs, not those of a different fact.
+    @Test func partialAnswersNeverSupplyMissingNumbersOrUnauthorizedCounts() throws {
+        for permission in ["true", "false", "null"] { for idle in ["1", "null", "-1"] {
+            for total in ["8000000000", "null", "0"] { for running in ["[0,0,0,0]", "[]", "[0,0,null,0]", "[1e40,0,0,0]"] {
+                var hold = PhoneResourceHold()
+                hold.readReports(try json("""
+                    [{"deviceId":"device-laptop","enabled":\(permission),"authorityRevision":3,
+                      "reportAgeMs":0,"report":{"status":"sampled","idleFraction":\(idle),"memoryTotalBytes":\(total),"memoryUsedBytes":0},
+                      "prioritiesAgeMs":0,"priorities":{"running":\(running),"waiting":[0,0,0,0]}}]
+                    """), askedAt: 0, generation: 0)
+                let row = hold.summary(homeName: "Studio", computers: [laptop], now: 0).rows[1]
+                let expected = permission == "false" ? "Resource reporting permission is off for this computer."
+                    : permission != "true" || idle != "1" ? "Reading unavailable"
+                    : total != "8000000000" ? "Measured: 0% CPU · memory unavailable"
+                    : "Measured: 0% CPU · 0 / 8 GB memory"
+                #expect(row.reading == expected)
+                #expect(row.priorities.count == (permission == "true" && running == "[0,0,0,0]" ? 2 : 0))
+            }}
+        }}
+        var hold = PhoneResourceHold()
+        hold.readPermission(true, generation: 0)
+        for idle in ["1", "null"] {
+            hold.readHome(try json("""
+                {"reading":{"status":"fresh","ageMs":0,"memoryUsedBytes":0,
+                  "observation":{"cpu":{"idleFraction":\(idle)}}},"load":{"status":"fresh"}}
+                """), askedAt: 0, generation: 0)
+            let row = hold.summary(homeName: "Studio", computers: [], now: 0).rows[0]
+            #expect(row.reading == (idle == "1" ? "Measured: 0% CPU · memory unavailable" : "Reading unavailable"))
+            #expect(row.holds == nil)
+            #expect(row.priorities.isEmpty)
+        }
+    }
+
+    // SCR-50: use the session's in-memory socket for real contact transitions, with controlled resource answers and ticks.
+    @Test @MainActor func theRunningReaderKeepsPollingHomeAndReconcilesOnContact() async throws {
+        let session = ReadOnlySession.sample()
+        let reader = PhoneResources(session: session)
+        let ticks = AsyncStream<Void>.makeStream()
+        let replies = AsyncStream<PhoneJSON>.makeStream()
+        let home = try homeReading()
+        var homes = 0, work = 0
+        let following = Task { @MainActor in
+            await reader.follow(read: { channel in
+                switch channel {
+                case .homeResourcePermission: return .bool(true)
+                case .homeResource: homes += 1; return home
+                case .privateResources: work += 1; return await replies.stream.first { _ in true }
+                default: return nil
+                }
+            }, wait: { _ = await ticks.stream.first { _ in true } })
+        }
+        defer { following.cancel(); ticks.continuation.finish(); replies.continuation.finish(); session.stop() }
+        func until(_ ready: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(3)
+            while !ready() && ContinuousClock.now < deadline { await Task.yield() }
+            try #require(ready())
+        }
+        session.start()
+        try await until { reader.summary.rows.first?.holds == "Declared holds: 1" && work == 1 }
+        for count in 2...4 {
+            session.onResourcesHeard?(PhoneResourceContract.reportsLive, try laptopReports(revision: 3))
+            ticks.continuation.yield(())
+            try await until { homes == count }
+            #expect(work == 1)
+        }
+        replies.continuation.yield(try laptopReports(revision: 3))
+        try await until { work == 2 }
+        session.stop()
+        #expect(reader.summary == PhoneResourceHold.waiting(homeName: session.mac.name))
+        replies.continuation.yield(try laptopReports(revision: 3))
+        session.start()
+        try await until { homes == 5 && work == 3 && reader.summary.rows.first?.holds == "Declared holds: 1" }
+        following.cancel()
+        await following.value
+        #expect(reader.summary == PhoneResourceHold.waiting(homeName: session.mac.name))
+        #expect(session.onResourceContact == nil)
+    }
 }

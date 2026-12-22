@@ -1,5 +1,6 @@
 package com.getinfinitary.app
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -27,7 +28,7 @@ import com.getinfinitary.kit.PhoneSession
 @Composable
 fun ResourcesSection(session: PhoneSession) {
     val palette = LocalPalette.current
-    val resources = remember(session) { PhoneResources(session) }
+    val resources = remember(session) { PhoneResources(session, SystemClock::elapsedRealtime) }
     val summary by resources.summary.collectAsState()
     LaunchedEffect(resources) { resources.follow() }
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2), modifier = Modifier.padding(bottom = PhoneTheme.space3)) {

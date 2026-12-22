@@ -103,6 +103,7 @@ import Observation
     /// restart when its id moves twice in one frame, and the last of several changes that arrived together went unread.
     @ObservationIgnored public var onSecretsChanged: (() -> Void)?
     /// Resources in Devices hears the computer's live word that a reporting permission or a report changed (`PhoneResources`).
+    @ObservationIgnored var onResourceContact: ((Bool) -> Void)?
     @ObservationIgnored public var onResourcesHeard: ((String, PhoneJSON) -> Void)?
     /// Bumps when the computer says something a Settings page shows changed: an allowance reading, a sign-in on a
     /// computer that runs work, an automation or a project. The page that is open reads again.
@@ -205,7 +206,10 @@ import Observation
     public private(set) var contact = "reaching" {
         didSet {
             if contact == "in-reach" || contact == "removed" { homeLost = false }
-            if contact != oldValue { settleReach(); noteHomeContact(was: oldValue) }
+            if contact != oldValue {
+                if contact == "in-reach" || oldValue == "in-reach" { onResourceContact?(contact == "in-reach") }
+                settleReach(); noteHomeContact(was: oldValue)
+            }
             if contact == "in-reach" && oldValue != "in-reach" { sendOwedSightings() }
         }
     }
@@ -1022,6 +1026,7 @@ import Observation
     /// a kept connection must answer a ping within `reopenAnswer`, and a wait between rounds ends now.
     public func start() {
         guard !removed else { return }
+        if contact == "in-reach" { onResourceContact?(true) } // Recheck age on a kept connection after sleep.
         guard loop == nil else { lookAgain(); return }
         generation += 1
         let current = generation

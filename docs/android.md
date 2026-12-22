@@ -374,7 +374,11 @@ The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and t
 
 Settings → Devices opens on Resources, as the iPhone's does (`docs/ios.md`, "Resources in Devices"): the computer in use and each other computer that runs work, with only what each one's reporting permission lets a paired view read, read every two seconds while the page shows and cleared at once when a permission is withdrawn, the page closes or the computer goes out of reach (`ResourcesSection`, `PhoneResources` in the kit).
 The page itself shows while the computer offers Secrets approvals ("Secrets approvals"), so a phone whose computer offers none does not reach Resources.
-The kit's `PhoneResourcesTest` checks the summary against the computer's answers.
+Home and work refresh independently, with at most one follow-up waiting for either read.
+A lost connection clears both immediately, even if the reach label stays unchanged through a fast redial.
+The page checks age on reopen using elapsed time including deep sleep.
+Missing values never stand for zero, and a disabled report supplies no priority counts.
+The kit's `PhoneResourcesTest` checks the summary and the running session through a slow read, redial and reopen.
 
 ### Take over
 

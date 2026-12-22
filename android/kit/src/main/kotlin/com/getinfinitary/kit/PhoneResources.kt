@@ -3,7 +3,7 @@ package com.getinfinitary.kit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,9 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonArray
 import java.text.NumberFormat
 import kotlin.math.ceil
 
@@ -120,16 +119,18 @@ class PhoneResourceHold {
         val reading = home["reading"]
         val fresh = reading["status"].text == "fresh"
         val homeLeft = if (permission == true) remaining(if (fresh) reading["ageMs"].numeric else 0.0, homeAskedAt) else 0.0
-        val load = if (homeLeft > 0 && home["load"]["status"].text == "fresh") home["load"]["runs"].list else null
+        val load = if (homeLeft > 0 && home["load"]["status"].text == "fresh") {
+            (home["load"]["runs"] as? JsonArray)?.takeIf { runs -> runs.all { it["state"].text == "running" || it["state"].text == "waiting" } }
+        } else null
         rows += PhoneResourceSummary.Row(
             id = "",
             name = homeName,
             reading = when {
                 permission == false -> PhoneMessages.`resourceReportingPermissionOff`()
                 homeLeft > 0 && fresh -> measured(
-                    cpu = (1 - (reading["observation"]["cpu"]["idleFraction"].numeric ?: 1.0)) * 100,
+                    idle = reading["observation"]["cpu"]["idleFraction"].numeric,
                     used = reading["memoryUsedBytes"].numeric,
-                    total = reading["observation"]["memory"]["totalBytes"].numeric ?: 0.0,
+                    total = reading["observation"]["memory"]["totalBytes"].numeric,
                 )
                 else -> PhoneMessages.`resourceDashboardUnavailable`()
             },
@@ -140,24 +141,25 @@ class PhoneResourceHold {
             if (computer.id.isEmpty()) continue
             val entry = reports.firstOrNull { it["deviceId"].text == computer.id }
             val report = entry["report"]
-            val reportLeft = if (report["status"].text == "sampled") remaining(entry["reportAgeMs"].numeric, reportsAskedAt) else 0.0
+            val permitted = entry["enabled"].bool == true
+            val reportLeft = if (permitted && report["status"].text == "sampled") remaining(entry["reportAgeMs"].numeric, reportsAskedAt) else 0.0
             val counts = entry["priorities"]
-            val countsLeft = if (counts.isNull) 0.0 else remaining(entry["prioritiesAgeMs"].numeric, reportsAskedAt)
+            val countsLeft = if (!permitted || counts.isNull) 0.0 else remaining(entry["prioritiesAgeMs"].numeric, reportsAskedAt)
             rows += PhoneResourceSummary.Row(
                 id = computer.id,
                 name = computer.name,
                 reading = when {
                     entry["enabled"].bool == false -> PhoneMessages.`resourceReportingPermissionOff`()
                     reportLeft > 0 -> measured(
-                        cpu = (1 - (report["idleFraction"].numeric ?: 1.0)) * 100,
+                        idle = report["idleFraction"].numeric,
                         used = report["memoryUsedBytes"].numeric,
-                        total = report["memoryTotalBytes"].numeric ?: 0.0,
+                        total = report["memoryTotalBytes"].numeric,
                     )
                     else -> PhoneMessages.`resourceDashboardUnavailable`()
                 },
                 holds = null,
                 priorities = if (countsLeft > 0) {
-                    priorities(counts["running"].list.map { (it.numeric ?: 0.0).toInt() }, counts["waiting"].list.map { (it.numeric ?: 0.0).toInt() })
+                    priorities(buckets(counts["running"]), buckets(counts["waiting"]))
                 } else emptyList(),
             )
         }
@@ -173,26 +175,38 @@ class PhoneResourceHold {
             return if (reports.all { it["authorityRevision"].numeric == first }) first else null
         }
 
-        private fun measured(cpu: Double, used: Double?, total: Double): String =
-            if (used == null) PhoneMessages.`resourceDashboardMemoryUnknown`(amount(cpu))
-            else PhoneMessages.`resourceDashboardMeasured`(amount(cpu), amount(used / 1_000_000_000), amount(total / 1_000_000_000))
+        // Both bytes and counts are nonnegative safe integers on the wire.
+        private fun whole(value: Double?): Long? = value?.takeIf { it in 0.0..9_007_199_254_740_991.0 && it % 1.0 == 0.0 }?.toLong()
+
+        private fun measured(idle: Double?, used: Double?, total: Double?): String {
+            if (idle == null || idle !in 0.0..1.0) return PhoneMessages.`resourceDashboardUnavailable`()
+            val cpu = amount((1 - idle) * 100)
+            if (used == null || total == null || whole(used) == null || whole(total) == null || total <= 0 || used > total) {
+                return PhoneMessages.`resourceDashboardMemoryUnknown`(cpu)
+            }
+            return PhoneMessages.`resourceDashboardMeasured`(cpu, amount(used / 1_000_000_000), amount(total / 1_000_000_000))
+        }
+
+        private fun buckets(value: JsonElement?): List<Long>? = value.list.takeIf { it.size == 4 }
+            ?.map { whole(it.numeric) ?: return null }
 
         /** A declared run's priority counts by its state: urgent, high, normal and low, a run with none counted normal. */
-        private fun counts(runs: List<JsonElement>, state: String): List<Int> {
-            val counts = IntArray(4)
+        private fun counts(runs: List<JsonElement>, state: String): List<Long>? {
+            val counts = LongArray(4)
             for (run in runs) {
                 if (run["state"].text != state) continue
-                val priority = run["priority"].numeric?.toInt()?.takeIf { it in 0..3 } ?: 2
+                val priority = if (run["priority"] == null) 2 else whole(run["priority"].numeric)?.takeIf { it in 0..3 }?.toInt() ?: return null
                 counts[priority] += 1
             }
             return counts.toList()
         }
 
-        private fun priorities(running: List<Int>, waiting: List<Int>): List<String> {
+        private fun priorities(running: List<Long>?, waiting: List<Long>?): List<String> {
+            if (running == null || waiting == null) return emptyList()
             val labels = listOf(PhoneMessages.`uiTaskPriorityUrgent`(), PhoneMessages.`uiTaskPriorityHigh`(),
                 PhoneMessages.`uiTaskPriorityNormal`(), PhoneMessages.`uiTaskPriorityLow`())
-            fun line(state: String, counts: List<Int>): String {
-                val each = labels.mapIndexed { index, label -> "$label: ${count(counts.getOrElse(index) { 0 })}" }
+            fun line(state: String, counts: List<Long>): String {
+                val each = labels.mapIndexed { index, label -> "$label: ${count(counts[index])}" }
                 return "$state · ${PhoneMessages.`uiTaskFactsPriority`()}: ${each.joinToString(" · ")}"
             }
             return listOf(line(PhoneMessages.`crewSummaryRunning`(), running), line(PhoneMessages.`cardLastPartWaiting`(), waiting))
@@ -201,7 +215,7 @@ class PhoneResourceHold {
         private fun amount(value: Double): String =
             NumberFormat.getNumberInstance(PhoneFormats.locale).apply { maximumFractionDigits = 1 }.format(value)
 
-        private fun count(value: Int): String = NumberFormat.getIntegerInstance(PhoneFormats.locale).format(value)
+        private fun count(value: Number): String = NumberFormat.getIntegerInstance(PhoneFormats.locale).format(value)
     }
 }
 
@@ -211,91 +225,91 @@ class PhoneResourceHold {
  * computer's live word that a permission changed clears what it covered before anything is read again; leaving the
  * page, or the computer going out of reach, clears everything. Run `follow` on one thread, as the page's effect does.
  */
-class PhoneResources(private val session: PhoneSession) {
+class PhoneResources(private val session: PhoneSession, private val elapsedMs: () -> Long) {
     private val _summary = MutableStateFlow(PhoneResourceHold.waiting(session.mac.value.name))
     val summary: StateFlow<PhoneResourceSummary> = _summary.asStateFlow()
 
     private val hold = PhoneResourceHold()
-    private val origin = System.nanoTime()
     private var scope: CoroutineScope? = null
     private var expiry: Job? = null
-    private var readingHome = false
-    private var homeAgain = false
-    private var readingWork = false
-    private var workAgain = false
 
-    /** Reads until cancelled. The sample has no computer to read, so its page says the reading is unavailable. */
+    /** Reads until cancelled. Each reader coalesces ticks and live updates into one pending refresh. */
     suspend fun follow() {
         if (session.isSample || scope != null) return
         try {
             coroutineScope {
                 scope = this
-                session.onResourcesHeard = { channel, payload -> launch { heard(channel, payload) } }
+                val home = Channel<Unit>(Channel.CONFLATED)
+                val work = Channel<Unit>(Channel.CONFLATED)
+                fun refresh() {
+                    if (!session.resourcesInReach) return
+                    home.trySend(Unit)
+                    work.trySend(Unit)
+                }
+                session.onResourceContact = { connected ->
+                    if (connected) { render(); refresh() } else clear()
+                }
+                session.onResourcesHeard = { channel, payload ->
+                    if (session.resourcesInReach) {
+                        when (channel) {
+                            PhoneResourceContract.permissionLive -> payload.bool?.let {
+                                hold.heardPermission(it)
+                                home.trySend(Unit)
+                            }
+                            PhoneResourceContract.reportsLive -> {
+                                hold.heardReports(payload)
+                                work.trySend(Unit)
+                            }
+                        }
+                        render()
+                    }
+                }
+                launch { for (tick in home) if (session.resourcesInReach) readHome() }
+                launch { for (tick in work) if (session.resourcesInReach) readWork() }
                 while (isActive) {
-                    val home = launch { readHome() }
-                    val work = launch { readWork() }
-                    home.join(); work.join()
+                    refresh()
                     delay(PhoneResourceContract.refreshMs.toLong())
                 }
             }
         } finally {
-            withContext(NonCancellable) {
-                scope = null
-                session.onResourcesHeard = null
-                expiry?.cancel()
-                hold.clear()
-                _summary.value = PhoneResourceHold.waiting(session.mac.value.name)
-            }
+            scope = null
+            session.onResourceContact = null
+            session.onResourcesHeard = null
+            clear()
         }
     }
 
-    private suspend fun heard(channel: String, payload: JsonElement?) {
-        if (scope == null) return
-        if (channel == PhoneResourceContract.permissionLive) {
-            val enabled = (payload as? JsonPrimitive)?.bool ?: return
-            hold.heardPermission(enabled)
-            render()
-            readHome()
-        } else if (channel == PhoneResourceContract.reportsLive) {
-            hold.heardReports(payload)
-            render()
-            readWork()
-        }
+    private fun clear() {
+        expiry?.cancel()
+        expiry = null
+        hold.clear()
+        _summary.value = PhoneResourceHold.waiting(session.mac.value.name)
     }
 
     private suspend fun readHome() {
-        if (scope == null) return
-        if (readingHome) { homeAgain = true; return }
-        readingHome = true
         val generation = hold.homeGeneration
         val enabled = answer(PhoneRequest.`homeResourcePermission`).bool
+        if (generation != hold.homeGeneration) return
         hold.readPermission(enabled, generation)
-        if (enabled == true && scope != null && generation == hold.homeGeneration) {
+        if (enabled == true) {
             val asked = now()
             hold.readHome(answer(PhoneRequest.`homeResource`), asked, generation)
         }
-        readingHome = false
-        render()
-        if (homeAgain) { homeAgain = false; readHome() }
+        if (generation == hold.homeGeneration) render()
     }
 
     private suspend fun readWork() {
-        if (scope == null) return
-        if (readingWork) { workAgain = true; return }
-        readingWork = true
         val generation = hold.workGeneration
         val asked = now()
         hold.readReports(answer(PhoneRequest.`privateResources`), asked, generation)
-        readingWork = false
-        render()
-        if (workAgain) { workAgain = false; readWork() }
+        if (generation == hold.workGeneration) render()
     }
 
     /** The computer's answer, or null when it could not be read; leaving the page still stops the read. */
     private suspend fun answer(channel: PhoneRequest): JsonElement? =
         try { session.ask(channel) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
 
-    private fun now(): Double = (System.nanoTime() - origin) / 1_000_000.0
+    private fun now(): Double = elapsedMs().toDouble()
 
     private fun render() {
         val shown = hold.summary(session.mac.value.name, session.computers.value, now())

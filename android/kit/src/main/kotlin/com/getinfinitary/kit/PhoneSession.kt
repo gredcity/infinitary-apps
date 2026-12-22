@@ -106,6 +106,9 @@ class PhoneSession(
     var onRemoved: (() -> Unit)? = null
     /** Called when the computer says its Secrets changed (`inf:secrets:changed`) and each time it comes back in reach. */
     var onSecretsChanged: (() -> Unit)? = null
+    // A brief redial need not change the patient reach label, but invalidates every private read.
+    internal val resourcesInReach: Boolean get() = contact == PhoneReach.InReach
+    internal var onResourceContact: ((Boolean) -> Unit)? = null
     /** Called with each live word on Resources' permission and reports channels (`PhoneResourceContract`). */
     var onResourcesHeard: ((String, JsonElement?) -> Unit)? = null
     private val _homeLost = MutableStateFlow(false)
@@ -483,6 +486,7 @@ class PhoneSession(
         awayEnd?.cancel(); awayEnd = null
         awayHeld = false
         if (removed) return
+        if (resourcesInReach) onResourceContact?.invoke(true) // Recheck age on a kept connection after sleep.
         if (loop != null) { lookAgain(); return }
         generation += 1
         val current = generation
@@ -738,6 +742,7 @@ class PhoneSession(
     private fun setContact(value: PhoneReach) {
         val was = contact
         contact = value
+        if (value != was && (resourcesInReach || was == PhoneReach.InReach)) onResourceContact?.invoke(resourcesInReach)
         if (value == PhoneReach.InReach || value == PhoneReach.Removed) _homeLost.value = false
         refreshChangesOff()
         settleReach()
