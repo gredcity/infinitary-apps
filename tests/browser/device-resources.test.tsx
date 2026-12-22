@@ -197,8 +197,22 @@ test("SCR-50 shows known capacity once for each verified physical computer", asy
     "inf:devices:home-resource-permission": true,
     "inf:devices:home-resource": { reading: home.reading },
     "inf:devices:private-resources": [
-      { deviceId: "work", enabled: true, physicalGroup: 2, sameAsHome: false, report },
-      { deviceId: "work-user", enabled: true, physicalGroup: 2, sameAsHome: false, report },
+      {
+        deviceId: "work",
+        enabled: true,
+        physicalGroup: 2,
+        sameAsHome: false,
+        report,
+        reportAgeMs: 0,
+      },
+      {
+        deviceId: "work-user",
+        enabled: true,
+        physicalGroup: 2,
+        sameAsHome: false,
+        report,
+        reportAgeMs: 0,
+      },
     ],
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
@@ -260,6 +274,8 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
     {
       deviceId: "workstation",
       enabled: true,
+      reportAgeMs: 0,
+      prioritiesAgeMs: 0,
       priorities: [1, 0, 0, 1] as [number, number, number, number],
       report: {
         status: "sampled" as const,
@@ -298,11 +314,158 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
   }
 });
 
+test("SCR-50 expires work priorities and capacity while the next read stalls", async () => {
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:devices:private-resources": () => {
+      requests++;
+      if (requests > 1) return new Promise<never>(() => {});
+      return [
+        {
+          deviceId: "workstation",
+          enabled: true,
+          physicalGroup: 1,
+          reportAgeMs: 6_000,
+          prioritiesAgeMs: 8_500,
+          priorities: [1, 0, 0, 1] as [number, number, number, number],
+          report: {
+            status: "sampled" as const,
+            sampleMs: 250,
+            logicalCpus: 8,
+            idleFraction: 0.625,
+            memoryTotalBytes: 16000000000,
+            memoryUsedBytes: 6000000000,
+          },
+        },
+      ];
+    },
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("37.5% CPU");
+    expect(mount.textContent).toContain("Priority: Urgent: 1");
+    await expect
+      .poll(() => mount.textContent, { timeout: 3_000 })
+      .not.toContain("Priority: Urgent: 1");
+    expect(mount.textContent).toContain("37.5% CPU");
+    await expect.poll(() => requests, { timeout: 3_000 }).toBeGreaterThan(1);
+    await expect.poll(() => mount.textContent, { timeout: 5_000 }).not.toContain("37.5% CPU");
+    expect(mount.textContent).not.toContain("8 logical CPUs");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 withholds a work report delivered at its freshness boundary", async () => {
+  const realNow = Date.now.bind(Date);
+  let offset = 0;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => realNow() + offset);
+  let deliver!: (
+    value: {
+      deviceId: string;
+      reportAgeMs: number;
+      report: {
+        status: "sampled";
+        sampleMs: number;
+        logicalCpus: number;
+        idleFraction: number;
+        memoryTotalBytes: number;
+      };
+    }[],
+  ) => void;
+  const held = new Promise<Parameters<typeof deliver>[0]>((resolve) => {
+    deliver = resolve;
+  });
+  const bridge = fakeBridge({ "inf:devices:private-resources": () => held });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => bridge.requests("inf:devices:private-resources").length).toBe(1);
+    offset = 1_000;
+    deliver([
+      {
+        deviceId: "workstation",
+        reportAgeMs: 9_000,
+        report: {
+          status: "sampled",
+          sampleMs: 250,
+          logicalCpus: 8,
+          idleFraction: 0.625,
+          memoryTotalBytes: 16000000000,
+        },
+      },
+    ]);
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    expect(mount.textContent).not.toContain("37.5% CPU");
+    expect(mount.textContent).toContain("Workstation · Reading unavailable");
+  } finally {
+    clock.mockRestore();
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 withholds measurements from a work report without observation ages", async () => {
+  const bridge = fakeBridge({
+    "inf:devices:private-resources": [
+      {
+        deviceId: "workstation",
+        report: {
+          status: "sampled",
+          sampleMs: 250,
+          logicalCpus: 8,
+          idleFraction: 0.625,
+          memoryTotalBytes: 16000000000,
+        },
+      },
+    ],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => bridge.requests("inf:devices:private-resources").length).toBe(1);
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    expect(mount.textContent).toContain("Workstation · Reading unavailable");
+    expect(mount.textContent).not.toContain("37.5% CPU");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
 test("SCR-50 clears a work reading when its private report cannot be refreshed", async () => {
   const bridge = fakeBridge({
     "inf:devices:private-resources": [
       {
         deviceId: "workstation",
+        reportAgeMs: 0,
         report: {
           status: "sampled",
           sampleMs: 250,

@@ -10,6 +10,7 @@ import {
 } from "@shared/resources";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
+import { privateResourceFreshness } from "./privateResourceFreshness";
 import { SectionLabel } from "./settingRows";
 import { TailnetInventoryPanel } from "./TailnetInventoryPanel";
 
@@ -142,24 +143,48 @@ export function DeviceResources({
   useEffect(() => {
     let current = true;
     let generation = 0;
+    let displayed = 0;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
+    const clear = () => {
+      displayed++;
+      clearTimeout(expiry);
+      expiry = undefined;
+      setPrivateReports([]);
+    };
     const refresh = () => {
       const request = ++generation;
+      const wallStart = Date.now();
+      const clockStart = performance.now();
       void window.infinitary.devices
         .privateResources()
         .then((reports) => {
-          if (current && generation === request) setPrivateReports(reports);
+          if (!current || generation !== request) return;
+          const version = ++displayed;
+          clearTimeout(expiry);
+          const update = () => {
+            if (!current || displayed !== version) return;
+            const wall = Date.now() - wallStart;
+            const clock = performance.now() - clockStart;
+            const elapsed =
+              wall < 0 || clock < 0 ? Number.POSITIVE_INFINITY : Math.max(wall, clock);
+            const fresh = privateResourceFreshness(reports, elapsed);
+            setPrivateReports(fresh.reports);
+            expiry = fresh.next === undefined ? undefined : setTimeout(update, fresh.next);
+          };
+          update();
         })
         .catch(() => {
-          if (current && generation === request) setPrivateReports([]);
+          if (current && generation === request) clear();
         });
     };
-    const off = window.infinitary.devices.onPrivateResources((reports) => {
+    const off = window.infinitary.devices.onPrivateResources(() => {
       generation++;
-      setPrivateReports(reports);
+      clear();
+      refresh();
     });
     const offFirstMates = window.infinitary.devices.onFirstMates(() => {
       generation++;
-      setPrivateReports([]);
+      clear();
       refresh();
     });
     refresh();
@@ -167,6 +192,7 @@ export function DeviceResources({
     return () => {
       current = false;
       clearInterval(timer);
+      clearTimeout(expiry);
       off();
       offFirstMates();
     };

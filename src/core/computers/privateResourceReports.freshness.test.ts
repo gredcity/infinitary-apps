@@ -43,12 +43,18 @@ it("SCR-50 ages private measurements from request start and expires priorities i
     deliver(sampled);
     await measurement;
     await reports.refreshPriorities("work");
-    expect(reports.view()[0]).toMatchObject({ report: sampled, priorities: counts });
+    expect(reports.view()[0]).toMatchObject({
+      report: sampled,
+      reportAgeMs: 4_000,
+      priorities: counts,
+      prioritiesAgeMs: 0,
+    });
     changed.mockClear();
     await vi.advanceTimersByTimeAsync(6_000);
     expect(reports.view()[0]).toMatchObject({
       report: { status: "unavailable" },
       priorities: counts,
+      prioritiesAgeMs: 6_000,
     });
     expect(changed).toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(4_000);

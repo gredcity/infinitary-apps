@@ -142,9 +142,13 @@ it("sends the computers' readings outside the numbering, and none to a phone", a
 it("SCR-50 sends private resource updates live without replaying withdrawn readings", async () => {
   const at = await home();
   const grant = await at.join();
-  const listing = await connectClient(await at.join(), { changes: ["private-resource-reporting"] });
+  const listing = await connectClient(await at.join(), {
+    changes: ["private-resource-reporting", "private-resource-report-ages"],
+  });
   const older = await connectClient(await at.join(), { changes: [] });
-  const first = await connectClient(grant, { changes: ["private-resource-reporting"] });
+  const first = await connectClient(grant, {
+    changes: ["private-resource-reporting", "private-resource-report-ages"],
+  });
   changed(at.events);
   await first.push(() => true);
   const cursor = first.cursor();
@@ -172,7 +176,10 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
     { channel: "inf:devices:private-resources", payload: [] },
   ]);
   expect(older.lives).toEqual([]);
-  const back = await connectClient(grant, { changes: ["private-resource-reporting"], cursor });
+  const back = await connectClient(grant, {
+    changes: ["private-resource-reporting", "private-resource-report-ages"],
+    cursor,
+  });
   expect(back.welcome.catchUp).toBe("replay");
   expect(back.pushes.map((push) => push.channel)).toEqual(["inf:models:changed"]);
   expect(back.lives).toEqual([]);

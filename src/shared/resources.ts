@@ -43,6 +43,8 @@ export const privateResourceReportsSchema = z.array(
   z.strictObject({
     deviceId: z.string().min(1).max(128),
     report: privateResourceReportSchema,
+    reportAgeMs: z.number().nonnegative().optional(),
+    prioritiesAgeMs: z.number().nonnegative().optional(),
     enabled: z.boolean().optional(),
     physicalGroup: z.number().int().positive().optional(),
     sameAsHome: z.boolean().optional(),

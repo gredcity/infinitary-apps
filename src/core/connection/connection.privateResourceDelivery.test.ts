@@ -95,7 +95,7 @@ it.each([false, true])(
     });
     const view = await connectClient(grant, {
       open: async () => ws,
-      changes: ["private-resource-reporting"],
+      changes: ["private-resource-reporting", "private-resource-report-ages"],
     });
     const wire: string[] = [];
     const reader = new FramePartsReader();

@@ -161,7 +161,7 @@ export const asksLightBoard = (args: unknown): boolean =>
 
 /** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
 export const READINGS_CHANNEL = "inf:computers:resources";
-export const PRIVATE_REPORTING = contractChange("private-resource-reporting");
+export const PRIVATE_REPORTING_AGES = contractChange("private-resource-report-ages");
 export const PRIVATE_RESOURCE_SELECTION = contractChange("private-resource-selection");
 export const HOME_RESOURCE_PERMISSION = contractChange("home-resource-permission");
 

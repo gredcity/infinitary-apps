@@ -125,6 +125,8 @@ export class PrivateResourceReports {
   view(): {
     deviceId: string;
     report: Report;
+    reportAgeMs?: number;
+    prioritiesAgeMs?: number;
     enabled: boolean;
     physicalGroup?: number;
     sameAsHome?: boolean;
@@ -135,15 +137,21 @@ export class PrivateResourceReports {
     const home = groups[0]?.group;
     return entries.map(([deviceId, grant], index) => {
       const group = groups[index + 1]?.group;
-      const reading = this.priorities.get(deviceId);
-      const age = reading ? this.now() - reading.at : -1;
+      const reading = this.readings.get(deviceId);
+      const reportAge = reading ? this.now() - reading.at : -1;
+      const priorities = this.priorities.get(deviceId);
+      const priorityAge = priorities ? this.now() - priorities.at : -1;
+      const report = this.get(deviceId);
       return {
         deviceId,
-        report: this.get(deviceId),
+        report,
+        ...(report.status === "sampled" && reportAge >= 0 ? { reportAgeMs: reportAge } : {}),
         enabled: grant.enabled,
         ...(group ? { physicalGroup: group } : {}),
         ...(group && home ? { sameAsHome: group === home } : {}),
-        ...(reading && age >= 0 && age < RESOURCE_MAX_AGE_MS ? { priorities: reading.counts } : {}),
+        ...(priorities && priorityAge >= 0 && priorityAge < RESOURCE_MAX_AGE_MS
+          ? { priorities: priorities.counts, prioritiesAgeMs: priorityAge }
+          : {}),
       };
     });
   }
