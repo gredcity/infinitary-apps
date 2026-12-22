@@ -442,16 +442,18 @@ export function DeviceResources({
                       computer.name
                     )}
                     {" · "}
-                    {computer.id === ""
-                      ? homeWords
-                      : report?.status === "sampled"
-                        ? measurement(
-                            (1 - report.idleFraction) * 100,
-                            report.memoryUsedBytes,
-                            report.memoryTotalBytes,
-                          )
-                        : m.resourceDashboardUnavailable()}
-                    {gap && ` · ${gaps[gap]()}`}
+                    {gap === "off"
+                      ? gaps.off()
+                      : computer.id === ""
+                        ? homeWords
+                        : report?.status === "sampled"
+                          ? measurement(
+                              (1 - report.idleFraction) * 100,
+                              report.memoryUsedBytes,
+                              report.memoryTotalBytes,
+                            )
+                          : m.resourceDashboardUnavailable()}
+                    {gap && gap !== "off" && ` · ${gaps[gap]()}`}
                     {work?.details?.idle && ` · ${m.crewStateIdle()}`}
                     {at !== undefined && ` · ${age(at)}`}
                     {work && (
