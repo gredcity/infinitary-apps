@@ -1,4 +1,8 @@
-import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
+import {
+  RESOURCE_MAX_AGE_MS,
+  RESOURCE_READ_TIMEOUT_MS,
+  RESOURCE_REFRESH_MS,
+} from "@shared/resources";
 import { ResourceIdentities } from "../placed/resourceIdentities";
 import type { WorkDevices } from "../placed/workDevices";
 import { readPrivateResourceIdentity } from "./privateResourceIdentity";
@@ -31,6 +35,10 @@ export class PrivateResourceReports {
   private readonly identityRuns = new Map<string, IdentityRun>();
   private homeIdentityRun: { at: number; pending: boolean } | undefined;
   private readonly listeners = new Set<() => void>();
+  private disposed = false;
+  private lastRefresh: number | undefined;
+  private lastNotice: number | undefined;
+  private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly stop: () => void;
 
   constructor(
@@ -43,6 +51,10 @@ export class PrivateResourceReports {
   }
 
   private notify(): void {
+    if (this.disposed) return;
+    if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    this.noticeTimer = undefined;
+    this.lastNotice = this.now();
     for (const listener of this.listeners) {
       try {
         listener();
@@ -50,6 +62,22 @@ export class PrivateResourceReports {
         // A failed view must not prevent other views from clearing a withdrawn report.
       }
     }
+  }
+
+  private notifyUpdate(): void {
+    if (this.disposed) return;
+    const elapsed =
+      this.lastNotice === undefined ? RESOURCE_REFRESH_MS : this.now() - this.lastNotice;
+    if (elapsed < 0 || elapsed >= RESOURCE_REFRESH_MS) {
+      this.notify();
+      return;
+    }
+    if (this.noticeTimer) return;
+    this.noticeTimer = setTimeout(() => {
+      this.noticeTimer = undefined;
+      this.notify();
+    }, RESOURCE_REFRESH_MS - elapsed);
+    this.noticeTimer.unref();
   }
 
   subscribe(listener: () => void): () => void {
@@ -130,7 +158,7 @@ export class PrivateResourceReports {
   async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {
     await this.identities.refresh("", this.homeAllowed(), true, read);
     this.authorityVersion++;
-    this.notify();
+    this.notifyUpdate();
   }
 
   async refreshIdentity(deviceId: string): Promise<void> {
@@ -144,7 +172,7 @@ export class PrivateResourceReports {
       return current() ? identity : null;
     });
     this.authorityVersion++;
-    this.notify();
+    this.notifyUpdate();
   }
 
   identityGroups(deviceIds: readonly string[]) {
@@ -152,7 +180,15 @@ export class PrivateResourceReports {
   }
 
   refreshAll(): void {
+    if (this.disposed) return;
     const now = this.now();
+    if (
+      this.lastRefresh !== undefined &&
+      now >= this.lastRefresh &&
+      now - this.lastRefresh < RESOURCE_REFRESH_MS
+    )
+      return;
+    this.lastRefresh = now;
     const due = (run: { at: number; pending: boolean } | undefined) =>
       !run || (!run.pending && (now < run.at || now - run.at >= IDENTITY_REFRESH_MS));
     if (this.readHomeIdentity && this.homeAllowed() && due(this.homeIdentityRun)) {
@@ -243,7 +279,7 @@ export class PrivateResourceReports {
         if (elapsed < 0 || elapsed >= RESOURCE_READ_TIMEOUT_MS) remove();
         else publish(value, started);
         this.authorityVersion++;
-        this.notify();
+        this.notifyUpdate();
       })
       .catch(() => {
         if (!timedOut && current()) {
@@ -306,7 +342,10 @@ export class PrivateResourceReports {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.authorityVersion++;
+    if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    this.noticeTimer = undefined;
     this.stop();
     this.identities.invalidate("");
     for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);
