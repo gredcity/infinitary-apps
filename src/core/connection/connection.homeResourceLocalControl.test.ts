@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { HOME } from "@shared/deviceNames";
 import type { DeviceGrant } from "@shared/devices";
 import { expect, it } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
@@ -35,7 +36,7 @@ it("SCR-50 permits home reporting changes through the local window door, not pai
     expect(await local.invoke("inf:devices:home-resource-permission", [])).toBe(true);
     await expect(
       paired.invoke("inf:devices:home-resource-permission:set", [false]),
-    ).rejects.toThrow("Only this computer");
+    ).rejects.toThrow(`answered only on ${HOME.the}`);
     expect(enabled).toBe(true);
     crew = true;
     await expect(local.invoke("inf:devices:home-resource-permission:set", [false])).rejects.toThrow(
