@@ -335,9 +335,9 @@ The file is read one sign-in at a time, so one record that does not fit costs on
 A file that is not a list of sign-ins is left as it is, and a sign-in made while it cannot be read is kept only for that run, so a later sign-in does not replace records this start could not see.
 Renewal runs through the `mcp-sign-in` broker inside Secrets with no card, as the sign-in's own use ("Keys"): before the access key runs out, and once when the server refuses a request; a renewal that hands a new lasting key replaces it in place.
 The server refusing the lasting key, or refusing a request again with a key just renewed, signs the row out: it shows "needs a sign-in again" with Sign in again on the row and in its menu (`inf:integrations:sign-in-again`), and a call answers that the captain signs in again in Settings.
-Signing in again keeps the action switches, ends Always allow on each action, and forgets the earlier sign-in once the new one is kept.
+Signing in again keeps the action switches, ends Always allow on each action, and forgets the earlier owned sign-in once the new one is kept.
 Sign in again pressed twice keeps the later press's sign-in: the earlier one, once its wait ended, takes back only its own keys and pending sign-in, never the later one's, however late its browser or its server answers.
-Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets them in Secrets either way.
+Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets its owned entries in Secrets either way; it neither claims nor deletes ownerless entries.
 
 ### An app of the person's own
 
@@ -458,7 +458,7 @@ The exchange follows the sign-in's cancel as a direct one does: a cancelled sign
 A sign-in whose wait ends after the exchange - Cancel, another sign-in or the 15-minute limit, while Gmail says whose account it is or as the earlier sign-in is let go - is not saved: it forgets its own key, asks Google to revoke only when no earlier sign-in stands, and leaves the earlier sign-in connected as it was; so does a failed one whose wait ends before the failure takes it.
 A sign-in takes its wait before it is saved, and a failed one before it undoes anything: from then on Cancel, another sign-in and the limit no longer end it, so a failed one leaves no sign-in, asks Google to revoke, and says why it failed.
 When Google names how long the lasting key of a sign-in made with an own client lasts (`refresh_token_expires_in`, as for a client in Testing), the sign-in records when it ends (`endsAt`); a sign-in made with the run's own client records none.
-A failed or replaced sign-in keeps the client; removing the row forgets it with the sign-in, after the revoke, both Secrets entries included.
+A failed or replaced sign-in keeps the client; removing the row forgets its owned client and sign-in Secrets entries after the revoke, without claiming or deleting ownerless entries.
 The broker declares the app's own sign-in, so every renewal, and the one that makes a key to revoke with at sign-out, runs without asking: signing in to Google in the app is the consent (INF-4096; the captain: "when the user sign-in to google in infinitary, that sign-in is already the consent").
 Who it is signed in as, what Google granted, when the access runs out, its health and its key's reference are `userData/integrations/google.json`, 0600 (`GoogleSignInStore`).
 An earlier version kept both keys in `userData/integrations/secrets/google/secrets.json`; at start, and again at the next use while Secrets is locked, the lasting key moves into Secrets and the file is removed (`MovedGoogleKeys`): the reference is written first, so an interrupted move repeats onto the same entry.
@@ -466,7 +466,7 @@ The access renews when it has less than one request's time left, and once more w
 Health is `unavailable` when Google cannot be reached or fails, or when Secrets is locked or unreadable.
 When a service answers 429, that service waits before its next request, and the others go on, since Google counts each service's daily requests apart (`waits.ts`): as long as Retry-After says; with none, until the next midnight Pacific time when the body names a daily limit (Gmail's `dailyLimitExceeded`, or a Google Cloud quota error whose limit is per day), since Google resets daily limits then; otherwise one minute, doubling on each refusal in a row up to an hour, until the service answers again.
 A request during the wait fails with the wait's words before it leaves, so a rule's look fails with them and tries again at its next look; the sign-in's health stays as it was.
-Removing the row asks Google to revoke the sign-in, as far as Google can be reached, and forgets it here and in Secrets either way; with no access key in memory, one renewal makes one to revoke with.
+Removing the row asks Google to revoke the sign-in, as far as Google can be reached, and forgets its owned entry here and in Secrets either way; with no access key in memory, one renewal makes one to revoke with.
 It also starts Delete Google content (`IntegrationsServiceOptions.deleteOutside`), since Google's [Workspace API user data and developer policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy) keeps no user data after the tool is disconnected; the row goes without waiting for a conversation in a turn, which is replaced once it pauses.
 
 Gmail's actions (`gmail.ts`) are `search_mail`, `read_message` and `save_attachment`, which read, `label_message` (removing INBOX archives) and `draft_message`, which change, and `send_message`, which sends; each action follows the per-action rule ("The rules").
