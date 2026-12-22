@@ -352,6 +352,7 @@ test("SCR-50 expires work priorities and capacity while the next read stalls", a
     );
     await expect.poll(() => mount.textContent).toContain("37.5% CPU");
     expect(mount.textContent).toContain("Priority: Urgent: 1");
+    expect(mount.textContent).toContain("Known reporting capacity: 8 logical CPUs · 16 GB memory");
     await expect
       .poll(() => mount.textContent, { timeout: 3_000 })
       .not.toContain("Priority: Urgent: 1");

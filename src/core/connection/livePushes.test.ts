@@ -146,6 +146,9 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
     changes: ["private-resource-reporting", "private-resource-report-ages"],
   });
   const older = await connectClient(await at.join(), { changes: [] });
+  const withoutAges = await connectClient(await at.join(), {
+    changes: ["private-resource-reporting"],
+  });
   const first = await connectClient(grant, {
     changes: ["private-resource-reporting", "private-resource-report-ages"],
   });
@@ -171,6 +174,8 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
   changed(at.events);
   await listing.push((push) => push.seq === cursor.seq + 1);
   await older.push((push) => push.seq === cursor.seq + 1);
+  await withoutAges.push((push) => push.seq === cursor.seq + 1);
+  expect(withoutAges.lives).toEqual([]);
   expect(listing.lives).toEqual([
     { channel: "inf:devices:private-resources", payload: report },
     { channel: "inf:devices:private-resources", payload: [] },
