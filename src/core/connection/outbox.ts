@@ -198,7 +198,7 @@ export class Outbox {
 
   currentLive(key: string, read: () => string): void {
     if (this.queue.some((frame) => !frame.begun && frame.currentLive?.key === key)) return;
-    this.write(read(), false, undefined, "live", undefined, { key, read });
+    this.write("", false, undefined, "live", undefined, { key, read });
   }
 
   /** Sends an order that joined through `whenClear`, its bytes counted in `waitingOrder` too. */
@@ -304,9 +304,10 @@ export class Outbox {
    */
   private place(frame: Frame): void {
     const ahead =
-      typeof frame.about === "object" ||
-      frame.about === "live" ||
-      (frame.about === "result" && !frame.long);
+      !frame.currentLive &&
+      (typeof frame.about === "object" ||
+        frame.about === "live" ||
+        (frame.about === "result" && !frame.long));
     let at = this.queue.length;
     if (ahead)
       while (at > 0) {

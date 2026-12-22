@@ -98,6 +98,35 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it("SCR-50 keeps a growing private update behind an earlier long reply and ahead of later traffic", () => {
+    const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+    const blocker = "b".repeat(128);
+    const earlier = "e".repeat(256);
+    const later = "later";
+    let current = "small";
+    let reads = 0;
+    let drained: boolean | undefined;
+    out.send(blocker);
+    out.send(earlier, undefined, "result");
+    out.currentLive("private", () => {
+      reads++;
+      return current;
+    });
+    out.send(later, undefined, "result");
+    current = "p".repeat(384);
+    out.currentLive("private", () => {
+      reads++;
+      return current;
+    });
+    out.whenAnswered((answered) => {
+      drained = answered;
+    });
+    expect(reads).toBe(0);
+    socket.answerAll();
+    expect(framesRead(socket, false)).toEqual([blocker, earlier, current, later]);
+    expect(reads).toBe(1);
+    expect(drained).toBe(true);
+  });
   it("writes a long frame in pieces of whole characters, the last finishing it and hearing it went", () => {
     const { socket, out } = outbox({ pieceBytes: 8, aheadTrips: 2 });
     const text = "harbour € tide 😀 pilot é ".repeat(20);
