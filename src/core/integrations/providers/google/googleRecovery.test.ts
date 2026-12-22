@@ -235,11 +235,23 @@ describe("Google earlier-key recovery", () => {
         return stored;
       });
       cleanup.push(() => keep.mockRestore());
+      let cleanupFinished!: () => void;
+      const cleaned = new Promise<void>((resolve) => {
+        cleanupFinished = resolve;
+      });
+      const originalForget = keys.keys.forgetHidden;
+      const forget = vi.spyOn(keys.keys, "forgetHidden").mockImplementation(async (...args) => {
+        const result = await originalForget.apply(keys.keys, args);
+        cleanupFinished();
+        return result;
+      });
+      cleanup.push(() => forget.mockRestore());
       const moving = binding.moveKeys();
       await keeping;
       const store = new GoogleSignInStore(dir);
       if (change === "remove") {
         await integrations.remove("google");
+        await cleaned;
       } else {
         const record = store.read();
         if (!record) throw new Error("Missing earlier sign-in record");
@@ -255,6 +267,7 @@ describe("Google earlier-key recovery", () => {
       expect(stored).toBeTruthy();
       expect(store.read()).toEqual(expected);
       expect(renewals(google)).toHaveLength(0);
+      if (change === "remove") expect(await keys.entries()).toHaveLength(0);
       if (change === "replace")
         expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
     },
