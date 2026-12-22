@@ -18,7 +18,7 @@ import { startConnection } from "../../src/core/connection/connection";
 import { Computers, type DeviceUpdateEvent } from "../../src/core/devices/computers";
 import { DeviceUpdateNudge } from "../../src/core/devices/deviceUpdateNudge";
 import { DevicePairing } from "../../src/core/devices/pairing";
-import type { CoreDispatch } from "../../src/core/dispatcher";
+import type { CoreActor, CoreDispatch } from "../../src/core/dispatcher";
 import { CoreEventBus } from "../../src/core/events";
 import { type BackgroundContext, writeInstalled } from "../../src/core/helper/background";
 import { joinHome, keepApp } from "../../src/core/helper/join";
@@ -154,7 +154,16 @@ export async function world(
   if (deb && options.deb) writeFileSync(deb.path, options.deb.bytes);
   const listen = () =>
     startConnection({
-      dispatch: (async (channel: string) => {
+      dispatch: (async (channel: string, _args: unknown, actor?: CoreActor) => {
+        // A computer's resource-reporting permission, acknowledged once its work session is
+        // attached, as the real home's dispatcher does; an unacknowledged notice makes the
+        // helper reconnect, which these tests would count as extra connections.
+        if (
+          channel === "inf:work:resource-reporting" &&
+          actor?.kind === "device" &&
+          work.workSession(actor.deviceId)
+        )
+          return { ok: true };
         throw new Error(`Rejected ${channel}`);
       }) as CoreDispatch,
       events: new CoreEventBus(),
