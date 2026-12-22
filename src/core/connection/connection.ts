@@ -667,18 +667,26 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // pushes a dropped view's place out of the journal, and only to the views
     // that read them.
     const sendPrivateResourceUpdate = (client: Client, payload: unknown) => {
-      const authority = resourceAuthority("work");
       const channel = channelIn("inf:devices:private-resources", client.spelling);
-      send(client, JSON.stringify({ t: "live", channel, payload }), "live", () => {
-        if (resourceAuthority("work") === authority) return true;
-        if (options.privateResourceSnapshot) {
-          queueMicrotask(() => {
-            if (client.closing || !client.welcomed || client.role !== "view") return;
-            sendPrivateResourceUpdate(client, options.privateResourceSnapshot?.());
-          });
+      const snapshot = options.privateResourceSnapshot;
+      if (snapshot) {
+        if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
+        if (behind(client)) {
+          cut(client, CONNECTION_CLOSE.behind, "behind");
+          return;
         }
-        return false;
-      });
+        client.out.currentLive(channel, () =>
+          JSON.stringify({ t: "live", channel, payload: snapshot() }),
+        );
+        return;
+      }
+      const authority = resourceAuthority("work");
+      send(
+        client,
+        JSON.stringify({ t: "live", channel, payload }),
+        "live",
+        () => resourceAuthority("work") === authority,
+      );
     };
     const sendUnnumbered = (
       channel: string,

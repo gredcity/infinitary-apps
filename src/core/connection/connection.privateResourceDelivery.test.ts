@@ -1,10 +1,12 @@
 import { CONNECTION_PATH } from "@shared/connection";
+import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
 import type { PrivateResourceReportsView } from "@shared/resources";
 import { expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
 import { homeSocketUrl, pinnedSocket } from "../devices/dial";
+import type { CoreDispatch } from "../dispatcher";
 
 it("SCR-50 replaces a blocked withdrawal after another computer's reading changes authority", async () => {
   let revision = 1;
@@ -32,8 +34,25 @@ it("SCR-50 replaces a blocked withdrawal after another computer's reading change
       },
     },
   ];
+  const initial = structuredClone(snapshot);
+  let ordinaryRequested: () => void = () => {};
+  const ordinaryEntered = new Promise<void>((resolve) => {
+    ordinaryRequested = resolve;
+  });
+  const dispatch = (async () => {
+    ordinaryRequested();
+    return {
+      ok: true,
+      version: "9.9.9",
+      platform: "test-os",
+      protocolVersion: PROTOCOL_VERSION,
+      capabilities: [...HOME_CAPABILITIES],
+    };
+  }) as CoreDispatch;
   const at = await home({
     pieceBytes: 128,
+    aheadTrips: 0,
+    dispatch,
     resourceAuthority: () => String(revision),
     privateResourceSnapshot: () => snapshot,
   });
@@ -80,7 +99,24 @@ it("SCR-50 replaces a blocked withdrawal after another computer's reading change
     ];
     revision++;
     at.events.emit("inf:devices:private-resources", snapshot);
+    const ordinary = view.invoke("inf:app:healthcheck", []);
+    await ordinaryEntered;
+    snapshot = [
+      snapshot[0]!,
+      {
+        ...snapshot[1]!,
+        report: {
+          status: "sampled",
+          sampleMs: 250,
+          logicalCpus: 4,
+          idleFraction: 0.25,
+          memoryTotalBytes: 8589934592,
+        },
+      },
+    ];
     revision++;
+    at.events.emit("inf:devices:private-resources", snapshot);
+    at.events.emit("inf:devices:private-resources", snapshot);
     blocking = false;
     if (!held) throw new Error("The send window did not fill");
     ws.pong(held);
@@ -89,8 +125,8 @@ it("SCR-50 replaces a blocked withdrawal after another computer's reading change
         view.lives.some((live) => JSON.stringify(live.payload) === JSON.stringify(snapshot)),
       )
       .toBe(true);
-    expect(view.lives.at(-1)?.payload).toEqual(snapshot);
-    expect((await view.invoke("inf:app:healthcheck", [])).ok).toBe(true);
+    expect(view.lives.map((live) => live.payload)).toEqual([initial, snapshot]);
+    expect((await ordinary).ok).toBe(true);
   } finally {
     await view.close();
   }

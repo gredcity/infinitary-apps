@@ -84,6 +84,7 @@ type Frame = {
   /** A piece of it was written, so the rest goes next and nothing comes between. */
   begun: boolean;
   beforeWrite?: () => boolean;
+  currentLive?: { key: string; read: () => string };
   about: FrameAbout | undefined;
   /** Its length in bytes, and whether that was more than one piece when it was sent. */
   bytes: number;
@@ -195,6 +196,11 @@ export class Outbox {
     this.write(text, false, done, "live");
   }
 
+  currentLive(key: string, read: () => string): void {
+    if (this.queue.some((frame) => !frame.begun && frame.currentLive?.key === key)) return;
+    this.write(read(), false, undefined, "live", undefined, { key, read });
+  }
+
   /** Sends an order that joined through `whenClear`, its bytes counted in `waitingOrder` too. */
   sendOrder(text: string, done?: (error?: Error) => void, beforeWrite?: () => boolean): void {
     this.write(text, true, done, undefined, beforeWrite);
@@ -239,6 +245,7 @@ export class Outbox {
     done?: (error?: Error) => void,
     about?: FrameAbout,
     beforeWrite?: () => boolean,
+    currentLive?: { key: string; read: () => string },
   ): void {
     if (this.ws.readyState !== WebSocket.OPEN || this.ended) {
       const error = this.ended
@@ -252,6 +259,7 @@ export class Outbox {
       pieces: this.piecesOf(data, order, done),
       begun: false,
       ...(beforeWrite ? { beforeWrite } : {}),
+      ...(currentLive ? { currentLive } : {}),
       about,
       bytes: data.length,
       long: data.length > this.pieceSize(),
@@ -464,6 +472,15 @@ export class Outbox {
     while (this.queue.length && this.unanswered < this.window) {
       if (this.ws.readyState !== WebSocket.OPEN) return;
       const frame = this.queue[0] as Frame;
+      if (!frame.begun && frame.currentLive) {
+        const data = Buffer.from(frame.currentLive.read(), "utf8");
+        for (const piece of frame.pieces) this.counted(piece, -1);
+        frame.pieces = this.piecesOf(data, false);
+        for (const piece of frame.pieces) this.counted(piece, 1);
+        frame.bytes = data.length;
+        frame.long = data.length > this.pieceSize();
+        delete frame.currentLive;
+      }
       if (!frame.begun && frame.beforeWrite && !frame.beforeWrite()) {
         this.queue.shift();
         for (const piece of frame.pieces) {
