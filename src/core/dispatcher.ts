@@ -116,6 +116,7 @@ export type CoreViewer = BrowserViewer & { localOwner?: OwnerConnection };
 
 /** A Crewmate tab read answered with the lines from the first one that moved (`crewmate-transcript-tails.md`). */
 const CREWMATE_TRANSCRIPT_TAILS = contractChange("crewmate-transcript-tails");
+const RESOURCE_DETAILS = contractChange("resource-coverage-details");
 const HOME_RESOURCE_PERMISSION = contractChange("home-resource-permission");
 
 /**
@@ -602,7 +603,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           ),
     "inf:devices:private-resources": () => {
       services.privateResourceReports.refreshAll();
-      return services.privateResourceReports.view();
+      return services.privateResourceReports.view(
+        !askedFromAView() || askingViewLists(RESOURCE_DETAILS) ? services.computerLoads : undefined,
+      );
     },
     "inf:computers:presence": () => computerPresenceOf(services.computers.list()),
 

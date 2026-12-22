@@ -12,14 +12,29 @@ export function privateResourceFreshness(reports: PrivateResourceReportsView, el
     return Math.max(0, RESOURCE_MAX_AGE_MS - age - elapsedMs);
   };
   const visible = reports.map((entry) => {
+    if (entry.enabled === false)
+      return {
+        deviceId: entry.deviceId,
+        enabled: false,
+        report: { status: "unavailable" as const },
+      };
     const reportRemaining = entry.report.status === "sampled" ? remaining(entry.reportAgeMs) : 0;
     const priorityRemaining = entry.priorities ? remaining(entry.prioritiesAgeMs) : 0;
-    for (const duration of [reportRemaining, priorityRemaining]) {
+    const loadRemaining = entry.enabled ? remaining(entry.details?.load?.ageMs) : 0;
+    for (const duration of [reportRemaining, priorityRemaining, loadRemaining]) {
       if (duration > 0) next = next === undefined ? duration : Math.min(next, duration);
     }
-    const { priorities, ...rest } = entry;
+    const { priorities, details, reportAgeMs, ...rest } = entry;
+    const { load, lastReportAgeMs } = details ?? {};
+    // A foreground recheck uses total elapsed time since dispatch, not time since
+    // the last recheck. Keep ages at dispatch to avoid counting transit twice.
+    const lastAge = lastReportAgeMs ?? reportAgeMs;
     return {
       ...rest,
+      ...(current && lastAge !== undefined ? { reportAgeMs: lastAge } : {}),
+      ...(details && entry.enabled && current
+        ? { details: { ...details, load: loadRemaining > 0 ? load : undefined } }
+        : {}),
       report: reportRemaining > 0 ? entry.report : { status: "unavailable" as const },
       ...(priorityRemaining > 0 && priorities ? { priorities } : {}),
     };

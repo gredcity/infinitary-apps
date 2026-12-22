@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DeviceResources } from "../../src/renderer/src/settings/DeviceResources";
 import { fakeBridge } from "./bridge";
-import { MINI, openDevices } from "./devicesTab";
+import { AIR, MINI, openDevices, STUDIO } from "./devicesTab";
 import { freshHome } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
@@ -666,9 +666,97 @@ test("SCR-50 identifies Tailscale control connection and each device's last obse
   }
 });
 
+test("SCR-50 shows synthetic inventory only when all connection states are known and current", async () => {
+  let status: "current" | "stale" | "error" = "current";
+  let unknown = 0;
+  const bridge = fakeBridge({
+    "inf:devices:private-resources": [],
+    "inf:tailnet:setup-status": { available: true, configured: true, enabled: true },
+    "inf:tailnet:inventory": () => ({
+      status,
+      total: 2,
+      online: 1,
+      unknown,
+      devices: [
+        { name: "Office", nodeId: "node-1", os: "linux", connectedToControl: true, lastSeen: null },
+        {
+          name: "Studio",
+          nodeId: "node-2",
+          os: "macOS",
+          connectedToControl: unknown ? null : false,
+          lastSeen: null,
+        },
+      ],
+    }),
+    "inf:devices:home-resource-permission": true,
+    "inf:devices:home-resource": {
+      reading: {
+        status: "fresh",
+        ageMs: 3000,
+        memoryUsedBytes: 8_000_000_000,
+        observation: {
+          status: "sampled",
+          epoch: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",
+          sequence: 1,
+          sampleMs: 250,
+          cpu: { logicalCpus: 8, idleFraction: 0.68 },
+          memory: { totalBytes: 16_000_000_000, freeBytes: 8_000_000_000 },
+        },
+      },
+      load: {
+        status: "fresh",
+        runs: ["3e62f8b0-271d-4b04-85d3-cb049fc2e519", "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64"].map(
+          (id, index) => ({
+            id,
+            taskId: `build-${index}`,
+            state: "running" as const,
+            ahead: 0,
+            demand: { cpu: 2, memoryBytes: 4294967296 },
+          }),
+        ),
+      },
+    },
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources computers={[{ id: "", name: "Office", selectable: false }]} />);
+    await expect.poll(() => mount.textContent).toContain("Tailscale: 1 of 2 connected");
+    expect(mount.textContent).toContain("Measured: 32% CPU · 8 / 16 GB memory");
+    expect(mount.textContent).toContain("Declared holds: 2");
+    expect(mount.textContent).toContain("Last report: 3 s ago");
+    expect(mount.textContent).toContain("Listed: 2");
+    expect(mount.textContent).toContain("Home and paired devices: 1 · Reporting: 1 · Gaps: 0");
+    expect(mount.textContent).toContain("Office · Connected to Tailscale control · Not matched");
+    unknown = 1;
+    bridge.answer("inf:devices:home-resource-permission", false);
+    bridge.push("inf:devices:home-resource-permission", false);
+    bridge.push("inf:tailnet:changed", null);
+    await expect
+      .poll(() => mount.textContent)
+      .toContain("Some Tailscale connection states are unknown.");
+    expect(mount.textContent).not.toContain("1 of 2 connected");
+    expect(mount.textContent).toContain("Reading unavailable");
+    expect(mount.textContent).not.toContain("Declared holds");
+    status = "stale";
+    unknown = 0;
+    bridge.push("inf:tailnet:changed", null);
+    await expect.poll(() => mount.textContent).toContain("Tailscale inventory is out of date.");
+    expect(mount.textContent).not.toContain("1 of 2 connected");
+    status = "error";
+    bridge.push("inf:tailnet:changed", null);
+    await expect.poll(() => mount.textContent).toContain("Tailscale inventory could not be read.");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
 test("SCR-50 includes the home and paired work computers in incomplete coverage", async () => {
   const bridge = fakeBridge(freshHome());
-  bridge.answer("inf:devices:list", [MINI]);
+  bridge.answer("inf:devices:list", [MINI, AIR, STUDIO]);
   await openSize();
   await openWindow(bridge);
   await openDevices();
@@ -677,48 +765,14 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
     .toContain("This computer");
   const resources = document.querySelector("[data-device-resources]");
   expect(resources?.textContent).toContain("Mac mini");
+  await expect
+    .poll(() => resources?.textContent)
+    .toContain("MacBook Air · Reading unavailable · Resource reporting is not available");
+  expect(resources?.textContent).toContain("Mac Studio · Reading unavailable · Out of reach");
+  expect(resources?.textContent).toContain("Mac mini · Reading unavailable · Older version");
+  expect(resources?.textContent).toContain("Home and paired devices: 4 · Reporting: 0 · Gaps: 4");
   expect(resources?.textContent).toContain(
     "Network coverage and combined capacity are incomplete.",
   );
   expect(resources?.textContent).toContain("Reading unavailable");
-});
-
-test("SCR-50 shows synthetic inventory only when all connection states are known and current", async () => {
-  const mount = document.createElement("div");
-  document.body.append(mount);
-  const root = createRoot(mount);
-  try {
-    root.render(
-      <DeviceResources
-        inventory={{ status: "current", total: 2, online: 1, unknown: 0 }}
-        reading={{
-          cpuPercent: 32,
-          memoryUsedBytes: 8_000_000_000,
-          memoryTotalBytes: 16_000_000_000,
-          holds: 2,
-        }}
-      />,
-    );
-    await expect.poll(() => mount.textContent).toContain("Tailscale: 1 of 2 connected");
-    expect(mount.textContent).toContain("Measured: 32% CPU · 8 / 16 GB memory");
-    expect(mount.textContent).toContain("Declared holds: 2");
-    root.render(
-      <DeviceResources inventory={{ status: "current", total: 2, online: 1, unknown: 1 }} />,
-    );
-    await expect
-      .poll(() => mount.textContent)
-      .toContain("Some Tailscale connection states are unknown.");
-    expect(mount.textContent).not.toContain("1 of 2 connected");
-    expect(mount.textContent).toContain("Reading unavailable");
-    root.render(
-      <DeviceResources inventory={{ status: "stale", total: 2, online: 1, unknown: 0 }} />,
-    );
-    await expect.poll(() => mount.textContent).toContain("Tailscale inventory is out of date.");
-    expect(mount.textContent).not.toContain("1 of 2 connected");
-    root.render(<DeviceResources inventory={{ status: "error" }} />);
-    await expect.poll(() => mount.textContent).toContain("Tailscale inventory could not be read.");
-  } finally {
-    root.unmount();
-    mount.remove();
-  }
 });

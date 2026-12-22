@@ -16397,6 +16397,148 @@
                 "running",
                 "waiting"
               ]
+            },
+            "details": {
+              "type": "object",
+              "properties": {
+                "lastReportAgeMs": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "idle": {
+                  "type": "boolean"
+                },
+                "missed": {
+                  "type": "boolean"
+                },
+                "failed": {
+                  "type": "boolean"
+                },
+                "load": {
+                  "type": "object",
+                  "properties": {
+                    "ageMs": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "demand": {
+                            "type": "object",
+                            "properties": {
+                              "cpu": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "memoryBytes": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "cpu",
+                              "memoryBytes"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "waiting",
+                              "running"
+                            ]
+                          },
+                          "ahead": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "line",
+                              "capacity",
+                              "pressure",
+                              "unavailable"
+                            ]
+                          },
+                          "free": {
+                            "type": "object",
+                            "properties": {
+                              "cpu": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "memoryBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "cpu",
+                              "memoryBytes"
+                            ]
+                          },
+                          "ageMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "runningMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "quietMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "processesLeft": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "taskId",
+                          "demand",
+                          "state",
+                          "ahead"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "ageMs",
+                    "runs"
+                  ]
+                }
+              },
+              "required": [
+                "idle",
+                "missed",
+                "failed"
+              ]
             }
           },
           "required": [
@@ -175260,6 +175402,148 @@
               "required": [
                 "running",
                 "waiting"
+              ]
+            },
+            "details": {
+              "type": "object",
+              "properties": {
+                "lastReportAgeMs": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "idle": {
+                  "type": "boolean"
+                },
+                "missed": {
+                  "type": "boolean"
+                },
+                "failed": {
+                  "type": "boolean"
+                },
+                "load": {
+                  "type": "object",
+                  "properties": {
+                    "ageMs": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "demand": {
+                            "type": "object",
+                            "properties": {
+                              "cpu": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "memoryBytes": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "cpu",
+                              "memoryBytes"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "waiting",
+                              "running"
+                            ]
+                          },
+                          "ahead": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "line",
+                              "capacity",
+                              "pressure",
+                              "unavailable"
+                            ]
+                          },
+                          "free": {
+                            "type": "object",
+                            "properties": {
+                              "cpu": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "memoryBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "cpu",
+                              "memoryBytes"
+                            ]
+                          },
+                          "ageMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "runningMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "quietMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "processesLeft": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "taskId",
+                          "demand",
+                          "state",
+                          "ahead"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "ageMs",
+                    "runs"
+                  ]
+                }
+              },
+              "required": [
+                "idle",
+                "missed",
+                "failed"
               ]
             }
           },

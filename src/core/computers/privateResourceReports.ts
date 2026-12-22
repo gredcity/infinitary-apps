@@ -1,8 +1,10 @@
 import {
+  type PrivateResourceReportsView,
   RESOURCE_MAX_AGE_MS,
   RESOURCE_READ_TIMEOUT_MS,
   RESOURCE_REFRESH_MS,
 } from "@shared/resources";
+import type { ComputerLoads } from "../placed/computerLoads";
 import { ResourceIdentities } from "../placed/resourceIdentities";
 import type { WorkDevices } from "../placed/workDevices";
 import { readPrivateResourceIdentity } from "./privateResourceIdentity";
@@ -11,7 +13,15 @@ import { readPrivateResources } from "./privateResourceReader";
 
 type Work = Pick<WorkDevices, "workSession" | "onWorkSession" | "ask">;
 type Report = Awaited<ReturnType<typeof readPrivateResources>>;
-type Grant = { session: symbol; revision: string; enabled: boolean };
+type Grant = {
+  session: symbol;
+  revision: string;
+  enabled: boolean;
+  since: number;
+  last?: { at: number; clockAt: number; idle: boolean };
+  missed: number;
+  failed: boolean;
+};
 type IdentityRun = { grant: Grant; at: number; pending: boolean };
 type PendingRead = { grant: Grant; result: Promise<void>; cancel: () => void };
 type Priorities = NonNullable<Awaited<ReturnType<typeof readPrivateResourcePriorities>>>;
@@ -54,7 +64,7 @@ export class PrivateResourceReports {
   ) {
     this.stop = work.onWorkSession((deviceId) => this.clear(deviceId));
     this.stopFeed = onSample(() => this.refreshAll());
-    this.idleTimer = setInterval(() => this.refreshAll(), IDLE_REFRESH_MS);
+    this.idleTimer = setInterval(() => this.refreshAll(true), IDLE_REFRESH_MS);
     this.idleTimer.unref();
   }
 
@@ -125,7 +135,14 @@ export class PrivateResourceReports {
     this.cancelPending(deviceId);
     this.removeReading(deviceId);
     this.removePriorities(deviceId);
-    this.grants.set(deviceId, { session: session.generation, enabled, revision });
+    this.grants.set(deviceId, {
+      session: session.generation,
+      enabled,
+      revision,
+      since: this.elapsedNow(),
+      missed: 0,
+      failed: false,
+    });
     this.notify();
     return true;
   }
@@ -144,17 +161,7 @@ export class PrivateResourceReports {
       : { status: "unavailable" };
   }
 
-  view(): {
-    deviceId: string;
-    report: Report;
-    reportAgeMs?: number;
-    prioritiesAgeMs?: number;
-    authorityRevision: number;
-    enabled: boolean;
-    physicalGroup?: number;
-    sameAsHome?: boolean;
-    priorities?: Priorities;
-  }[] {
+  view(loads?: Pick<ComputerLoads, "currentRuns">): PrivateResourceReportsView {
     const entries = [...this.grants];
     const groups = this.identities.groups(["", ...entries.map(([id]) => id)]).groups;
     const home = groups[0]?.group;
@@ -165,12 +172,31 @@ export class PrivateResourceReports {
       const priorities = this.priorities.get(deviceId);
       const priorityAge = priorities ? this.age(priorities.at, priorities.clockAt) : -1;
       const report = this.get(deviceId);
+      // Keep the time of the last success, not its measurements. The grant owns
+      // this history, so replacement and disconnect forget it with the grant.
+      const lastAge = grant.last ? this.age(grant.last.at, grant.last.clockAt) : undefined;
+      const detailsAllowed =
+        loads && grant.enabled && this.work.workSession(deviceId)?.generation === grant.session;
+      const load = detailsAllowed ? loads.currentRuns(deviceId, grant.since) : undefined;
       return {
         deviceId,
         report,
         authorityRevision: this.grantVersion,
         ...(report.status === "sampled" && reportAge >= 0 ? { reportAgeMs: reportAge } : {}),
         enabled: grant.enabled,
+        ...(detailsAllowed
+          ? {
+              details: {
+                ...(lastAge !== undefined && Number.isFinite(lastAge)
+                  ? { lastReportAgeMs: lastAge }
+                  : {}),
+                idle: grant.last?.idle ?? false,
+                missed: grant.missed >= 2,
+                failed: grant.failed,
+                ...(load ? { load } : {}),
+              },
+            }
+          : {}),
         ...(group ? { physicalGroup: group } : {}),
         ...(group && home ? { sameAsHome: group === home } : {}),
         ...(priorities && priorityAge >= 0 && priorityAge < RESOURCE_MAX_AGE_MS
@@ -209,7 +235,7 @@ export class PrivateResourceReports {
     return this.identities.groups(deviceIds);
   }
 
-  refreshAll(): void {
+  refreshAll(idle = false): void {
     if (this.disposed) return;
     const now = this.now();
     if (
@@ -229,7 +255,7 @@ export class PrivateResourceReports {
       });
     }
     for (const [deviceId, grant] of this.grants) {
-      void this.refresh(deviceId);
+      void this.refresh(deviceId, idle);
       if (!grant.enabled) continue;
       void this.refreshPriorities(deviceId);
       const previous = this.identityRuns.get(deviceId);
@@ -346,12 +372,23 @@ export class PrivateResourceReports {
     );
   }
 
-  refresh(deviceId: string): Promise<void> {
+  refresh(deviceId: string, idle = false): Promise<void> {
+    const grant = this.grants.get(deviceId);
+    if (!grant?.enabled) return Promise.resolve();
+    const failed = () => {
+      this.removeReading(deviceId);
+      grant.failed = true;
+      if (idle) grant.missed++;
+    };
     return this.boundedRead(
       deviceId,
       this.pending,
       () => readPrivateResources(this.work, deviceId),
       (report, at, clockAt) => {
+        if (report.status !== "sampled") return failed();
+        grant.last = { at, clockAt, idle };
+        grant.missed = 0;
+        grant.failed = false;
         this.removeReading(deviceId);
         const expiry = setTimeout(
           () => {
@@ -363,7 +400,7 @@ export class PrivateResourceReports {
         expiry.unref();
         this.readings.set(deviceId, { report, at, clockAt, expiry });
       },
-      () => this.removeReading(deviceId),
+      failed,
     );
   }
 

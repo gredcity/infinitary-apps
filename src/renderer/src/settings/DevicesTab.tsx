@@ -1368,13 +1368,15 @@ export function DevicesTabView(
   };
   const resourceComputers = [
     { id: "", name: home, selectable: false },
-    ...devices
-      .filter((device) => deviceRunsWork(device.kind))
-      .map((device) => ({
-        id: device.id,
-        name: wordedDeviceLabel(device),
-        selectable: !localUsers.includes(device),
-      })),
+    ...devices.map((device) => ({
+      unsupported: !deviceRunsWork(device.kind) || isPhone(device),
+      disconnected: device.inReach === false,
+      restricted: given.remoteOff === true || device.abilities?.work.on === false,
+      older: device.otherVersion?.than === "older",
+      id: device.id,
+      name: wordedDeviceLabel(device),
+      selectable: !localUsers.includes(device),
+    })),
   ];
   useEffect(() => {
     if (!question && trigger.current) {

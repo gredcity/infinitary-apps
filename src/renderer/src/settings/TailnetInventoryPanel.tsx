@@ -171,7 +171,10 @@ export function TailnetInventoryPanel() {
       )}
       {(inventory.status === "current" || inventory.status === "stale") && (
         <div>
-          <h4>{m.tailnetNetworkDevices()}</h4>
+          <h4>
+            {m.tailnetNetworkDevices()} ·{" "}
+            {m.resourceDashboardListed({ count: formatNumber(inventory.devices.length) })}
+          </h4>
           {inventory.namespace && (
             <p>{m.tailnetSelectedNetwork({ network: inventory.namespace })}</p>
           )}
@@ -180,6 +183,7 @@ export function TailnetInventoryPanel() {
             inventory.online !== undefined &&
             inventory.total !== undefined && (
               <p>
+                {m.settingsDevicesTailscaleTitle()}:{" "}
                 {m.tailnetControlCount({
                   count: formatNumber(inventory.online),
                   total: formatNumber(inventory.total),

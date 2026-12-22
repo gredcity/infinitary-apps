@@ -864,3 +864,28 @@ select.fm-runs-on {
 .fm-tailnet-inventory form > button {
   justify-self: start;
 }
+
+[data-device-resources] [data-resource-overview],
+.fm-resource-runs {
+  display: grid;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+[data-device-resources] [data-resource-overview] p {
+  margin: 0;
+}
+[data-device-resources] [data-pressure="critical"] {
+  color: var(--danger);
+}
+[data-device-resources] [data-pressure="warning"] {
+  color: var(--warn);
+}
+.fm-resource-runs > div {
+  border-inline-start: 1px solid var(--line-2);
+  padding-inline-start: var(--space-3);
+}
+.fm-resource-runs > div > div {
+  color: var(--fg-2);
+  font: var(--text-sm) var(--font-mono);
+}

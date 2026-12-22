@@ -4286,6 +4286,12 @@ resetKeysDetail	preset
 resetRunEnded		
 resetScreenKeeps		
 resetScreenKept		
+resourceDashboardAhead	count	
+resourceDashboardCapacity		
+resourceDashboardCoverage	gaps,listed,reporting	
+resourceDashboardCritical		
+resourceDashboardDeclared	cpu,memory	
+resourceDashboardFailed		
 resourceDashboardHolds	count	
 resourceDashboardHoldsStale		
 resourceDashboardHomePermission		
@@ -4294,11 +4300,19 @@ resourceDashboardInventoryError
 resourceDashboardInventoryStale		
 resourceDashboardInventoryUnknown		
 resourceDashboardKnownCapacity	cpu,memory	
+resourceDashboardLastReport	seconds	
+resourceDashboardListed	count	
 resourceDashboardMeasured	cpu,memory,total	
 resourceDashboardMemoryUnknown	cpu	
+resourceDashboardMissing		
 resourceDashboardNoMatches		
+resourceDashboardOlder		
 resourceDashboardPartial		
+resourceDashboardPending		
+resourceDashboardPressure		
+resourceDashboardRestricted		
 resourceDashboardSearch		
+resourceDashboardStale		
 resourceDashboardTitle		
 resourceDashboardUnavailable		
 resourceReportingChangeFailed		

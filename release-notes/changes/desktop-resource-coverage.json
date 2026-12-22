@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "desktop-resource-coverage",
+      "kind": "feature",
+      "area": "devices",
+      "title": "See which devices report resources and what is waiting",
+      "body": "Settings → Devices shows current reports, gaps and the age of the last report. See declared CPU and memory separately from measured use, and open a waiting task from its key. Tailscale inventory stays separate from the computers that report resources.",
+      "picture": {
+        "dark": "desktop-resource-coverage-dark.webp",
+        "light": "desktop-resource-coverage-light.webp",
+        "alt": "Resources showing reporting coverage, memory pressure and the processor and memory requests of a waiting task and a running task"
+      },
+      "noDocsSite": "No docs site page describes the Resources panel’s report counts or declared runs; the existing pairing and connection instructions do not change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

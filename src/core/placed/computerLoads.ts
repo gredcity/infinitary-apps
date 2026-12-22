@@ -36,7 +36,10 @@ export class ComputerLoads {
     }
   }
 
-  private readonly held = new Map<string, { snapshot: LoadSnapshot; at: number; known: boolean }>();
+  private readonly held = new Map<
+    string,
+    { snapshot: LoadSnapshot; at: number; wallAt: number; known: boolean }
+  >();
   private readonly generations = new Map<string, number>();
   private readonly unsubscribe: () => void;
   private readonly asking = new Map<string, Promise<unknown>>();
@@ -107,6 +110,19 @@ export class ComputerLoads {
       tasks: new Set(reading?.status === "fresh" ? reading.runs.map((run) => run.taskId) : []),
     });
     return reading;
+  }
+
+  /** Read only the existing work line, measured from dispatch, without starting a round. */
+  currentRuns(computerId: string, grantedAt: number) {
+    const held = this.held.get(computerId);
+    if (!held || held.at <= grantedAt || this.readNow(computerId)?.status !== "fresh")
+      return undefined;
+    const wall = Date.now() - held.wallAt;
+    if (wall < 0) return undefined;
+    const ageMs = Math.max(wall, this.now() - held.at);
+    return ageMs >= 0 && ageMs < RESOURCE_MAX_AGE_MS
+      ? { ageMs, runs: held.snapshot.runs }
+      : undefined;
   }
 
   private readNow(computerId: string | null): ComputerLoadReading | undefined {
@@ -210,6 +226,7 @@ export class ComputerLoads {
     const order = (this.sent.get(computerId) ?? 0) + 1;
     this.sent.set(computerId, order);
     const at = this.now();
+    const wallAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const priorities = this.prioritiesFor(computerId);
@@ -244,7 +261,7 @@ export class ComputerLoads {
       ]);
       return (this.options.step ?? unstepped)(
         "load-reading",
-        () => this.keep(computerId, raw, { generation, order, at }),
+        () => this.keep(computerId, raw, { generation, order, at, wallAt }),
         { tally: true },
       );
     } catch {
@@ -267,7 +284,12 @@ export class ComputerLoads {
   private keep(
     computerId: string,
     raw: unknown,
-    { generation, order, at }: { generation: number; order: number; at: number },
+    {
+      generation,
+      order,
+      at,
+      wallAt,
+    }: { generation: number; order: number; at: number; wallAt: number },
   ): boolean {
     if (this.stopped || generation !== (this.generations.get(computerId) ?? 0)) return false;
     if (order < (this.kept.get(computerId) ?? 0)) return true;
@@ -285,7 +307,7 @@ export class ComputerLoads {
     );
     const before = this.held.get(computerId);
     const known = this.now() - at <= RESOURCE_READ_TIMEOUT_MS;
-    this.held.set(computerId, { snapshot, at, known });
+    this.held.set(computerId, { snapshot, at, wallAt, known });
     this.projection?.delete(computerId);
     // A run's age and its line's free room move on every reading; only runs that moved change the presentation.
     if (before?.known !== known || loadRunsKey(before.snapshot.runs) !== loadRunsKey(snapshot.runs))

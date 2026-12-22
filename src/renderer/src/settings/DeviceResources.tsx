@@ -11,6 +11,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { privateResourceFreshness, resourceElapsed } from "./privateResourceFreshness";
+import { ResourceRunDetails } from "./ResourceRunDetails";
+import { type ResourceDevice, resourceCoverage } from "./resourceCoverage";
 import { SectionLabel } from "./settingRows";
 import { TailnetInventoryPanel } from "./TailnetInventoryPanel";
 
@@ -30,28 +32,48 @@ function onResourceForeground(check: () => void) {
   };
 }
 
-type InventoryView =
-  | { status: "unavailable" | "error" }
-  | { status: "current" | "stale"; total: number; online: number; unknown: number };
-
-type ReadingView = {
-  cpuPercent: number;
-  memoryUsedBytes?: number;
-  memoryTotalBytes: number;
-  holds: number;
+const amount = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });
+function measurement(
+  cpuPercent: number,
+  memoryUsedBytes: number | undefined,
+  memoryTotalBytes: number,
+) {
+  return memoryUsedBytes === undefined
+    ? m.resourceDashboardMemoryUnknown({ cpu: amount(cpuPercent) })
+    : m.resourceDashboardMeasured({
+        cpu: amount(cpuPercent),
+        memory: amount(memoryUsedBytes / 1_000_000_000),
+        total: amount(memoryTotalBytes / 1_000_000_000),
+      });
+}
+const gaps = {
+  off: m.resourceReportingPermissionOff,
+  disconnected: m.crewOutOfReach,
+  unsupported: m.resourceReportingUnavailable,
+  restricted: m.resourceDashboardRestricted,
+  older: m.resourceDashboardOlder,
+  missed: m.resourceDashboardMissing,
+  stale: m.resourceDashboardStale,
+  failed: m.resourceDashboardFailed,
+  pending: m.resourceDashboardPending,
 };
 
 export function DeviceResources({
-  inventory,
-  reading,
   computers = [],
   onSelect,
 }: {
-  inventory?: InventoryView;
-  reading?: ReadingView;
-  computers?: readonly { id: string; name: string; selectable: boolean }[];
+  computers?: readonly ResourceDevice[];
   onSelect?: (id: string) => void;
 }) {
+  const [homeEnabled, setHomeEnabled] = useState<boolean>();
+  const [failed, setFailed] = useState(false);
+  const [homeAt, setHomeAt] = useState<number>();
+  const [workAt, setWorkAt] = useState<number>();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const [query, setQuery] = useState("");
   const [privateReports, setPrivateReports] = useState<PrivateResourceReportsView>([]);
   const [homeResource, setHomeResource] = useState<HomeResource>();
@@ -64,6 +86,8 @@ export function DeviceResources({
     const epoch = homeEpoch.current;
     const isCurrent = () => current && homeEpoch.current === epoch;
     setHomeResource(undefined);
+    setHomeEnabled(undefined);
+    setHomeAt(undefined);
     let generation = 0;
     let pending = false;
     let requestedAgain = false;
@@ -92,18 +116,26 @@ export function DeviceResources({
         .then((value) => {
           if (!isCurrent() || generation !== requested) return;
           const age = value.reading.status === "fresh" ? value.reading.ageMs : 0;
+          const expire = () => {
+            clearHomeResource();
+            setHomeResource({ reading: { status: "unknown", reason: "stale" } });
+          };
           recheck = () => {
             const elapsed = resourceElapsed(Date.now() - wallStart, performance.now() - clockStart);
             const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
-            if (remaining <= 0) return clearHomeResource();
+            if (remaining <= 0) return expire();
             clearTimeout(expiry);
             setHomeResource(value);
-            expiry = setTimeout(clearHomeResource, remaining);
+            if (value.reading.status === "fresh") setHomeAt(Date.now() - age - elapsed);
+            expiry = setTimeout(expire, remaining);
           };
           recheck();
         })
         .catch(() => {
-          if (isCurrent() && generation === requested) clearHomeResource();
+          if (isCurrent() && generation === requested) {
+            clearHomeResource();
+            setHomeResource({ reading: { status: "unknown", reason: "unavailable" } });
+          }
         })
         .finally(() => {
           pending = false;
@@ -129,6 +161,8 @@ export function DeviceResources({
         .then((enabled) => {
           if (!isCurrent() || permissionEpoch !== requested) return;
           allowed = enabled;
+          setHomeEnabled(enabled);
+          if (!enabled) setHomeAt(undefined);
           if (enabled) read();
           else {
             generation++;
@@ -139,6 +173,8 @@ export function DeviceResources({
           if (isCurrent() && permissionEpoch === requested) {
             generation++;
             allowed = false;
+            setHomeEnabled(undefined);
+            setHomeAt(undefined);
             clearHomeResource();
           }
         });
@@ -148,6 +184,8 @@ export function DeviceResources({
       permissionEpoch++;
       generation++;
       allowed = enabled;
+      setHomeEnabled(enabled);
+      setHomeAt(undefined);
       clearHomeResource();
       setHomePermission((previous) => (previous?.available ? { ...previous, enabled } : previous));
       readPermission();
@@ -156,6 +194,8 @@ export function DeviceResources({
       if (!isCurrent()) return;
       generation++;
       allowed = false;
+      setHomeEnabled(undefined);
+      setHomeAt(undefined);
       clearHomeResource();
       readPermission();
     });
@@ -225,6 +265,8 @@ export function DeviceResources({
             const fresh = privateResourceFreshness(visible, elapsed);
             visible = fresh.reports;
             if (fresh.next === undefined) recheck = undefined;
+            setFailed(false);
+            setWorkAt(Number.isFinite(elapsed) ? Date.now() - elapsed : undefined);
             setPrivateReports(fresh.reports);
             expiry = fresh.next === undefined ? undefined : setTimeout(update, fresh.next);
           };
@@ -232,7 +274,10 @@ export function DeviceResources({
           update();
         })
         .catch(() => {
-          if (current && generation === request) clear();
+          if (current && generation === request) {
+            clear();
+            setFailed(true);
+          }
         })
         .finally(() => {
           pending = false;
@@ -272,23 +317,10 @@ export function DeviceResources({
       offFirstMates();
     };
   }, []);
-  const filtered = computers.filter((computer) =>
-    computer.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  const coverage = resourceCoverage(computers, homeResource, homeEnabled, privateReports, failed);
+  const filtered = coverage.rows.filter(({ device }) =>
+    device.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
-  const knownInventory =
-    inventory?.status === "current" && inventory.unknown === 0 ? inventory : null;
-  const amount = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });
-  const priorities = (counts: readonly number[]) =>
-    [
-      m.uiTaskPriorityUrgent(),
-      m.uiTaskPriorityHigh(),
-      m.uiTaskPriorityNormal(),
-      m.uiTaskPriorityLow(),
-    ]
-      .map((label, priority) => `${label}: ${formatNumber(counts[priority] ?? 0)}`)
-      .join(" · ");
-  const stateLabel = (state: "running" | "waiting") =>
-    state === "running" ? m.crewSummaryRunning() : m.cardLastPartWaiting();
   const homeName = computers.find((computer) => computer.id === "")?.name;
   const localReading = homeResource
     ? resourceDashboardReading({ computerId: null, label: "", ...homeResource })
@@ -296,13 +328,20 @@ export function DeviceResources({
   const knownCapacity = resourceKnownCapacity(
     homeResource,
     computers.map((computer) => computer.id),
-    privateReports,
+    coverage.rows.flatMap((row) => row.work ?? []),
   );
-  const summary =
-    reading ??
-    (localReading?.measured
-      ? { ...localReading.measured, holds: localReading.holds.length }
-      : undefined);
+  const summary = localReading?.measured;
+  const pressure =
+    homeResource?.reading.status === "fresh"
+      ? homeResource.reading.observation.memory.memoryPressure
+      : undefined;
+  const homeWords = summary
+    ? measurement(summary.cpuPercent, summary.memoryUsedBytes, summary.memoryTotalBytes)
+    : m.resourceDashboardUnavailable();
+  const age = (at: number) =>
+    m.resourceDashboardLastReport({
+      seconds: formatNumber(Math.max(0, Math.floor((Math.max(Date.now(), now) - at) / 1000))),
+    });
   return (
     <section data-device-resources="" aria-label={m.resourceDashboardTitle()}>
       <SectionLabel>{m.resourceDashboardTitle()}</SectionLabel>
@@ -319,6 +358,7 @@ export function DeviceResources({
             variant="secondary"
             onClick={() => {
               homeEpoch.current++;
+              setHomeAt(undefined);
               setHomeResource(undefined);
               void window.infinitary.homeResourcePermission
                 .set(!homePermission.enabled)
@@ -332,58 +372,47 @@ export function DeviceResources({
           </Button>
         </div>
       )}
-      <p>{m.resourceDashboardPartial()}</p>
-      {knownCapacity && (
-        <p>
-          {m.resourceDashboardKnownCapacity({
-            cpu: formatNumber(knownCapacity.logicalCpus),
-            memory: amount(knownCapacity.memoryTotalBytes / 1_000_000_000),
-          })}
-        </p>
-      )}
-      {inventory?.status === "error" && <p role="status">{m.resourceDashboardInventoryError()}</p>}
-      {inventory?.status === "stale" && <p role="status">{m.resourceDashboardInventoryStale()}</p>}
-      {inventory?.status === "current" && inventory.unknown > 0 && (
-        <p role="status">{m.resourceDashboardInventoryUnknown()}</p>
-      )}
-      {knownInventory && (
-        <p>
-          {m.settingsDevicesTailscaleTitle()}:{" "}
-          {m.tailnetControlCount({
-            count: formatNumber(knownInventory.online),
-            total: formatNumber(knownInventory.total),
-          })}
-        </p>
-      )}
-      {summary ? (
-        <>
+      <div data-resource-overview="">
+        <p>{m.resourceDashboardPartial()}</p>
+        {coverage.listed > 0 && (
           <p>
-            {summary.memoryUsedBytes === undefined
-              ? m.resourceDashboardMemoryUnknown({ cpu: amount(summary.cpuPercent) })
-              : m.resourceDashboardMeasured({
-                  cpu: amount(summary.cpuPercent),
-                  memory: amount(summary.memoryUsedBytes / 1_000_000_000),
-                  total: amount(summary.memoryTotalBytes / 1_000_000_000),
-                })}
+            {m.resourceDashboardCoverage({
+              listed: formatNumber(coverage.listed),
+              reporting: formatNumber(coverage.reporting),
+              gaps: formatNumber(coverage.gaps),
+            })}
           </p>
-          {reading || localReading?.holdsCurrent ? (
-            <p>{m.resourceDashboardHolds({ count: formatNumber(summary.holds) })}</p>
-          ) : null}
-        </>
-      ) : (
-        <p>{m.resourceDashboardUnavailable()}</p>
-      )}
-      {!summary && localReading?.holdsCurrent && (
-        <p>{m.resourceDashboardHolds({ count: formatNumber(localReading.holds.length) })}</p>
-      )}
-      {localReading?.priorities &&
-        (["running", "waiting"] as const).map((state) => (
-          <p key={state}>
-            {homeName ? `${homeName} · ` : null}
-            {stateLabel(state)} · {m.uiTaskFactsPriority()}:{" "}
-            {priorities(localReading.priorities?.[state] ?? [])}
+        )}
+        {knownCapacity && (
+          <p>
+            {m.resourceDashboardKnownCapacity({
+              cpu: formatNumber(knownCapacity.logicalCpus),
+              memory: amount(knownCapacity.memoryTotalBytes / 1_000_000_000),
+            })}
           </p>
-        ))}
+        )}
+        {pressure && pressure !== "normal" && (
+          <strong data-pressure={pressure}>
+            {pressure === "critical"
+              ? m.resourceDashboardCritical()
+              : m.resourceDashboardPressure()}
+          </strong>
+        )}
+        <p>
+          {homeName ? `${homeName} · ` : null}
+          {homeWords}
+          {homeAt !== undefined && ` · ${age(homeAt)}`}
+        </p>
+        {localReading?.holdsCurrent && (
+          <p>{m.resourceDashboardHolds({ count: formatNumber(localReading.holds.length) })}</p>
+        )}
+        {homeResource?.load?.status === "unknown" && <p>{m.resourceDashboardHoldsStale()}</p>}
+        <ResourceRunDetails
+          name={homeName}
+          priorities={localReading?.priorities}
+          runs={homeResource?.load?.status === "fresh" ? homeResource.load.runs : undefined}
+        />
+      </div>
       <TailnetInventoryPanel />
       {computers.length > 0 && (
         <>
@@ -395,11 +424,14 @@ export function DeviceResources({
           />
           {filtered.length ? (
             <ul>
-              {filtered.map((computer) => {
-                const privateReport = privateReports.find(
-                  (entry) => entry.deviceId === computer.id,
-                );
-                const report = privateReport?.report;
+              {filtered.map(({ device: computer, work, gap }) => {
+                const report = work?.report;
+                const at =
+                  computer.id === ""
+                    ? homeAt
+                    : workAt !== undefined && work?.reportAgeMs !== undefined
+                      ? workAt - work.reportAgeMs
+                      : undefined;
                 return (
                   <li key={computer.id}>
                     {onSelect && computer.selectable ? (
@@ -410,34 +442,24 @@ export function DeviceResources({
                       computer.name
                     )}
                     {" · "}
-                    {computer.id === "" && summary
-                      ? summary.memoryUsedBytes === undefined
-                        ? m.resourceDashboardMemoryUnknown({ cpu: amount(summary.cpuPercent) })
-                        : m.resourceDashboardMeasured({
-                            cpu: amount(summary.cpuPercent),
-                            memory: amount(summary.memoryUsedBytes / 1_000_000_000),
-                            total: amount(summary.memoryTotalBytes / 1_000_000_000),
-                          })
-                      : privateReport?.enabled === false
-                        ? m.resourceReportingPermissionOff()
-                        : report?.status === "sampled"
-                          ? report.memoryUsedBytes === undefined
-                            ? m.resourceDashboardMemoryUnknown({
-                                cpu: amount((1 - report.idleFraction) * 100),
-                              })
-                            : m.resourceDashboardMeasured({
-                                cpu: amount((1 - report.idleFraction) * 100),
-                                memory: amount(report.memoryUsedBytes / 1_000_000_000),
-                                total: amount(report.memoryTotalBytes / 1_000_000_000),
-                              })
-                          : m.resourceDashboardUnavailable()}
-                    {privateReport?.priorities &&
-                      (["running", "waiting"] as const).map((state) => (
-                        <div key={state}>
-                          {stateLabel(state)} · {m.uiTaskFactsPriority()}:{" "}
-                          {priorities(privateReport.priorities?.[state] ?? [])}
-                        </div>
-                      ))}
+                    {computer.id === ""
+                      ? homeWords
+                      : report?.status === "sampled"
+                        ? measurement(
+                            (1 - report.idleFraction) * 100,
+                            report.memoryUsedBytes,
+                            report.memoryTotalBytes,
+                          )
+                        : m.resourceDashboardUnavailable()}
+                    {gap && ` · ${gaps[gap]()}`}
+                    {work?.details?.idle && ` · ${m.crewStateIdle()}`}
+                    {at !== undefined && ` · ${age(at)}`}
+                    {work && (
+                      <ResourceRunDetails
+                        priorities={work.priorities}
+                        runs={work.details?.load?.runs}
+                      />
+                    )}
                   </li>
                 );
               })}

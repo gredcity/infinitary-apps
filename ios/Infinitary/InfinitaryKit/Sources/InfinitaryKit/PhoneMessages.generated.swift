@@ -4292,6 +4292,12 @@ public enum PhoneMessages {
     public static func `resetRunEnded`() -> String { PhoneWords.format("resetRunEnded", []) }
     public static func `resetScreenKeeps`() -> String { PhoneWords.format("resetScreenKeeps", []) }
     public static func `resetScreenKept`() -> String { PhoneWords.format("resetScreenKept", []) }
+    public static func `resourceDashboardAhead`(`count`: String) -> String { PhoneWords.format("resourceDashboardAhead", [`count`]) }
+    public static func `resourceDashboardCapacity`() -> String { PhoneWords.format("resourceDashboardCapacity", []) }
+    public static func `resourceDashboardCoverage`(`gaps`: String, `listed`: String, `reporting`: String) -> String { PhoneWords.format("resourceDashboardCoverage", [`gaps`, `listed`, `reporting`]) }
+    public static func `resourceDashboardCritical`() -> String { PhoneWords.format("resourceDashboardCritical", []) }
+    public static func `resourceDashboardDeclared`(`cpu`: String, `memory`: String) -> String { PhoneWords.format("resourceDashboardDeclared", [`cpu`, `memory`]) }
+    public static func `resourceDashboardFailed`() -> String { PhoneWords.format("resourceDashboardFailed", []) }
     public static func `resourceDashboardHolds`(`count`: String) -> String { PhoneWords.format("resourceDashboardHolds", [`count`]) }
     public static func `resourceDashboardHoldsStale`() -> String { PhoneWords.format("resourceDashboardHoldsStale", []) }
     public static func `resourceDashboardHomePermission`() -> String { PhoneWords.format("resourceDashboardHomePermission", []) }
@@ -4300,11 +4306,19 @@ public enum PhoneMessages {
     public static func `resourceDashboardInventoryStale`() -> String { PhoneWords.format("resourceDashboardInventoryStale", []) }
     public static func `resourceDashboardInventoryUnknown`() -> String { PhoneWords.format("resourceDashboardInventoryUnknown", []) }
     public static func `resourceDashboardKnownCapacity`(`cpu`: String, `memory`: String) -> String { PhoneWords.format("resourceDashboardKnownCapacity", [`cpu`, `memory`]) }
+    public static func `resourceDashboardLastReport`(`seconds`: String) -> String { PhoneWords.format("resourceDashboardLastReport", [`seconds`]) }
+    public static func `resourceDashboardListed`(`count`: String) -> String { PhoneWords.format("resourceDashboardListed", [`count`]) }
     public static func `resourceDashboardMeasured`(`cpu`: String, `memory`: String, `total`: String) -> String { PhoneWords.format("resourceDashboardMeasured", [`cpu`, `memory`, `total`]) }
     public static func `resourceDashboardMemoryUnknown`(`cpu`: String) -> String { PhoneWords.format("resourceDashboardMemoryUnknown", [`cpu`]) }
+    public static func `resourceDashboardMissing`() -> String { PhoneWords.format("resourceDashboardMissing", []) }
     public static func `resourceDashboardNoMatches`() -> String { PhoneWords.format("resourceDashboardNoMatches", []) }
+    public static func `resourceDashboardOlder`() -> String { PhoneWords.format("resourceDashboardOlder", []) }
     public static func `resourceDashboardPartial`() -> String { PhoneWords.format("resourceDashboardPartial", []) }
+    public static func `resourceDashboardPending`() -> String { PhoneWords.format("resourceDashboardPending", []) }
+    public static func `resourceDashboardPressure`() -> String { PhoneWords.format("resourceDashboardPressure", []) }
+    public static func `resourceDashboardRestricted`() -> String { PhoneWords.format("resourceDashboardRestricted", []) }
     public static func `resourceDashboardSearch`() -> String { PhoneWords.format("resourceDashboardSearch", []) }
+    public static func `resourceDashboardStale`() -> String { PhoneWords.format("resourceDashboardStale", []) }
     public static func `resourceDashboardTitle`() -> String { PhoneWords.format("resourceDashboardTitle", []) }
     public static func `resourceDashboardUnavailable`() -> String { PhoneWords.format("resourceDashboardUnavailable", []) }
     public static func `resourceReportingChangeFailed`() -> String { PhoneWords.format("resourceReportingChangeFailed", []) }
@@ -11937,6 +11951,12 @@ extension PhoneWords {
         "resetRunEnded": [],
         "resetScreenKeeps": [],
         "resetScreenKept": [],
+        "resourceDashboardAhead": ["count"],
+        "resourceDashboardCapacity": [],
+        "resourceDashboardCoverage": ["gaps", "listed", "reporting"],
+        "resourceDashboardCritical": [],
+        "resourceDashboardDeclared": ["cpu", "memory"],
+        "resourceDashboardFailed": [],
         "resourceDashboardHolds": ["count"],
         "resourceDashboardHoldsStale": [],
         "resourceDashboardHomePermission": [],
@@ -11945,11 +11965,19 @@ extension PhoneWords {
         "resourceDashboardInventoryStale": [],
         "resourceDashboardInventoryUnknown": [],
         "resourceDashboardKnownCapacity": ["cpu", "memory"],
+        "resourceDashboardLastReport": ["seconds"],
+        "resourceDashboardListed": ["count"],
         "resourceDashboardMeasured": ["cpu", "memory", "total"],
         "resourceDashboardMemoryUnknown": ["cpu"],
+        "resourceDashboardMissing": [],
         "resourceDashboardNoMatches": [],
+        "resourceDashboardOlder": [],
         "resourceDashboardPartial": [],
+        "resourceDashboardPending": [],
+        "resourceDashboardPressure": [],
+        "resourceDashboardRestricted": [],
         "resourceDashboardSearch": [],
+        "resourceDashboardStale": [],
         "resourceDashboardTitle": [],
         "resourceDashboardUnavailable": [],
         "resourceReportingChangeFailed": [],

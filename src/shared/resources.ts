@@ -3,7 +3,7 @@ import { diskObservationSchema, diskReceiptSchema, diskResourcesSchema } from ".
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
-import { computerLoadReadingSchema, loadOrders } from "./load";
+import { computerLoadReadingSchema, loadOrders, loadRunSchema } from "./load";
 import type { PanelComputerResourceReading, PanelComputerResources } from "./personal/contracts";
 
 /** Resource facts are observations, never a promise or an enforced process limit. */
@@ -53,6 +53,18 @@ export const privateResourceReportsSchema = z.array(
     physicalGroup: z.number().int().positive().optional(),
     sameAsHome: z.boolean().optional(),
     priorities: privateResourcePrioritiesSchema.optional(),
+    /** On a supporting view's read only, never on the live invalidation. */
+    details: z
+      .strictObject({
+        lastReportAgeMs: z.number().nonnegative().optional(),
+        idle: z.boolean(),
+        missed: z.boolean(),
+        failed: z.boolean(),
+        load: z
+          .object({ ageMs: z.number().nonnegative(), runs: z.array(loadRunSchema) })
+          .optional(),
+      })
+      .optional(),
   }),
 );
 export type PrivateResourceReportsView = z.infer<typeof privateResourceReportsSchema>;
