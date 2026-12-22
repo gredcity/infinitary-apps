@@ -49,6 +49,24 @@ it("SCR-50 counts verified physical systems once and excludes unknown capacity",
   });
 });
 
+it("SCR-50 counts a verified work-only group once without a home identity", () => {
+  const withoutHomeIdentity = (deviceId: string) => {
+    const { sameAsHome: _unknown, ...entry } = report(deviceId, 2, false, 4, 8 * 1024 ** 3);
+    return entry;
+  };
+  const reports = [withoutHomeIdentity("work"), withoutHomeIdentity("other-user")];
+  expect(resourceKnownCapacity(undefined, ["", "work", "other-user"], reports)).toEqual({
+    logicalCpus: 4,
+    memoryTotalBytes: 8 * 1024 ** 3,
+    partial: true,
+  });
+  expect(resourceKnownCapacity(home, ["", "work", "other-user"], reports)).toEqual({
+    logicalCpus: 8,
+    memoryTotalBytes: 16 * 1024 ** 3,
+    partial: true,
+  });
+});
+
 it("SCR-50 withholds conflicting physical-group readings rather than double counting", () => {
   const reports = [
     report("work", 2, false, 4, 8 * 1024 ** 3),

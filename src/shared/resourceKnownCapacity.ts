@@ -40,13 +40,13 @@ export function resourceKnownCapacity(
     if (
       !entry?.enabled ||
       !entry.physicalGroup ||
-      entry.sameAsHome === undefined ||
+      (observation !== undefined && entry.sameAsHome === undefined) ||
       conflicting.has(entry.physicalGroup)
     ) {
       partial = true;
       continue;
     }
-    const key = entry.sameAsHome ? "home" : `work:${entry.physicalGroup}`;
+    const key = observation && entry.sameAsHome ? "home" : `work:${entry.physicalGroup}`;
     add(
       key,
       entry.report.status === "sampled"

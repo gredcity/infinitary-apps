@@ -41,5 +41,13 @@ it("SCR-50 counts up to three reporting accounts on one physical computer once",
       memoryTotalBytes: 24 * 1024 ** 3,
       partial: false,
     });
+    const workOnly = current.map(({ sameAsHome: _unknown, ...entry }) => entry);
+    expect(
+      resourceKnownCapacity(undefined, ["", ...current.map((report) => report.deviceId)], workOnly),
+    ).toEqual({
+      logicalCpus: 4,
+      memoryTotalBytes: 8 * 1024 ** 3,
+      partial: true,
+    });
   }
 });
