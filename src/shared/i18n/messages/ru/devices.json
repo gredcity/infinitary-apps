@@ -369,6 +369,8 @@
   "devicesSourceTooOld": "На компьютере {device} слишком старый Infinitary, чтобы собрать код этого компьютера.",
   "devicesSourceTooOldNext": "Установите там новейший выпуск Infinitary, затем снова нажмите «Синхронизировать».",
   "devicesSourceWentBack": "Компьютер {device} вернулся к прежней копии, потому что его сборка кода этого компьютера не вышла на связь с этим компьютером вовремя.",
+  "devicesSshForwardFailed": "Не удалось перенаправить соединение Infinitary через {address}.",
+  "devicesSshForwardRetrying": "Этот компьютер повторит попытку после пробуждения и через каждые несколько минут.",
   "devicesTakesNoWork": "Компьютер {device} не берёт задачи. Включите для него «Может брать задачи» в разделе Настройки → Устройства.",
   "devicesTerminalControlOnly": "Из Infinitary здесь можно будет управлять старпомом, а {here} не будет брать работу.",
   "devicesTerminalJoinedControlOnly": "Подключено. {here} не берёт работу для {home}.",

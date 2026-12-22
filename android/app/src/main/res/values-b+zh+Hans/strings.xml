@@ -2020,6 +2020,8 @@
     <string name="devicesSourceTooOld">%1$s 上的 Infinitary 太旧，无法构建这台电脑的代码。</string>
     <string name="devicesSourceTooOldNext">请在那台电脑上安装最新的 Infinitary 版本，然后再次选择“对齐”。</string>
     <string name="devicesSourceWentBack">%1$s 已回到之前运行的副本，因为它用这台电脑的代码构建的版本没有及时连上这台电脑。</string>
+    <string name="devicesSshForwardFailed">无法通过 %1$s 转发 Infinitary 的连接。</string>
+    <string name="devicesSshForwardRetrying">此电脑会在唤醒时和每隔几分钟重试。</string>
     <string name="devicesTakesNoWork">%1$s 不接工作。请在设置 → 设备中为它打开“可以接工作”。</string>
     <string name="devicesTerminalControlOnly">它可以在 %1$s 上打开的 Infinitary 中控制你的大副，不接工作。</string>
     <string name="devicesTerminalJoinedControlOnly">已加入。%1$s 不为 %2$s 接工作。</string>

@@ -2020,6 +2020,8 @@
     <string name="devicesSourceTooOld">%1$s의 Infinitary가 너무 오래되어 이 컴퓨터의 코드를 빌드할 수 없어요.</string>
     <string name="devicesSourceTooOldNext">그곳에 최신 Infinitary 릴리스를 설치한 다음 맞추기를 다시 선택하세요.</string>
     <string name="devicesSourceWentBack">%1$s에서 이 컴퓨터의 코드로 만든 빌드가 제때 이 컴퓨터에 연결되지 않아, 이전에 쓰던 사본으로 돌아갔어요.</string>
+    <string name="devicesSshForwardFailed">Infinitary 연결을 %1$s을 통해 전달하지 못했습니다.</string>
+    <string name="devicesSshForwardRetrying">이 컴퓨터는 깨어날 때와 몇 분마다 다시 시도합니다.</string>
     <string name="devicesTakesNoWork">%1$s 컴퓨터는 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.</string>
     <string name="devicesTerminalControlOnly">%1$s에서 연 Infinitary에서 일등항해사를 조작할 수 있고, 작업은 맡지 않아요.</string>
     <string name="devicesTerminalJoinedControlOnly">참여했어요. %1$s은(는) %2$s의 작업을 맡지 않아요.</string>

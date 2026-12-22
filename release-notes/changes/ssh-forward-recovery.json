@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "ssh-forward-recovery",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Paired computers retry a failed SSH connection",
+      "body": "If an SSH forward fails for a paired computer, Infinitary tries again automatically and when this computer wakes. Devices explains that it is retrying, and Activity says when work reconnects.",
+      "noPicture": "The change is automatic recovery and the wording of an existing warning.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

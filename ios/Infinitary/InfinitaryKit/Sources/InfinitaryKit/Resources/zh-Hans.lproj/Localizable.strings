@@ -1792,6 +1792,8 @@
 "devicesSourceTooOld" = "%1$@ 上的 Infinitary 太旧，无法构建这台电脑的代码。";
 "devicesSourceTooOldNext" = "请在那台电脑上安装最新的 Infinitary 版本，然后再次选择“对齐”。";
 "devicesSourceWentBack" = "%1$@ 已回到之前运行的副本，因为它用这台电脑的代码构建的版本没有及时连上这台电脑。";
+"devicesSshForwardFailed" = "无法通过 %1$@ 转发 Infinitary 的连接。";
+"devicesSshForwardRetrying" = "此电脑会在唤醒时和每隔几分钟重试。";
 "devicesTakesNoWork" = "%1$@ 不接工作。请在设置 → 设备中为它打开“可以接工作”。";
 "devicesTerminalControlOnly" = "它可以在 %1$@ 上打开的 Infinitary 中控制你的大副，不接工作。";
 "devicesTerminalJoinedControlOnly" = "已加入。%1$@ 不为 %2$@ 接工作。";

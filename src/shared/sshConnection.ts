@@ -9,6 +9,7 @@ import {
   type SshStopReason,
   userDisplayName,
 } from "./devices";
+import * as m from "./i18n/messages.generated";
 
 /**
  * This Mac's own SSH connection to a computer it added by its address
@@ -223,10 +224,7 @@ export const sshConnectionWords = {
           `Open that app, and ${HERE.this} tries again when it wakes and every few minutes.`,
         ];
       case "forwarding-refused":
-        return [
-          `Remote Login on ${address} does not let Infinitary's connection through.`,
-          "Allow forwarding in its SSH settings, then try again.",
-        ];
+        return [m.devicesSshForwardFailed({ address }), m.devicesSshForwardRetrying()];
       case "not-set-up":
         return [`Infinitary is not set up on ${name} any more.`, "Remove it, then add it again."];
       // SSH checked it answers as the Mac this Mac reached before, so it is
