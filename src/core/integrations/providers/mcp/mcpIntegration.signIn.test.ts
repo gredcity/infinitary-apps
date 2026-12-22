@@ -129,7 +129,7 @@ describe("an MCP server that asks for a sign-in", () => {
   ])(
     "SCR-50 preserves connection settings when a $ownApp personal-app flag is saved",
     async ({ ownApp, guidance }) => {
-      const world = await signInWorld("modern");
+      const world = await signInWorld("modern", { clientAuth: "client_secret_post" });
       await world.add();
       await world.service.dispose();
       const store = new McpSignInStore(world.root);
