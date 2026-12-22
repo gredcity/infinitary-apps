@@ -6911,6 +6911,7 @@
 "tailnetSecretOperation" = "Exchange the read-only inventory client";
 "tailnetSecretReason" = "Use the dedicated Tailscale client to read the selected network.";
 "tailnetSecretResult" = "Inventory authorization";
+"tailnetSelectedNetwork" = "Selected network: %1$@";
 "tailnetSetupFailed" = "The change could not be completed. Check the client, permission, and system confirmation.";
 "tailnetSetupHelp" = "Use a dedicated client with only devices:core:read. Inventory does not grant reporting or access to devices.";
 "tailnetSetupTitle" = "Tailscale inventory";

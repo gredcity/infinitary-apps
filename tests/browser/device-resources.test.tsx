@@ -365,13 +365,16 @@ test("SCR-50 requires a separate inventory opt-in and clears the network list on
 
 test("SCR-50 identifies Tailscale control connection and each device's last observation", async () => {
   const seenAt = "2026-12-18T19:28:00Z";
+  let status: "current" | "stale" = "current";
+  let unknown = 1;
   const bridge = fakeBridge({
     "inf:tailnet:setup-status": () => ({ available: true, configured: true, enabled: true }),
     "inf:tailnet:inventory": () => ({
-      status: "current",
+      status,
+      namespace: "T1234CNTRL",
       total: 3,
       online: 1,
-      unknown: 1,
+      unknown,
       lastSuccess: 1797622200000,
       devices: [
         {
@@ -391,7 +394,7 @@ test("SCR-50 identifies Tailscale control connection and each device's last obse
         {
           nodeId: "node-3",
           name: "Travel tablet",
-          connectedToControl: null,
+          connectedToControl: unknown ? null : false,
           lastSeen: "invalid",
           os: null,
         },
@@ -405,15 +408,24 @@ test("SCR-50 identifies Tailscale control connection and each device's last obse
   try {
     root.render(<DeviceResources />);
     await expect.poll(() => mount.textContent).toContain("Studio laptop");
-    expect(mount.textContent).toContain("1 of 3 connected to Tailscale control");
+    expect(mount.textContent).toContain("Selected network: T1234CNTRL");
+    expect(mount.textContent).not.toContain("1 of 3 connected to Tailscale control");
+    expect(mount.textContent).toContain(
+      "Travel tablet · Connection unknown · Not matched to a paired computer · Last seen unavailable",
+    );
+    unknown = 0;
+    bridge.push("inf:tailnet:changed", null);
+    await expect.poll(() => mount.textContent).toContain("1 of 3 connected to Tailscale control");
+    status = "stale";
+    bridge.push("inf:tailnet:changed", null);
+    await expect
+      .poll(() => mount.textContent)
+      .not.toContain("1 of 3 connected to Tailscale control");
     expect(mount.textContent).toContain(
       `Studio laptop · Connected to Tailscale control · Not matched to a paired computer · Last seen: ${formatDateTime(Date.parse(seenAt))}`,
     );
     expect(mount.textContent).toContain(
       "Office desktop · Not connected to Tailscale control · Not matched to a paired computer · Last seen unavailable",
-    );
-    expect(mount.textContent).toContain(
-      "Travel tablet · Connection unknown · Not matched to a paired computer · Last seen unavailable",
     );
     await userEvent.fill(page.getByRole("textbox", { name: "Search network devices" }), "office");
     expect(mount.textContent).toContain("Office desktop");

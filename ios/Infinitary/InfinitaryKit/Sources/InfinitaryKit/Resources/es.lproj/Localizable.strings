@@ -6911,6 +6911,7 @@
 "tailnetSecretOperation" = "Intercambiar el cliente de inventario de solo lectura";
 "tailnetSecretReason" = "Usar el cliente dedicado de Tailscale para leer la red seleccionada.";
 "tailnetSecretResult" = "Autorización del inventario";
+"tailnetSelectedNetwork" = "Red seleccionada: %1$@";
 "tailnetSetupFailed" = "No se pudo completar el cambio. Revisa el cliente, el permiso y la confirmación del sistema.";
 "tailnetSetupHelp" = "Usa un cliente dedicado solo con devices:core:read. El inventario no concede acceso ni informes de dispositivos.";
 "tailnetSetupTitle" = "Inventario de Tailscale";

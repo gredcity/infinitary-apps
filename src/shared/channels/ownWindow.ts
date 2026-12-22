@@ -168,6 +168,7 @@ export const ownWindowChannels = {
     request: z.tuple([]),
     response: z.strictObject({
       status: z.enum(["unavailable", "error", "current", "stale"]),
+      namespace: z.string().optional(),
       total: z.number().int().nonnegative().optional(),
       online: z.number().int().nonnegative().optional(),
       unknown: z.number().int().nonnegative().optional(),

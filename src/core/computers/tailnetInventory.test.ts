@@ -128,6 +128,7 @@ it("SCR-50 keeps inventory scoped, distinguishes unknown connectivity, backs off
   expect(source.read).toHaveBeenCalledWith(alpha);
   expect(inventory.state()).toEqual({
     status: "current",
+    namespace: "example-tailnet",
     total: 3,
     online: 1,
     unknown: 1,
@@ -140,6 +141,7 @@ it("SCR-50 keeps inventory scoped, distinguishes unknown connectivity, backs off
   await inventory.refresh();
   expect(inventory.state()).toEqual({
     status: "stale",
+    namespace: "example-tailnet",
     total: 3,
     online: 1,
     unknown: 1,

@@ -43,6 +43,7 @@ export type InventoryState =
   | { status: "unavailable" }
   | {
       status: "current" | "stale";
+      namespace: string;
       total: number;
       online: number;
       unknown: number;
@@ -141,6 +142,7 @@ export class TailnetInventory {
         this.failed || this.now() - this.last.at >= TAILNET_INVENTORY_REFRESH_MS
           ? "stale"
           : "current",
+      namespace: this.selection.namespace,
       total: this.last.total,
       online: this.last.online,
       unknown: this.last.unknown,

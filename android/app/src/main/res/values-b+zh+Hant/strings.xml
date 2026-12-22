@@ -7640,6 +7640,7 @@
     <string name="tailnetSecretOperation">交換唯讀清單用戶端</string>
     <string name="tailnetSecretReason">使用專用 Tailscale 用戶端讀取選取的網路。</string>
     <string name="tailnetSecretResult">清單授權</string>
+    <string name="tailnetSelectedNetwork">所選網路：%1$s</string>
     <string name="tailnetSetupFailed">無法完成變更。請檢查用戶端、權限和系統確認。</string>
     <string name="tailnetSetupHelp">使用僅具有 devices:core:read 的專用用戶端。清單不會授予裝置存取或報告權限。</string>
     <string name="tailnetSetupTitle">Tailscale 清單</string>

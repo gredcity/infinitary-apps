@@ -24,6 +24,7 @@
   "tailnetSecretOperation": "Обменять клиент инвентаря только для чтения",
   "tailnetSecretReason": "Использовать отдельный клиент Tailscale для чтения выбранной сети.",
   "tailnetSecretResult": "Разрешение инвентаря",
+  "tailnetSelectedNetwork": "Выбранная сеть: {network}",
   "tailnetSetupFailed": "Не удалось выполнить изменение. Проверьте клиент, разрешение и подтверждение системы.",
   "tailnetSetupHelp": "Используйте отдельный клиент только с devices:core:read. Инвентарь не даёт доступа к устройствам или их отчётам.",
   "tailnetSetupTitle": "Инвентарь Tailscale",

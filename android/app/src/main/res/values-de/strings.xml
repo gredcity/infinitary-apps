@@ -7882,6 +7882,7 @@
     <string name="tailnetSecretOperation">Schreibgeschützten Bestandsclient austauschen</string>
     <string name="tailnetSecretReason">Den dedizierten Tailscale-Client verwenden, um das ausgewählte Netzwerk zu lesen.</string>
     <string name="tailnetSecretResult">Bestandsberechtigung</string>
+    <string name="tailnetSelectedNetwork">Ausgewähltes Netzwerk: %1$s</string>
     <string name="tailnetSetupFailed">Die Änderung konnte nicht abgeschlossen werden. Prüfe Client, Berechtigung und Systembestätigung.</string>
     <string name="tailnetSetupHelp">Verwende einen dedizierten Client nur mit devices:core:read. Der Bestand gewährt keinen Berichts- oder Gerätezugriff.</string>
     <string name="tailnetSetupTitle">Tailscale-Bestand</string>

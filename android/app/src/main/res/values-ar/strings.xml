@@ -8850,6 +8850,7 @@
     <string name="tailnetSecretOperation">تبادل عميل القائمة للقراءة فقط</string>
     <string name="tailnetSecretReason">استخدم عميل Tailscale المخصص لقراءة الشبكة المحددة.</string>
     <string name="tailnetSecretResult">تفويض القائمة</string>
+    <string name="tailnetSelectedNetwork">الشبكة المحددة: %1$s</string>
     <string name="tailnetSetupFailed">تعذر إكمال التغيير. تحقق من العميل والإذن وتأكيد النظام.</string>
     <string name="tailnetSetupHelp">استخدم عميلاً مخصصاً بصلاحية devices:core:read فقط. لا تمنح القائمة حق الوصول إلى الأجهزة أو تقاريرها.</string>
     <string name="tailnetSetupTitle">قائمة أجهزة Tailscale</string>

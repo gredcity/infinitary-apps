@@ -8124,6 +8124,7 @@
     <string name="tailnetSecretOperation">Trocar o cliente de inventário somente leitura</string>
     <string name="tailnetSecretReason">Usar o cliente dedicado do Tailscale para ler a rede selecionada.</string>
     <string name="tailnetSecretResult">Autorização do inventário</string>
+    <string name="tailnetSelectedNetwork">Rede selecionada: %1$s</string>
     <string name="tailnetSetupFailed">Não foi possível concluir a alteração. Confira o cliente, a permissão e a confirmação do sistema.</string>
     <string name="tailnetSetupHelp">Use um cliente dedicado apenas com devices:core:read. O inventário não concede acesso ou relatórios dos dispositivos.</string>
     <string name="tailnetSetupTitle">Inventário do Tailscale</string>

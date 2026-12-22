@@ -7640,6 +7640,7 @@
     <string name="tailnetSecretOperation">交换只读清单客户端</string>
     <string name="tailnetSecretReason">使用专用 Tailscale 客户端读取所选网络。</string>
     <string name="tailnetSecretResult">清单授权</string>
+    <string name="tailnetSelectedNetwork">所选网络：%1$s</string>
     <string name="tailnetSetupFailed">无法完成更改。请检查客户端、权限和系统确认。</string>
     <string name="tailnetSetupHelp">使用仅具有 devices:core:read 的专用客户端。清单不会授予设备访问或报告权限。</string>
     <string name="tailnetSetupTitle">Tailscale 清单</string>

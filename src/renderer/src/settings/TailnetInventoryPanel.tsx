@@ -168,14 +168,20 @@ export function TailnetInventoryPanel() {
       {(inventory.status === "current" || inventory.status === "stale") && (
         <div>
           <h4>{m.tailnetNetworkDevices()}</h4>
-          {inventory.online !== undefined && inventory.total !== undefined && (
-            <p>
-              {m.tailnetControlCount({
-                count: formatNumber(inventory.online),
-                total: formatNumber(inventory.total),
-              })}
-            </p>
+          {inventory.namespace && (
+            <p>{m.tailnetSelectedNetwork({ network: inventory.namespace })}</p>
           )}
+          {inventory.status === "current" &&
+            inventory.unknown === 0 &&
+            inventory.online !== undefined &&
+            inventory.total !== undefined && (
+              <p>
+                {m.tailnetControlCount({
+                  count: formatNumber(inventory.online),
+                  total: formatNumber(inventory.total),
+                })}
+              </p>
+            )}
           {inventory.lastSuccess !== undefined && (
             <p>{m.tailnetLastSuccess({ time: formatDateTime(inventory.lastSuccess) })}</p>
           )}

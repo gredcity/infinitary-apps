@@ -24,6 +24,7 @@
   "tailnetSecretOperation": "Trao đổi ứng dụng danh sách chỉ đọc",
   "tailnetSecretReason": "Dùng ứng dụng Tailscale dành riêng để đọc mạng đã chọn.",
   "tailnetSecretResult": "Quyền truy cập danh sách",
+  "tailnetSelectedNetwork": "Mạng đã chọn: {network}",
   "tailnetSetupFailed": "Không thể hoàn tất thay đổi. Kiểm tra ứng dụng, quyền và xác nhận hệ thống.",
   "tailnetSetupHelp": "Dùng ứng dụng dành riêng chỉ có devices:core:read. Danh sách không cấp quyền truy cập hay báo cáo thiết bị.",
   "tailnetSetupTitle": "Danh sách Tailscale",

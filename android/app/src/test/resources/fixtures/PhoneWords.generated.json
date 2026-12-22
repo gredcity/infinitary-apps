@@ -6337,6 +6337,7 @@
   {"said":{"m":"tailnetSecretOperation"},"words":"Exchange the read-only inventory client"},
   {"said":{"m":"tailnetSecretReason"},"words":"Use the dedicated Tailscale client to read the selected network."},
   {"said":{"m":"tailnetSecretResult"},"words":"Inventory authorization"},
+  {"said":{"m":"tailnetSelectedNetwork","a":{"network":"‹network›"}},"words":"Selected network: ‹network›"},
   {"said":{"m":"tailnetSetupFailed"},"words":"The change could not be completed. Check the client, permission, and system confirmation."},
   {"said":{"m":"tailnetSetupHelp"},"words":"Use a dedicated client with only devices:core:read. Inventory does not grant reporting or access to devices."},
   {"said":{"m":"tailnetSetupTitle"},"words":"Tailscale inventory"},

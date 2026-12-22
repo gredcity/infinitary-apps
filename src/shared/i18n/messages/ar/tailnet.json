@@ -24,6 +24,7 @@
   "tailnetSecretOperation": "تبادل عميل القائمة للقراءة فقط",
   "tailnetSecretReason": "استخدم عميل Tailscale المخصص لقراءة الشبكة المحددة.",
   "tailnetSecretResult": "تفويض القائمة",
+  "tailnetSelectedNetwork": "الشبكة المحددة: {network}",
   "tailnetSetupFailed": "تعذر إكمال التغيير. تحقق من العميل والإذن وتأكيد النظام.",
   "tailnetSetupHelp": "استخدم عميلاً مخصصاً بصلاحية devices:core:read فقط. لا تمنح القائمة حق الوصول إلى الأجهزة أو تقاريرها.",
   "tailnetSetupTitle": "قائمة أجهزة Tailscale",

@@ -6911,6 +6911,7 @@
 "tailnetSecretOperation" = "読み取り専用インベントリクライアントを交換";
 "tailnetSecretReason" = "専用の Tailscale クライアントで選択したネットワークを読み取ります。";
 "tailnetSecretResult" = "インベントリの認可";
+"tailnetSelectedNetwork" = "選択したネットワーク: %1$@";
 "tailnetSetupFailed" = "変更を完了できませんでした。クライアント、権限、システムの確認を確認してください。";
 "tailnetSetupHelp" = "devices:core:read のみを持つ専用クライアントを使用します。インベントリは端末へのアクセスや報告を許可しません。";
 "tailnetSetupTitle" = "Tailscale インベントリ";

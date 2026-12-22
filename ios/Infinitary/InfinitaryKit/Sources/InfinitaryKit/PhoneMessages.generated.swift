@@ -7158,6 +7158,7 @@ public enum PhoneMessages {
     public static func `tailnetSecretOperation`() -> String { PhoneWords.format("tailnetSecretOperation", []) }
     public static func `tailnetSecretReason`() -> String { PhoneWords.format("tailnetSecretReason", []) }
     public static func `tailnetSecretResult`() -> String { PhoneWords.format("tailnetSecretResult", []) }
+    public static func `tailnetSelectedNetwork`(`network`: String) -> String { PhoneWords.format("tailnetSelectedNetwork", [`network`]) }
     public static func `tailnetSetupFailed`() -> String { PhoneWords.format("tailnetSetupFailed", []) }
     public static func `tailnetSetupHelp`() -> String { PhoneWords.format("tailnetSetupHelp", []) }
     public static func `tailnetSetupTitle`() -> String { PhoneWords.format("tailnetSetupTitle", []) }
@@ -14798,6 +14799,7 @@ extension PhoneWords {
         "tailnetSecretOperation": [],
         "tailnetSecretReason": [],
         "tailnetSecretResult": [],
+        "tailnetSelectedNetwork": ["network"],
         "tailnetSetupFailed": [],
         "tailnetSetupHelp": [],
         "tailnetSetupTitle": [],

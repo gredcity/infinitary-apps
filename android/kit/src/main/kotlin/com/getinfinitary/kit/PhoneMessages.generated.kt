@@ -7158,6 +7158,7 @@ object PhoneMessages {
     fun `tailnetSecretOperation`(): String = PhoneWords.format("tailnetSecretOperation", listOf())
     fun `tailnetSecretReason`(): String = PhoneWords.format("tailnetSecretReason", listOf())
     fun `tailnetSecretResult`(): String = PhoneWords.format("tailnetSecretResult", listOf())
+    fun `tailnetSelectedNetwork`(`network`: String): String = PhoneWords.format("tailnetSelectedNetwork", listOf(`network`))
     fun `tailnetSetupFailed`(): String = PhoneWords.format("tailnetSetupFailed", listOf())
     fun `tailnetSetupHelp`(): String = PhoneWords.format("tailnetSetupHelp", listOf())
     fun `tailnetSetupTitle`(): String = PhoneWords.format("tailnetSetupTitle", listOf())

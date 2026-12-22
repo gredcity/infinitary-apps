@@ -6911,6 +6911,7 @@
 "tailnetSecretOperation" = "Échanger le client d’inventaire en lecture seule";
 "tailnetSecretReason" = "Utiliser le client Tailscale dédié pour lire le réseau sélectionné.";
 "tailnetSecretResult" = "Autorisation de l’inventaire";
+"tailnetSelectedNetwork" = "Réseau sélectionné : %1$@";
 "tailnetSetupFailed" = "La modification a échoué. Vérifiez le client, l’autorisation et la confirmation système.";
 "tailnetSetupHelp" = "Utilisez un client dédié avec uniquement devices:core:read. L’inventaire ne donne aucun accès aux appareils ni à leurs rapports.";
 "tailnetSetupTitle" = "Inventaire Tailscale";

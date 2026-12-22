@@ -7640,6 +7640,7 @@
     <string name="tailnetSecretOperation">읽기 전용 인벤토리 클라이언트 교환</string>
     <string name="tailnetSecretReason">전용 Tailscale 클라이언트로 선택한 네트워크를 읽습니다.</string>
     <string name="tailnetSecretResult">인벤토리 권한</string>
+    <string name="tailnetSelectedNetwork">선택한 네트워크: %1$s</string>
     <string name="tailnetSetupFailed">변경을 완료하지 못했습니다. 클라이언트, 권한 및 시스템 확인을 확인하세요.</string>
     <string name="tailnetSetupHelp">devices:core:read만 있는 전용 클라이언트를 사용하세요. 인벤토리는 기기 접근이나 보고 권한을 부여하지 않습니다.</string>
     <string name="tailnetSetupTitle">Tailscale 인벤토리</string>

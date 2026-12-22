@@ -24,6 +24,7 @@
   "tailnetSecretOperation": "交換唯讀清單用戶端",
   "tailnetSecretReason": "使用專用 Tailscale 用戶端讀取選取的網路。",
   "tailnetSecretResult": "清單授權",
+  "tailnetSelectedNetwork": "所選網路：{network}",
   "tailnetSetupFailed": "無法完成變更。請檢查用戶端、權限和系統確認。",
   "tailnetSetupHelp": "使用僅具有 devices:core:read 的專用用戶端。清單不會授予裝置存取或報告權限。",
   "tailnetSetupTitle": "Tailscale 清單",

@@ -8366,6 +8366,7 @@
     <string name="tailnetSecretOperation">Обменять клиент инвентаря только для чтения</string>
     <string name="tailnetSecretReason">Использовать отдельный клиент Tailscale для чтения выбранной сети.</string>
     <string name="tailnetSecretResult">Разрешение инвентаря</string>
+    <string name="tailnetSelectedNetwork">Выбранная сеть: %1$s</string>
     <string name="tailnetSetupFailed">Не удалось выполнить изменение. Проверьте клиент, разрешение и подтверждение системы.</string>
     <string name="tailnetSetupHelp">Используйте отдельный клиент только с devices:core:read. Инвентарь не даёт доступа к устройствам или их отчётам.</string>
     <string name="tailnetSetupTitle">Инвентарь Tailscale</string>

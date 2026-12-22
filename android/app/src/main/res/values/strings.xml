@@ -7882,6 +7882,7 @@
     <string name="tailnetSecretOperation">Exchange the read-only inventory client</string>
     <string name="tailnetSecretReason">Use the dedicated Tailscale client to read the selected network.</string>
     <string name="tailnetSecretResult">Inventory authorization</string>
+    <string name="tailnetSelectedNetwork">Selected network: %1$s</string>
     <string name="tailnetSetupFailed">The change could not be completed. Check the client, permission, and system confirmation.</string>
     <string name="tailnetSetupHelp">Use a dedicated client with only devices:core:read. Inventory does not grant reporting or access to devices.</string>
     <string name="tailnetSetupTitle">Tailscale inventory</string>

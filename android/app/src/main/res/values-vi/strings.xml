@@ -7640,6 +7640,7 @@
     <string name="tailnetSecretOperation">Trao đổi ứng dụng danh sách chỉ đọc</string>
     <string name="tailnetSecretReason">Dùng ứng dụng Tailscale dành riêng để đọc mạng đã chọn.</string>
     <string name="tailnetSecretResult">Quyền truy cập danh sách</string>
+    <string name="tailnetSelectedNetwork">Mạng đã chọn: %1$s</string>
     <string name="tailnetSetupFailed">Không thể hoàn tất thay đổi. Kiểm tra ứng dụng, quyền và xác nhận hệ thống.</string>
     <string name="tailnetSetupHelp">Dùng ứng dụng dành riêng chỉ có devices:core:read. Danh sách không cấp quyền truy cập hay báo cáo thiết bị.</string>
     <string name="tailnetSetupTitle">Danh sách Tailscale</string>

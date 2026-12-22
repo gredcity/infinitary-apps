@@ -7640,6 +7640,7 @@
     <string name="tailnetSecretOperation">読み取り専用インベントリクライアントを交換</string>
     <string name="tailnetSecretReason">専用の Tailscale クライアントで選択したネットワークを読み取ります。</string>
     <string name="tailnetSecretResult">インベントリの認可</string>
+    <string name="tailnetSelectedNetwork">選択したネットワーク: %1$s</string>
     <string name="tailnetSetupFailed">変更を完了できませんでした。クライアント、権限、システムの確認を確認してください。</string>
     <string name="tailnetSetupHelp">devices:core:read のみを持つ専用クライアントを使用します。インベントリは端末へのアクセスや報告を許可しません。</string>
     <string name="tailnetSetupTitle">Tailscale インベントリ</string>
