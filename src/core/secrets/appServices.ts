@@ -288,10 +288,11 @@ export class SecretAppServices {
     try {
       const owner = await this.host.ready();
       if (!owner) return false;
-      const entries = await owner.protected.completeMetadata();
-      if (!entries) return false;
-      const current = entries.find((entry) => entry.ref === ref);
-      if (!current) return true;
+      const current = (await owner.protected.metadata()).find((entry) => entry.ref === ref);
+      if (!current) {
+        const entries = await owner.protected.completeMetadata();
+        return entries !== undefined && !entries.some((entry) => entry.ref === ref);
+      }
       if (!belongs(current)) return false;
       return await owner.protected.forgetSecret(ref, current.version, current.revision);
     } catch {

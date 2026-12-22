@@ -229,6 +229,39 @@ describe("an app service's hidden keeps", () => {
     expect(await app.forgetHidden(ref, "web-search")).toBe(false);
     expect(await readdir(values)).toEqual([file]);
   });
+  it("SCR-50 removes intact owned and program entries despite unrelated damaged custody", async () => {
+    const { app, custody, dir } = await services();
+    const owned = await app.keepHidden({
+      label: "Search account",
+      consumer: "web-search",
+      value: Buffer.from(FIRST),
+    });
+    const program = await app.keepHidden({
+      label: "Program key",
+      forProgram: true,
+      value: Buffer.from(FIRST),
+    });
+    if (!owned || !program) throw new Error("Synthetic target entries were not saved");
+    const home = await openSecretHome(dir, custody);
+    if (typeof home === "string") throw new Error(home);
+    const values = join(home.dir, "values");
+    const before = await readdir(values);
+    const damaged = await app.keepHidden({
+      label: "Other account",
+      consumer: "google-sign-in",
+      value: Buffer.from(SECOND),
+    });
+    if (!damaged) throw new Error("Synthetic unrelated entry was not saved");
+    const added = (await readdir(values)).filter((file) => !before.includes(file));
+    if (added.length !== 1 || !added[0]) throw new Error("Synthetic unrelated entry is missing");
+    await writeFile(join(values, added[0]), "invalid record");
+    expect(await app.forgetHidden(owned, "web-search")).toBe(true);
+    expect(await app.forgetProgramKey(program)).toBe(true);
+    expect(await app.forgetHidden(damaged, "google-sign-in")).toBe(false);
+    expect(await app.forgetHidden("missing-synthetic-key", "web-search")).toBe(false);
+    expect(await readdir(values)).toEqual(added);
+  });
+
   it("gives two keeps that overlap under one label their own references and values", async () => {
     const { app, backend, dir, custody } = await services();
     const refs = await Promise.all([
@@ -369,9 +402,8 @@ describe("removing a saved key", () => {
     });
     if (!first) throw new Error("Missing original entry.");
     const read = backend.metadata.bind(backend);
-    const readComplete = backend.completeMetadata.bind(backend);
-    vi.spyOn(backend, "completeMetadata").mockImplementationOnce(async () => {
-      const checked = await readComplete();
+    vi.spyOn(backend, "metadata").mockImplementationOnce(async () => {
+      const checked = await read();
       await backend.forgetSecret(ref, first.version, first.revision);
       await backend.putSecret(ref, LABEL, Buffer.from(SECOND), { consumer: "usage-report" });
       return checked;
