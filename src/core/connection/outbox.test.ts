@@ -116,7 +116,13 @@ describe("the outbox that paces what the home writes to a device", () => {
     out.whenAnswered((answered) => {
       drained = answered;
     });
-    socket.answerAll();
+    let answered = 0;
+    while (!framesRead(socket, false).includes(later) && answered < socket.pings.length) {
+      socket.answer(socket.pings[answered++] as string);
+    }
+    expect(framesRead(socket, false)).toEqual([blocker, current, later]);
+    expect(drained).toBeUndefined();
+    while (answered < socket.pings.length) socket.answer(socket.pings[answered++] as string);
     expect(framesRead(socket, false)).toEqual([blocker, current, later, earlier]);
     expect(reads).toBe(1);
     expect(drained).toBe(true);

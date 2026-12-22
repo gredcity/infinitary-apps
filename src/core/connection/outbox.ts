@@ -551,12 +551,23 @@ export class Outbox {
     for (const frame of earlier) frame.passed += data.length;
     this.materializeCurrentLive(current, data);
     this.queue.unshift(current);
+    const lastEarlier = earlier.at(-1);
+    if (lastEarlier) {
+      for (const wait of this.awaited) if (wait.after === current) wait.after = lastEarlier;
+    }
     let following = at + 1;
     while (following < this.queue.length) {
       const frame = this.queue[following] as Frame;
       if (frame.begun || frame.about !== "result" || frame.long) break;
+      const before = this.queue.slice(0, following);
       this.queue.splice(following, 1);
       this.place(frame);
+      const placed = this.queue.indexOf(frame);
+      const passed = before.filter((candidate) => this.queue.indexOf(candidate) > placed);
+      const lastPassed = passed.at(-1);
+      if (lastPassed) {
+        for (const wait of this.awaited) if (wait.after === frame) wait.after = lastPassed;
+      }
       following++;
     }
   }
