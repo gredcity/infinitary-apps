@@ -555,12 +555,15 @@ export class Outbox {
     if (lastEarlier) {
       for (const wait of this.awaited) if (wait.after === current) wait.after = lastEarlier;
     }
-    let following = at + 1;
-    while (following < this.queue.length) {
-      const frame = this.queue[following] as Frame;
+    let end = at + 1;
+    while (end < this.queue.length) {
+      const frame = this.queue[end] as Frame;
       if (frame.begun || frame.about !== "result" || frame.long) break;
-      const before = this.queue.slice(0, following);
-      this.queue.splice(following, 1);
+      end++;
+    }
+    const following = this.queue.splice(at + 1, end - at - 1);
+    for (const frame of following) {
+      const before = this.queue.slice();
       this.place(frame);
       const placed = this.queue.indexOf(frame);
       const passed = before.filter((candidate) => this.queue.indexOf(candidate) > placed);
@@ -568,7 +571,6 @@ export class Outbox {
       if (lastPassed) {
         for (const wait of this.awaited) if (wait.after === frame) wait.after = lastPassed;
       }
-      following++;
     }
   }
 

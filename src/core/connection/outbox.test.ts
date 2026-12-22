@@ -98,6 +98,32 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it.each([0, 1, 2])("SCR-50 preserves %i later short replies and their waiters", (count) => {
+    const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 0 });
+    const blocker = "b".repeat(64);
+    const earlier = "e".repeat(192);
+    const current = "p".repeat(64);
+    const later = ["x".repeat(48), "y".repeat(48)].slice(0, count);
+    const waiters: boolean[] = [];
+    out.send(blocker);
+    out.send(earlier, undefined, "result");
+    out.currentLive("private", () => current);
+    out.whenAnswered((answered) => waiters.push(answered));
+    for (const reply of later) {
+      out.send(reply, undefined, "result");
+      out.whenAnswered((answered) => waiters.push(answered));
+    }
+    let answered = 0;
+    while (framesRead(socket, false).length < 2 + count && answered < socket.pings.length) {
+      socket.answer(socket.pings[answered++] as string);
+    }
+    expect(framesRead(socket, false)).toEqual([blocker, current, ...later]);
+    expect(waiters).toEqual([]);
+    while (answered < socket.pings.length) socket.answer(socket.pings[answered++] as string);
+    expect(framesRead(socket, false)).toEqual([blocker, current, ...later, earlier]);
+    expect(waiters).toEqual(Array(count + 1).fill(true));
+  });
+
   it("SCR-50 advances a fitting private update and short answer before an earlier long reply", () => {
     const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
     const blocker = "b".repeat(128);
