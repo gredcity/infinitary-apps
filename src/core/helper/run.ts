@@ -65,6 +65,7 @@ import {
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { RESOURCE_REPORTING_FILE, ResourceReporting } from "../computers/resourceReporting";
 import { readResourceReporting } from "../computers/resourceReportingRead";
+import { privateResourceSample } from "../computers/privateResourceSample";
 import { readResourcePriorities } from "../computers/resourcePriorityRead";
 import { readResourceIdentity } from "../computers/resourceIdentityRead";
 import { physicalComputerId } from "../placed/placementFacts";
@@ -1016,7 +1017,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
               !stopped &&
               !handedOver,
           },
-          () => resources.read(undefined, { fseventsd: false }),
+          () =>
+            privateResourceSample({
+              ...(options.resourceMemory
+                ? {
+                    memory: () =>
+                      options.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null,
+                  }
+                : {}),
+            }),
         );
       }
       if (channel === RESOURCE_ORDER) {
