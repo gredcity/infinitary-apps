@@ -82,7 +82,15 @@ it("SCR-50 reconciles permission after a grace dial fails and contact is lost", 
     blockRedial = true;
     sockets.at(-1)?.terminate();
     await expect.poll(() => refused, { timeout: 4000 }).toBeGreaterThan(0);
-    await expect.poll(() => view.thisMac().contact, { timeout: 4000 }).toBe("lost");
+    await expect
+      .poll(
+        () => {
+          const thisMac = view.thisMac();
+          return thisMac.role === "view" ? thisMac.contact : undefined;
+        },
+        { timeout: 4000 },
+      )
+      .toBe("lost");
     expect(permissionClears()).toBe(1);
     blockRedial = false;
     await expect.poll(() => connected.mock.calls.length, { timeout: 10000 }).toBe(2);
