@@ -44,3 +44,50 @@ it("SCR-50 asks the shown view to reconcile home permission when its link return
     view.dispose();
   }
 });
+
+it("SCR-50 reconciles permission after a grace dial fails and contact is lost", async () => {
+  const at = await home();
+  const grant = await at.join("view", "Test computer");
+  const sockets: WebSocket[] = [];
+  const broadcast = vi.fn();
+  const connected = vi.fn();
+  let blockRedial = false;
+  let refused = 0;
+  const view = new ViewBackend({
+    joined: new JoinedHome(scratchDir("view-permission-prolonged-")),
+    record: { version: 1, grant, name: null, joinedAt: 1 },
+    broadcast,
+    onConnected: connected,
+    notifications: { supported: () => false, focused: () => true, show: () => {} },
+    onThisMac: () => {},
+    onRemoved: () => {},
+    updates: {} as UpdateChecker,
+    dial: async (dialing, reached) => {
+      if (blockRedial) {
+        refused++;
+        throw new Error("Synthetic unavailable home");
+      }
+      const socket = await dialHome(dialing, { reached });
+      sockets.push(socket);
+      return socket;
+    },
+  });
+  const permissionClears = () =>
+    broadcast.mock.calls.filter(
+      ([channel, payload]) =>
+        channel === "inf:devices:home-resource-permission" && payload === false,
+    ).length;
+  try {
+    await expect.poll(() => connected.mock.calls.length, { timeout: 4000 }).toBe(1);
+    blockRedial = true;
+    sockets.at(-1)?.terminate();
+    await expect.poll(() => refused, { timeout: 4000 }).toBeGreaterThan(0);
+    await expect.poll(() => view.thisMac().contact, { timeout: 4000 }).toBe("lost");
+    expect(permissionClears()).toBe(1);
+    blockRedial = false;
+    await expect.poll(() => connected.mock.calls.length, { timeout: 10000 }).toBe(2);
+    expect(permissionClears()).toBe(2);
+  } finally {
+    view.dispose();
+  }
+});
