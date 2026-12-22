@@ -1280,6 +1280,8 @@ export class ProtectedSecrets implements SecretsBackend {
   ): Promise<VaultEntry | undefined> {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return undefined;
+      if (options.expectedRevision === null && !(await this.ready?.vault.recoveryEntries()))
+        return undefined;
       const previous = await this.ready?.vault.entry(ref);
       if (
         (options.expectedVersion !== undefined &&

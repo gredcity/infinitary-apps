@@ -1,4 +1,4 @@
-import { readdir, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -86,6 +86,33 @@ describe("an app service's hidden keeps", () => {
     if (!files[0]) throw new Error("Synthetic custody has no entry");
     await writeFile(join(values, files[0]), "invalid record");
     expect(await app.signInStatus([legacy], "google-sign-in")).toBe("unavailable");
+  });
+
+  it("SCR-50 does not treat a damaged sign-in entry as an empty reserved reference", async () => {
+    const { app, custody, dir } = await services();
+    const ref = await app.keepHidden({
+      label: LABEL,
+      value: Buffer.from(FIRST),
+      consumer: "google-sign-in",
+    });
+    if (!ref) throw new Error("Synthetic sign-in entry was not saved");
+    const home = await openSecretHome(dir, custody);
+    if (typeof home === "string") throw new Error(home);
+    const values = join(home.dir, "values");
+    const files = await readdir(values);
+    if (files.length !== 1 || !files[0]) throw new Error("Expected one synthetic entry");
+    const path = join(values, files[0]);
+    await writeFile(path, "invalid record");
+    expect(
+      await app.keepHidden({
+        ref,
+        ifAbsent: true,
+        label: LABEL,
+        value: Buffer.from(SECOND),
+        consumer: "google-sign-in",
+      }),
+    ).toBeUndefined();
+    expect(await readFile(path, "utf8")).toBe("invalid record");
   });
 
   it("SCR-50 keeps interrupted setup across locked restarts until cleanup succeeds", async () => {
