@@ -1493,11 +1493,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       ) as InvokeResponse<C>;
     if (channel === "inf:work:resource-reporting") {
       const [permission] = parseInvokeRequest("inf:work:resource-reporting", rawArgs);
-      services.privateResourceReports.heard(
-        actor.deviceId,
-        permission.enabled,
-        permission.revision,
-      );
+      if (
+        !services.privateResourceReports.heard(
+          actor.deviceId,
+          permission.enabled,
+          permission.revision,
+        )
+      )
+        throw new Error("The work session is not attached yet.");
       return { ok: true } as InvokeResponse<C>;
     }
     if (channel === "inf:work:policy") {

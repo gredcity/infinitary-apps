@@ -51,6 +51,7 @@ export type WorkDeviceLink = Pick<HomeConnection, "ask" | "onWorkDevice" | "onVi
       | "viewSupports"
       | "phoneSupports"
       | "workSession"
+      | "reconcileWorkSession"
       | "invalidateWorkSessions"
       | "onWorkSession"
     >
@@ -110,6 +111,7 @@ export class WorkDevices {
       const session = link.workSession?.(deviceId);
       if (session) this.heardSession(deviceId, session);
       this.hear({ deviceId, contact: "in-reach" });
+      if (session) link.reconcileWorkSession?.(deviceId);
     }
     for (const deviceId of welcomed?.views ?? []) this.see({ deviceId, contact: "in-reach" });
     return () => {

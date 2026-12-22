@@ -368,6 +368,7 @@ export type HomeConnection = {
     options?: { anyVersion?: boolean; secret?: boolean; binding?: symbol },
   ): Promise<unknown>;
   workSession?(deviceId: string): WorkSession | undefined;
+  reconcileWorkSession?(deviceId: string): void;
   invalidateWorkSessions?(): void;
   onWorkSession?(
     listener: (deviceId: string, session: WorkSession | undefined) => void,

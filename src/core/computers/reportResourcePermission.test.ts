@@ -26,7 +26,7 @@ it("SCR-50 sends one withdrawal when authority changes during a notice", () => {
     homeVersion: null,
     homeChanges: [contractChange("private-resource-reporting")],
     name: null,
-    takesWork: null,
+    takesWork: true,
     onHomeMac: null,
     heardAt: null,
     removed: false,
@@ -48,6 +48,84 @@ it("SCR-50 sends one withdrawal when authority changes during a notice", () => {
     },
   ]);
   notice.stop();
+});
+
+it("SCR-50 leaves an ineligible helper link connected without sending a permission notice", () => {
+  const reporting = new ResourceReporting(
+    join(scratchDir("report-ineligible-"), "permission.json"),
+    () => null,
+  );
+  const state: HomeLinkState = {
+    contact: "in-reach",
+    access: null,
+    homeVersion: null,
+    homeChanges: [contractChange("private-resource-reporting")],
+    name: null,
+    takesWork: false,
+    onHomeMac: null,
+    heardAt: null,
+    removed: false,
+  };
+  const invoke = vi.fn(async () => ({ ok: true }));
+  const reconnect = vi.fn();
+  const notice = reportResourcePermission(reporting, {
+    state: () => state,
+    connection: () => ({ welcome: 1, run: null }),
+    invoke,
+    reconnect,
+  });
+  notice.reached();
+  expect(invoke).not.toHaveBeenCalled();
+  expect(reconnect).not.toHaveBeenCalled();
+  notice.stop();
+});
+
+it("SCR-50 limits repeated rejected notices across welcomes", async () => {
+  vi.useFakeTimers();
+  try {
+    const reporting = new ResourceReporting(
+      join(scratchDir("report-reject-"), "permission.json"),
+      () => null,
+    );
+    const state: HomeLinkState = {
+      contact: "in-reach",
+      access: null,
+      homeVersion: null,
+      homeChanges: [contractChange("private-resource-reporting")],
+      name: null,
+      takesWork: true,
+      onHomeMac: null,
+      heardAt: null,
+      removed: false,
+    };
+    let welcome = 1;
+    const invoke = vi.fn(async () => {
+      throw new Error("Synthetic refusal");
+    });
+    const reconnect = vi.fn();
+    const notice = reportResourcePermission(reporting, {
+      state: () => state,
+      connection: () => ({ welcome, run: null }),
+      invoke,
+      reconnect,
+    });
+    notice.reached();
+    await vi.advanceTimersByTimeAsync(0);
+    welcome++;
+    notice.reached();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(invoke).toHaveBeenCalledTimes(2);
+    expect(reconnect).toHaveBeenCalledTimes(2);
+    welcome++;
+    notice.reached();
+    expect(invoke).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(invoke).toHaveBeenCalledTimes(3);
+    expect(reconnect).toHaveBeenCalledTimes(3);
+    notice.stop();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("SCR-50 disconnects on an unacknowledged notice and sends only the latest permission after welcome", async () => {
@@ -73,7 +151,7 @@ it("SCR-50 disconnects on an unacknowledged notice and sends only the latest per
       homeVersion: null,
       homeChanges: [contractChange("private-resource-reporting")],
       name: null,
-      takesWork: null,
+      takesWork: true,
       onHomeMac: null,
       heardAt: null,
       removed: false,

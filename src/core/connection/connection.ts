@@ -473,6 +473,23 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       session: { generation: symbol; changes: readonly string[] | undefined } | undefined,
     ) => void
   >();
+  const signalSelection = (
+    deviceId: string,
+    session: NonNullable<ReturnType<typeof sessions.get>>,
+  ) => {
+    if (!listsChange(session.changes, PRIVATE_RESOURCE_SELECTION)) return;
+    const chosen = session.client;
+    chosen.out.send(
+      JSON.stringify({
+        t: "live",
+        channel: channelIn(PRIVATE_RESOURCE_SELECTION_LIVE, chosen.spelling),
+        payload: null,
+      }),
+      undefined,
+      "live",
+      () => sessions.get(deviceId) === session && !chosen.closing,
+    );
+  };
   const updateSession = (deviceId: string) => {
     const client =
       moving === null && devices.holds(deviceId) && devices.takesWork(deviceId)
@@ -492,19 +509,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         onProblem(`a work session listener failed: ${(error as Error).message}`);
       }
     }
-    if (session && listsChange(session.changes, PRIVATE_RESOURCE_SELECTION)) {
-      const chosen = session.client;
-      chosen.out.send(
-        JSON.stringify({
-          t: "live",
-          channel: channelIn(PRIVATE_RESOURCE_SELECTION_LIVE, chosen.spelling),
-          payload: null,
-        }),
-        undefined,
-        "live",
-        () => sessions.get(deviceId) === session && !chosen.closing,
-      );
-    }
+    if (session) signalSelection(deviceId, session);
   };
   const currentSession = (deviceId: string) => {
     updateSession(deviceId);
@@ -1789,6 +1794,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       });
     },
     workSession: currentSession,
+    reconcileWorkSession: (deviceId) => {
+      updateSession(deviceId);
+      const session = sessions.get(deviceId);
+      if (session) signalSelection(deviceId, session);
+    },
     invalidateWorkSessions: () => {
       for (const deviceId of [...sessions.keys()]) {
         sessions.delete(deviceId);

@@ -67,9 +67,9 @@ export class PrivateResourceReports {
     this.notify();
   }
 
-  heard(deviceId: string, enabled: boolean, revision: string): void {
+  heard(deviceId: string, enabled: boolean, revision: string): boolean {
     const session = this.work.workSession(deviceId);
-    if (!session) return;
+    if (!session) return false;
     this.authorityVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
@@ -77,6 +77,7 @@ export class PrivateResourceReports {
     this.priorities.delete(deviceId);
     this.grants.set(deviceId, { session: session.generation, enabled, revision });
     this.notify();
+    return true;
   }
 
   get(deviceId: string): Report {

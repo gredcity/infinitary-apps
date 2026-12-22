@@ -2132,6 +2132,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Home resource reporting is separately enabled from the home computer's own window, starts off on each core restart, and covers its measurement, declared holds and physical-system grouping.
   Withdrawing it tells compatible views to clear the reading and invalidates an in-flight reading or identity; older views without the permission-change contract receive no private home reading.
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
+  A work session acknowledges its permission only after the home applies it; failed notices close that session and repeated failures back off, while an incompatible work link stays connected without reporting.
   A private work reading uses a separate aggregate sampler without process, disk or file-change-service collection and does not drive the work computer's scheduling observations.
   A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard uses verified groups to avoid counting the same physical capacity twice, not to infer Tailscale membership.
   When the home has no measurement, consistent verified work groups contribute once to partial capacity without requiring a home-identity comparison; an enabled home may still refresh its identity.
