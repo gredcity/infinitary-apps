@@ -20,6 +20,7 @@ export interface TailnetProvider {
   disable(): Promise<boolean>;
   remove(): Promise<boolean>;
   resume(): Promise<TailnetInventoryResult>;
+  retryCleanup(): Promise<void>;
 }
 
 const unavailable = (): TailnetInventoryResult => ({
@@ -230,6 +231,31 @@ export function createTailnetProvider(
       try {
         const record = readRecord();
         return record !== undefined && (await removeRecord(record));
+      } finally {
+        end();
+      }
+    },
+    async retryCleanup() {
+      if (busy) return;
+      begin();
+      const current = generation;
+      try {
+        let record = readRecord();
+        if (!record || (!record.cleanupRef && record.stage !== "pending")) return;
+        if (record.cleanupRef) {
+          if (!(await transport.forgetReference(record.cleanupRef)) || current !== generation)
+            return;
+          const { cleanupRef: _cleanupRef, ...clean } = record;
+          store.write(clean);
+          record = clean;
+        }
+        if (record.stage === "pending" && (await transport.forgetReference(record.keyRef))) {
+          if (current === generation) store.remove();
+        } else if (record.stage === "ready" && current === generation && !transport.reference()) {
+          transport.restoreClient(record.clientId, record.keyRef);
+        }
+      } catch {
+        // Retain the record for the next Secrets change when cleanup cannot finish.
       } finally {
         end();
       }

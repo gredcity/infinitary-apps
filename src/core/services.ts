@@ -1037,6 +1037,7 @@ export async function createServices(
   };
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   taskFacts.cardStack = supervisor;
+  let tailnetSecretsReady = false;
   const { secrets, secretBrings } = startHomeSecrets({
     host,
     paths,
@@ -1044,7 +1045,10 @@ export async function createServices(
     beforeAct,
     supervisor,
     tasks,
-    emit,
+    emit: (channel, payload) => {
+      emit(channel, payload);
+      if (tailnetSecretsReady && channel === "inf:secrets:changed") void tailnet.retryCleanup();
+    },
     homeName,
     deviceById,
     workDevices,
@@ -1053,6 +1057,10 @@ export async function createServices(
   });
   integrationSecrets = secrets;
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
+  void tailnet.resume().finally(() => {
+    tailnetSecretsReady = true;
+    void tailnet.retryCleanup();
+  });
   // A Google sign-in an earlier version kept in its own file, the keys an
   // earlier version kept on an MCP server's line, and a decision model's key
   // an earlier version kept in its own file move into Secrets now.

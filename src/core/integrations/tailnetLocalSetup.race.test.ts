@@ -32,6 +32,7 @@ it("SCR-50 refuses a superseded local inventory confirmation", async () => {
     },
     remove: async () => false,
     resume: async () => ({ kind: "unavailable", reason: "authorization-unavailable" }),
+    retryCleanup: async () => {},
   };
   const approvals = new LocalApprovals(
     {

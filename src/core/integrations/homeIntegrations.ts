@@ -197,7 +197,6 @@ export function startHomeIntegrations(options: {
     now,
     new TailnetClientStore(paths.integrationsDir),
   );
-  void tailnet.resume();
   const integrations = new IntegrationsService({
     tailnetProvider: tailnet,
     bindings: [
