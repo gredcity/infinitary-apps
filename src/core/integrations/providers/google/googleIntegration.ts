@@ -385,6 +385,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
           if (!options.keys.shown()) throw new Error(NO_SECRETS);
           const ref = record.key ?? (await options.keys.reference(KEY_LABEL));
           if (!ref) throw new Error(SECRETS_LOCKED);
+          if (JSON.stringify(store.read()) !== JSON.stringify(record))
+            throw new Error(SIGN_IN_AGAIN);
           if (!record.key) {
             record = { ...record, key: ref };
             store.write(record);
@@ -396,6 +398,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
             label: KEY_LABEL,
             value: Buffer.from(value, "utf8"),
           });
+          if (JSON.stringify(store.read()) !== JSON.stringify(record))
+            throw new Error(SIGN_IN_AGAIN);
           if (kept !== ref) {
             const ownership = await options.keys.signInStatus?.([ref], GOOGLE_BROKER);
             const current = store.read();

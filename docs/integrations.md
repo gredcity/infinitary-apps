@@ -464,6 +464,7 @@ Who it is signed in as, what Google granted, when the access runs out, its healt
 An earlier version kept both keys in `userData/integrations/secrets/google/secrets.json`; at start, and again at the next use while Secrets is locked, the lasting key moves into Secrets and the file is removed (`MovedGoogleKeys`).
 The reference is written first, and an interrupted move writes the earlier key only if that reserved reference is still empty.
 An occupied owned entry is left unchanged, so a later sign-in cannot be replaced by an earlier file after an interrupted cleanup.
+If the sign-in changes while a reference is reserved or a key is stored, the earlier move stops without changing the newer sign-in or removing its remaining file.
 An ownerless entry is not overwritten or removed; the row asks for a sign-in again and the earlier file stays until recovery.
 The access renews when it has less than one request's time left, and once more when Gmail refuses it; health is `needs_reauth` when Google refuses the lasting key or the person's own client, the sign-in was made with a client the person no longer keeps, or complete Secrets metadata cannot verify the saved sign-in or client owner.
 Health is `unavailable` when Google cannot be reached or fails, or when Secrets is locked or unreadable.

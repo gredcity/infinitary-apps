@@ -154,6 +154,112 @@ describe("Google earlier-key recovery", () => {
     ownership.mockRestore();
   });
 
+  it.each(["remove", "replace"] as const)(
+    "does not restore a %s sign-in while its earlier-key reference is pending",
+    async (change) => {
+      const { dir, keys, google, binding, integrations } = await fixture(
+        undefined,
+        false,
+        async (dir, google) => {
+          const earlier = google.grantEarlier([...GOOGLE_SCOPES]);
+          earlierKeys(dir, earlier);
+          earlierRecord(dir);
+        },
+      );
+      let reached!: () => void;
+      const checking = new Promise<void>((resolve) => {
+        reached = resolve;
+      });
+      let release!: () => void;
+      const blocked = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      cleanup.push(() => release());
+      const original = keys.keys.reference;
+      const reference = vi.spyOn(keys.keys, "reference").mockImplementation(async (...args) => {
+        reached();
+        await blocked;
+        return original.apply(keys.keys, args);
+      });
+      cleanup.push(() => reference.mockRestore());
+      const moving = binding.moveKeys();
+      await checking;
+      const store = new GoogleSignInStore(dir);
+      if (change === "remove") {
+        await integrations.remove("google");
+      } else {
+        const record = store.read();
+        if (!record) throw new Error("Missing earlier sign-in record");
+        store.write({
+          ...record,
+          account: "lena.ortiz@gmail.com",
+          signedInAt: record.signedInAt + 1,
+        });
+      }
+      const expected = store.read();
+      release();
+      await moving;
+      expect(store.read()).toEqual(expected);
+      expect(await keys.entries()).toHaveLength(0);
+      expect(renewals(google)).toHaveLength(0);
+    },
+  );
+
+  it.each(["remove", "replace"] as const)(
+    "does not finish the earlier-key move after a %s during storage",
+    async (change) => {
+      const { dir, keys, google, binding, integrations } = await fixture(
+        undefined,
+        false,
+        async (dir, google) => {
+          const earlier = google.grantEarlier([...GOOGLE_SCOPES]);
+          earlierKeys(dir, earlier);
+          earlierRecord(dir);
+        },
+      );
+      let reached!: () => void;
+      const keeping = new Promise<void>((resolve) => {
+        reached = resolve;
+      });
+      let release!: () => void;
+      const blocked = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      cleanup.push(() => release());
+      const original = keys.keys.keepHidden;
+      let stored: string | undefined;
+      const keep = vi.spyOn(keys.keys, "keepHidden").mockImplementation(async (...args) => {
+        reached();
+        await blocked;
+        stored = await original.apply(keys.keys, args);
+        return stored;
+      });
+      cleanup.push(() => keep.mockRestore());
+      const moving = binding.moveKeys();
+      await keeping;
+      const store = new GoogleSignInStore(dir);
+      if (change === "remove") {
+        await integrations.remove("google");
+      } else {
+        const record = store.read();
+        if (!record) throw new Error("Missing earlier sign-in record");
+        store.write({
+          ...record,
+          account: "lena.ortiz@gmail.com",
+          signedInAt: record.signedInAt + 1,
+        });
+      }
+      const expected = store.read();
+      release();
+      await moving;
+      expect(stored).toBeTruthy();
+      expect(store.read()).toEqual(expected);
+      expect(renewals(google)).toHaveLength(0);
+      if (change === "replace")
+        expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+    },
+  );
+
   it("removes the replacement Google account without revoking an earlier account's remaining file", async () => {
     const removal = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(() => {
       throw new Error("The earlier file could not be removed");
