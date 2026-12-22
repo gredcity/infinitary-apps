@@ -1176,6 +1176,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/core.contract.test.ts",
       "src/core/core.feedback.test.ts",
       "src/core/core.lineWait.test.ts",
+      "src/core/core.privateResourceCadence.test.ts",
       "src/core/core.projectAccountChoices.integration.test.ts",
       "src/core/core.projects.test.ts",
       "src/core/core.settings.doors.test.ts",
