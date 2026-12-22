@@ -83,6 +83,76 @@ function syntheticKeys(
 }
 
 describe("the approved dedicated Tailscale inventory client", () => {
+  it.each(["disable", "configure", "enable"] as const)(
+    "SCR-50 revokes active inventory when the first withdrawal write fails during %s",
+    async (operation) => {
+      const deleted: string[] = [];
+      const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
+      const base = syntheticStore();
+      let failNext = false;
+      const store: TailnetClientRecords = {
+        ...base,
+        write: (record) => {
+          if (failNext) {
+            failNext = false;
+            throw new Error("Synthetic withdrawal write failure");
+          }
+          base.write(record);
+        },
+      };
+      let sends = 0;
+      const transport = new TailnetProtectedTransport(
+        keys,
+        async (_url, init) => {
+          sends++;
+          return init.method === "POST"
+            ? new Response(
+                '{"access_token":"synthetic-token","token_type":"Bearer","expires_in":60,"scope":"devices:core:read"}',
+              )
+            : new Response(
+                '{"devices":[{"nodeId":"nBcdef1CNTRL","name":"office-laptop","connectedToControl":true,"lastSeen":null,"os":"linux"}]}',
+              );
+        },
+        copy,
+      );
+      const provider = createTailnetProvider(transport, () => 1000, store);
+      expect(
+        await provider.configure({
+          clientId: "synthetic-client",
+          clientSecret: Buffer.from("synthetic-secret"),
+          dedicatedReadOnlyClient: true,
+        }),
+      ).toBe(true);
+      const enabled = await provider.enable("T1234CNTRL");
+      expect(enabled.kind).toBe("success");
+      if (enabled.kind !== "success") throw new Error("Synthetic inventory was not enabled");
+      const before = sends;
+      const original = store.read();
+      failNext = true;
+      if (operation === "disable") expect(await provider.disable()).toBe(false);
+      else if (operation === "configure") {
+        const secret = Buffer.from("synthetic-replacement");
+        expect(
+          await provider.configure({
+            clientId: "replacement",
+            clientSecret: secret,
+            dedicatedReadOnlyClient: true,
+          }),
+        ).toBe(false);
+        expect(secret.every((byte) => byte === 0)).toBe(true);
+      } else expect((await provider.enable("T1234CNTRL")).kind).toBe("unavailable");
+      expect(provider.status()).toEqual({ configured: true, enabled: false });
+      expect(provider.inventory.selection()).toBeNull();
+      expect((await provider.inventory.read(enabled.selection)).kind).toBe("unavailable");
+      expect(sends).toBe(before);
+      expect(store.read()).toEqual(original);
+      expect(deleted).toEqual([]);
+      expect((await provider.enable("T1234CNTRL")).kind).toBe("success");
+      expect(sends).toBeGreaterThan(before);
+      expect(deleted).toEqual([]);
+      provider.stop();
+    },
+  );
   it("SCR-50 checks the confirming document at exchange dispatch but not later authorized refreshes", async () => {
     let local = true;
     let invalidate = true;
