@@ -22,6 +22,7 @@ import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex
 import { type Computer, homeCopyKeeper, type SignInsNow } from "./computers/computers";
 import { startHomeComputerPort } from "./computers/homeComputerPort";
 import { PrivateResourceReports } from "./computers/privateResourceReports";
+import { HomeResourcePermission } from "./computers/homeResourcePermission";
 import { physicalComputerId } from "./placed/placementFacts";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
@@ -581,9 +582,14 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
-  const privateResourceReports = new PrivateResourceReports(workDevices, Date.now, () =>
-    physicalComputerId(standIns.resourceIdentity),
+  const homeResourcePermission = new HomeResourcePermission();
+  const privateResourceReports = new PrivateResourceReports(
+    workDevices,
+    Date.now,
+    () => physicalComputerId(standIns.resourceIdentity),
+    () => homeResourcePermission.state().enabled,
   );
+  homeResourcePermission.subscribe(() => privateResourceReports.clearHomeIdentity());
   privateResourceReports.subscribe(() =>
     emit("inf:devices:private-resources", privateResourceReports.view()),
   );
@@ -1588,6 +1594,7 @@ export async function createServices(
     resetFarewells,
     workDevices,
     privateResourceReports,
+    homeResourcePermission,
     computerResources,
     computerResourceFeed,
     loadLine,

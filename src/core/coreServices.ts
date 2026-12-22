@@ -27,6 +27,7 @@ import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { ComputerPort } from "./computers/computers";
+import type { HomeResourcePermission } from "./computers/homeResourcePermission";
 import type { PrivateResourceReports } from "./computers/privateResourceReports";
 import type { TailnetInventory } from "./computers/tailnetInventory";
 import type { HomeSource } from "./connection/connection";
@@ -266,6 +267,7 @@ export type CoreServices = {
   /** Integrations (docs/integrations.md): the one writer over userData/integrations/. */
   integrations: IntegrationsService;
   privateResourceReports: PrivateResourceReports;
+  homeResourcePermission: HomeResourcePermission;
   tailnet: TailnetProvider;
   tailnetInventory: TailnetInventory;
   stopTailnetInventory: () => void;

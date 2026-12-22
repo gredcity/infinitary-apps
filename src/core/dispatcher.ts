@@ -581,7 +581,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:computers:resources": () => services.computerResourceFeed.read(),
     "inf:devices:home-resource": () =>
-      readHomeResource(services.computerResources, services.computerLoads),
+      readHomeResource(
+        services.computerResources,
+        services.computerLoads,
+        services.homeResourcePermission,
+      ),
     "inf:devices:private-resources": () => {
       services.privateResourceReports.refreshAll();
       return services.privateResourceReports.view();

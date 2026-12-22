@@ -2,6 +2,7 @@ import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { homeResourceSchema } from "@shared/resources";
 import { expect, it, vi } from "vitest";
 import { readHomeResource } from "./homeResource";
+import { HomeResourcePermission } from "./homeResourcePermission";
 
 it("SCR-50 reads the home alone without starting a remote work-computer reading", async () => {
   const home = macBookResourcesView.computers[0];
@@ -59,10 +60,31 @@ it("SCR-50 reads the home alone without starting a remote work-computer reading"
     };
   });
   const read = vi.fn(() => undefined);
-  const response = await readHomeResource({ refresh }, { read });
+  const permission = new HomeResourcePermission();
+  permission.set(true);
+  const response = await readHomeResource({ refresh }, { read }, permission);
   expect(JSON.parse(JSON.stringify(response))).toEqual({ reading: home.reading });
   expect(homeResourceSchema.parse(response)).toEqual({ reading: home.reading });
   expect(refresh).toHaveBeenCalledOnce();
   expect(refresh).toHaveBeenCalledWith(null);
   expect(read).toHaveBeenCalledWith(null);
+});
+
+it("SCR-50 refuses home readings until permission and discards a reading after withdrawal", async () => {
+  const permission = new HomeResourcePermission();
+  const home = macBookResourcesView.computers[0];
+  if (!home) throw new Error("Missing recorded home reading");
+  const refresh = vi.fn(async () => home.reading);
+  const read = vi.fn(() => undefined);
+  expect(await readHomeResource({ refresh }, { read }, permission)).toEqual({
+    reading: { status: "unknown", reason: "unavailable" },
+  });
+  expect(refresh).not.toHaveBeenCalled();
+  expect(read).not.toHaveBeenCalled();
+  permission.set(true);
+  const pending = readHomeResource({ refresh }, { read }, permission);
+  permission.set(false);
+  permission.set(true);
+  expect(await pending).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
+  expect(read).not.toHaveBeenCalled();
 });

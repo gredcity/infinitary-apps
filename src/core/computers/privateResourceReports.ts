@@ -32,6 +32,7 @@ export class PrivateResourceReports {
     private readonly work: Work,
     private readonly now: () => number = Date.now,
     private readonly readHomeIdentity?: () => Promise<string | null>,
+    private readonly homeAllowed: () => boolean = () => false,
   ) {
     this.stop = work.onWorkSession((deviceId) => this.clear(deviceId));
   }
@@ -105,8 +106,14 @@ export class PrivateResourceReports {
     });
   }
 
+  clearHomeIdentity(): void {
+    this.identities.invalidate("");
+    this.homeIdentityRun = undefined;
+    this.notify();
+  }
+
   async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {
-    await this.identities.refresh("", true, true, read);
+    await this.identities.refresh("", this.homeAllowed(), true, read);
     this.notify();
   }
 
@@ -131,7 +138,7 @@ export class PrivateResourceReports {
     const now = this.now();
     const due = (run: { at: number; pending: boolean } | undefined) =>
       !run || (!run.pending && (now < run.at || now - run.at >= IDENTITY_REFRESH_MS));
-    if (this.readHomeIdentity && due(this.homeIdentityRun)) {
+    if (this.readHomeIdentity && this.homeAllowed() && due(this.homeIdentityRun)) {
       const run = { at: now, pending: true };
       this.homeIdentityRun = run;
       void this.refreshHomeIdentity(this.readHomeIdentity).finally(() => {

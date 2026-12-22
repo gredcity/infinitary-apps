@@ -44,6 +44,7 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
       homeReads++;
       return identity;
     },
+    () => true,
   );
   a.link.start();
   b.link.start();
