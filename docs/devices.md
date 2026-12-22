@@ -2133,15 +2133,20 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Withdrawing it tells compatible views to clear the reading and invalidates an in-flight reading or identity; older views without the permission-change contract receive no private home reading.
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
   Like the home's, a work computer's priority counts keep running holds and waiting holds apart, each counted as urgent, high, normal and low.
-  A work session acknowledges its permission only after the home applies it; failed notices close that session and repeated failures back off, while an incompatible work link stays connected without reporting.
+  The home acknowledges a work computer's reporting permission only after applying it.
+  A missing acknowledgment for an initial off notice leaves work connected: that welcome has never sent an enable.
+  Once a welcome might have enabled reporting, a failed notice closes that session and repeated failures back off; an incompatible work link stays connected without reporting.
   Private home and work readings use separate aggregate samplers without process, disk or file-change-service collection and do not drive scheduling observations.
   On Windows their memory probe skips the process table and omits the WSL working-set detail; the public sampler keeps its existing accounting.
   The home ages measurements and priority counts from each request's start, withdraws them independently at the ten-second freshness limit, and treats a five-second unanswered request as unavailable without issuing duplicate requests on that session.
-  Private work readings follow the shared resource feed's two-second active cadence and refresh once a minute while idle, even with no view open; disabled work reporting starts no reads.
+  Private home and work readings follow the shared resource feed's two-second active cadence and refresh once a minute while idle, even with no view open; disabled reporting starts no reads.
+  Home views renew a shared private sampling lease, not a public feed request; successive readers share the latest round with its age, and two missed idle checks report a missing reading until a new sample succeeds.
+  On wake the home discards its pre-sleep sampling window and checks again, and the desktop shell tells every window to reconcile its shown home.
+  Returning to a window also checks displayed readings and priorities against wall and elapsed time before waiting for replacements.
   Concurrent views share those rounds and coalesced ordinary updates; a withdrawal or expired reading is announced immediately.
   Work reports carry separate measurement and priority ages; the Resources view adds the time since it requested the answer and independently expires each fact, even while a later request is pending.
   A view that cannot expire these ages or distinguish authority revisions receives no private work reports, and a newer view withholds measurements and priorities when an older home omits their ages.
-  Each view keeps at most one home read and one work read outstanding; ordinary work updates retain the current authority revision, while permission and session changes advance it and invalidate older answers.
+  Each view keeps at most one home read and one work read outstanding; ordinary samples, identity refreshes, timeouts and expiry leave the queued reply and its payload on the same authority revision, while permission and session changes advance it and invalidate older answers.
   A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard uses verified groups to avoid counting the same physical capacity twice, not to infer Tailscale membership.
   When the home has no measurement, consistent verified work groups contribute once to partial capacity without requiring a home-identity comparison; an enabled home may still refresh its identity.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.

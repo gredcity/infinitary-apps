@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "resource-reporting-continuity",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A slow reply about resource reporting no longer interrupts work when reporting starts off",
+      "body": "A computer can keep working while it waits for the first mate to acknowledge that reporting is off. Settings → Devices also clears old readings when the computer wakes, even if new readings take longer to arrive.",
+      "noPicture": "The fix changes when work stays connected and when the existing readings expire, not the layout or controls.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

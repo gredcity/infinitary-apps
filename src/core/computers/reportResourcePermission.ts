@@ -12,6 +12,8 @@ export function reportResourcePermission(
 ): { reached(): void; stop(): void } {
   let reading = false;
   let stopped = false;
+  // Only this welcome could have received an enable, even if its reply was lost.
+  let grantedWelcome: number | undefined;
   let failures = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let pending:
@@ -29,6 +31,7 @@ export function reportResourcePermission(
   const fail = (attempt: NonNullable<typeof pending>) => {
     if (pending !== attempt) return;
     clear(attempt);
+    if (grantedWelcome !== attempt.welcome) return;
     failures++;
     if (failures >= NOTICE_IMMEDIATE_FAILURES && !retry) {
       retry = setTimeout(() => {
@@ -56,13 +59,13 @@ export function reportResourcePermission(
     try {
       const permission = reporting.state();
       if (pending) {
-        if (pending.welcome === connection.welcome) {
-          if (pending.revision !== permission.revision || pending.enabled !== permission.enabled)
-            fail(pending);
+        if (pending.revision === permission.revision && pending.enabled === permission.enabled)
           return;
-        }
+        if (grantedWelcome === pending.welcome) return fail(pending);
+        // A first off is informational. A newer permission need not wait for it.
         clear(pending);
       }
+      if (permission.enabled) grantedWelcome = connection.welcome;
       const attempt = {
         welcome: connection.welcome,
         revision: permission.revision,
@@ -74,7 +77,10 @@ export function reportResourcePermission(
       void link.invoke("inf:work:resource-reporting", [permission]).then(
         (answer) => {
           if (answer && typeof answer === "object" && "ok" in answer && answer.ok === true) {
-            if (pending === attempt) failures = 0;
+            if (pending === attempt) {
+              failures = 0;
+              if (!attempt.enabled) grantedWelcome = undefined;
+            }
             clear(attempt);
           } else fail(attempt);
         },

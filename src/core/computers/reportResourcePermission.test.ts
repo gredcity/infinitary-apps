@@ -80,13 +80,20 @@ it("SCR-50 leaves an ineligible helper link connected without sending a permissi
   notice.stop();
 });
 
-it("SCR-50 limits repeated rejected notices across welcomes", async () => {
+it("SCR-50 limits repeated rejected enables across welcomes", async () => {
   vi.useFakeTimers();
   try {
     const reporting = new ResourceReporting(
       join(scratchDir("report-reject-"), "permission.json"),
-      () => null,
+      () => ({
+        homePin: "home",
+        deviceId: "work",
+        localPin: "worker",
+        joinedAt: 1000,
+        homeNumber: 1,
+      }),
     );
+    reporting.set(true);
     const state: HomeLinkState = {
       contact: "in-reach",
       access: null,
@@ -128,7 +135,7 @@ it("SCR-50 limits repeated rejected notices across welcomes", async () => {
   }
 });
 
-it("SCR-50 disconnects on an unacknowledged notice and sends only the latest permission after welcome", async () => {
+it("SCR-50 disconnects on a superseded enable but not the initial off on a new welcome", async () => {
   vi.useFakeTimers();
   try {
     const authority = {
@@ -176,7 +183,7 @@ it("SCR-50 disconnects on an unacknowledged notice and sends only the latest per
     notice.reached();
     expect(sent).toEqual([true, false]);
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(reconnects).toEqual([1, 2]);
+    expect(reconnects).toEqual([1]);
     notice.stop();
   } finally {
     vi.useRealTimers();

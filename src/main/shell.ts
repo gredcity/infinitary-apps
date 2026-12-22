@@ -888,7 +888,10 @@ export class Shell {
 
   /** The Mac woke. */
   resumed(): void {
+    // Reconcile every window with its shown home, even if it kept focus during sleep.
+    this.tellFirstMates();
     const core = this.core();
+    core?.services.homeResourceSamples.resume();
     core?.services.quota.onResumed();
     // Each computer out of reach over this Mac's own SSH is tried at once.
     core?.services.sshConnections.resume();

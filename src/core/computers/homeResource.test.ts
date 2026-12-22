@@ -75,7 +75,7 @@ it("SCR-50 reads the home alone without starting a remote work-computer reading"
 it("SCR-50 starts a separate home sample after permission is withdrawn and renewed", async () => {
   const permission = new HomeResourcePermission();
   const home = macBookResourcesView.computers[0];
-  if (!home || home.reading.status !== "fresh") throw new Error("Missing sampled home reading");
+  if (home?.reading.status !== "fresh") throw new Error("Missing sampled home reading");
   const original = home.reading;
   const completions: Array<(reading: typeof original) => void> = [];
   const dispose = vi.fn();
@@ -98,13 +98,15 @@ it("SCR-50 starts a separate home sample after permission is withdrawn and renew
   completions[0]?.({ ...original, ageMs: 22 });
   expect(await old).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
   expect(await same).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
+  expect(dispose).toHaveBeenCalledTimes(1);
+  samples.dispose();
   expect(dispose).toHaveBeenCalledTimes(2);
 });
 
 it("SCR-50 does not reuse an older in-flight ComputerResources sample after reauthorization", async () => {
   const permission = new HomeResourcePermission();
   const home = macBookResourcesView.computers[0];
-  if (!home || home.reading.status !== "fresh") throw new Error("Missing sampled home reading");
+  if (home?.reading.status !== "fresh") throw new Error("Missing sampled home reading");
   const observation = home.reading.observation;
   const complete: Array<(value: typeof observation) => void> = [];
   const work = { onWorkDevice: () => () => {} } as unknown as WorkDevices;
@@ -127,6 +129,7 @@ it("SCR-50 does not reuse an older in-flight ComputerResources sample after reau
     reading: { status: "fresh", observation: { sequence: 2 } },
   });
   complete[0]?.({ ...observation, sequence: 1 });
+  samples.dispose();
   expect(await old).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
 });
 

@@ -21,7 +21,6 @@ const IDLE_REFRESH_MS = 60_000;
 /** Keeps private readings only while the same work session and permission remain current. */
 export class PrivateResourceReports {
   private readonly grants = new Map<string, Grant>();
-  private authorityVersion = 0;
   private grantVersion = 0;
   private readonly readings = new Map<
     string,
@@ -95,11 +94,11 @@ export class PrivateResourceReports {
   }
 
   authorityRevision(): number {
-    return this.authorityVersion;
+    // The wire guard and the payload must describe the same authority, not cache churn.
+    return this.grantVersion;
   }
 
   clear(deviceId: string): void {
-    this.authorityVersion++;
     this.grantVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
@@ -112,8 +111,14 @@ export class PrivateResourceReports {
 
   heard(deviceId: string, enabled: boolean, revision: string): boolean {
     const session = this.work.workSession(deviceId);
-    if (!session) return false;
-    this.authorityVersion++;
+    if (!session || this.disposed) return false;
+    const previous = this.grants.get(deviceId);
+    if (
+      previous?.session === session.generation &&
+      previous.enabled === enabled &&
+      previous.revision === revision
+    )
+      return true;
     this.grantVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
@@ -176,7 +181,6 @@ export class PrivateResourceReports {
   }
 
   clearHomeIdentity(): void {
-    this.authorityVersion++;
     this.grantVersion++;
     this.identities.invalidate("");
     this.homeIdentityRun = undefined;
@@ -185,8 +189,6 @@ export class PrivateResourceReports {
 
   async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {
     await this.identities.refresh("", this.homeAllowed(), true, read);
-    this.authorityVersion++;
-    this.grantVersion++;
     this.notifyUpdate();
   }
 
@@ -200,8 +202,6 @@ export class PrivateResourceReports {
       const identity = await readPrivateResourceIdentity(this.work, deviceId);
       return current() ? identity : null;
     });
-    this.authorityVersion++;
-    this.grantVersion++;
     this.notifyUpdate();
   }
 
@@ -287,7 +287,6 @@ export class PrivateResourceReports {
       timedOut = true;
       if (current()) {
         remove();
-        this.authorityVersion++;
         this.notify();
       }
       finish();
@@ -309,13 +308,11 @@ export class PrivateResourceReports {
         const elapsed = this.age(started, clockStarted);
         if (elapsed >= RESOURCE_READ_TIMEOUT_MS) remove();
         else publish(value, started, clockStarted);
-        this.authorityVersion++;
         this.notifyUpdate();
       })
       .catch(() => {
         if (!timedOut && current()) {
           remove();
-          this.authorityVersion++;
           this.notify();
         }
       })
@@ -338,7 +335,6 @@ export class PrivateResourceReports {
         const expiry = setTimeout(
           () => {
             this.priorities.delete(deviceId);
-            this.authorityVersion++;
             this.notify();
           },
           Math.max(0, RESOURCE_MAX_AGE_MS - this.age(at, clockAt)),
@@ -360,7 +356,6 @@ export class PrivateResourceReports {
         const expiry = setTimeout(
           () => {
             this.readings.delete(deviceId);
-            this.authorityVersion++;
             this.notify();
           },
           Math.max(0, RESOURCE_MAX_AGE_MS - this.age(at, clockAt)),
@@ -374,7 +369,7 @@ export class PrivateResourceReports {
 
   dispose(): void {
     this.disposed = true;
-    this.authorityVersion++;
+    this.grantVersion++;
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
     this.noticeTimer = undefined;
     clearInterval(this.idleTimer);

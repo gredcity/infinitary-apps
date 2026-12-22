@@ -1,9 +1,24 @@
 import { macBookResourcesView } from "@shared/macBookResourceReading";
+import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DeviceResources } from "../../src/renderer/src/settings/DeviceResources";
 import { fakeBridge } from "./bridge";
+
+// Home and work renew independently on the same cadence. Drive both, not the
+// first timer registered (which depends on the order of the view's effects).
+function resourceClock() {
+  const interval = vi.spyOn(window, "setInterval");
+  return {
+    tick: () => {
+      for (const [run, delay] of interval.mock.calls) {
+        if (delay === RESOURCE_REFRESH_MS && typeof run === "function") run();
+      }
+    },
+    restore: () => interval.mockRestore(),
+  };
+}
 
 test("SCR-50 expires a home reading when refresh stops", async () => {
   const home = macBookResourcesView.computers[0];
@@ -77,7 +92,7 @@ test("SCR-50 accepts a slow work reading across ordinary updates without overlap
     "inf:devices:home-resource-permission": () => false,
     "inf:devices:private-resources": () => (++requests === 1 ? [sample] : delayed),
   });
-  const interval = vi.spyOn(window, "setInterval");
+  const { tick, restore } = resourceClock();
   const now = Date.now.bind(Date);
   let elapsed = 0;
   const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + elapsed);
@@ -92,8 +107,6 @@ test("SCR-50 accepts a slow work reading across ordinary updates without overlap
       />,
     );
     await expect.poll(() => mount.textContent).toContain("37.5% CPU");
-    const tick = interval.mock.calls.find(([, delay]) => delay === 2_000)?.[0];
-    if (typeof tick !== "function") throw new Error("Missing work refresh interval");
     tick();
     await expect.poll(() => requests).toBe(2);
     tick();
@@ -105,7 +118,7 @@ test("SCR-50 accepts a slow work reading across ordinary updates without overlap
     await expect.poll(() => mount.textContent).toContain("50% CPU");
   } finally {
     clock.mockRestore();
-    interval.mockRestore();
+    restore();
     root.unmount();
     mount.remove();
   }
@@ -135,7 +148,7 @@ test("SCR-50 discards a slow work answer when permission changes", async () => {
     "inf:devices:home-resource-permission": () => false,
     "inf:devices:private-resources": () => (++requests === 1 ? [sample] : delayed),
   });
-  const interval = vi.spyOn(window, "setInterval");
+  const { tick, restore } = resourceClock();
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
   document.body.append(mount);
@@ -147,8 +160,6 @@ test("SCR-50 discards a slow work answer when permission changes", async () => {
       />,
     );
     await expect.poll(() => mount.textContent).toContain("37.5% CPU");
-    const tick = interval.mock.calls.find(([, delay]) => delay === 2_000)?.[0];
-    if (typeof tick !== "function") throw new Error("Missing work refresh interval");
     tick();
     await expect.poll(() => requests).toBe(2);
     const withdrawn = [
@@ -175,7 +186,7 @@ test("SCR-50 discards a slow work answer when permission changes", async () => {
       .poll(() => mount.textContent)
       .toContain("Workstation · Resource reporting permission is off for this computer.");
   } finally {
-    interval.mockRestore();
+    restore();
     root.unmount();
     mount.remove();
   }
@@ -197,7 +208,7 @@ test("SCR-50 accepts a slow home reading without starting overlapping polls", as
     "inf:devices:home-resource": () => (++requests === 1 ? { reading } : delayed),
     "inf:devices:private-resources": [],
   });
-  const interval = vi.spyOn(window, "setInterval");
+  const { tick, restore } = resourceClock();
   const now = Date.now.bind(Date);
   let elapsed = 0;
   const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + elapsed);
@@ -208,8 +219,6 @@ test("SCR-50 accepts a slow home reading without starting overlapping polls", as
   try {
     root.render(<DeviceResources />);
     await expect.poll(() => mount.textContent).toContain("60% CPU");
-    const tick = interval.mock.calls.find(([, delay]) => delay === 5_000)?.[0];
-    if (typeof tick !== "function") throw new Error("Missing home refresh interval");
     tick();
     await expect.poll(() => requests).toBe(2);
     tick();
@@ -228,7 +237,7 @@ test("SCR-50 accepts a slow home reading without starting overlapping polls", as
     await expect.poll(() => mount.textContent).toContain("50% CPU");
   } finally {
     clock.mockRestore();
-    interval.mockRestore();
+    restore();
     root.unmount();
     mount.remove();
   }

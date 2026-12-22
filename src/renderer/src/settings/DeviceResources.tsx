@@ -5,14 +5,30 @@ import { resourceKnownCapacity } from "@shared/resourceKnownCapacity";
 import {
   type HomeResource,
   type PrivateResourceReportsView,
-  RESOURCE_DEMAND_RENEW_MS,
   RESOURCE_MAX_AGE_MS,
+  RESOURCE_REFRESH_MS,
 } from "@shared/resources";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { privateResourceFreshness, resourceElapsed } from "./privateResourceFreshness";
 import { SectionLabel } from "./settingRows";
 import { TailnetInventoryPanel } from "./TailnetInventoryPanel";
+
+// Browser deadlines may pause during sleep. Check already displayed facts before
+// asking for replacements: the next request may itself be held indefinitely.
+function onResourceForeground(check: () => void) {
+  const visible = () => {
+    if (!document.hidden) check();
+  };
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+  document.addEventListener("visibilitychange", visible);
+  return () => {
+    window.removeEventListener("focus", check);
+    window.removeEventListener("pageshow", check);
+    document.removeEventListener("visibilitychange", visible);
+  };
+}
 
 type InventoryView =
   | { status: "unavailable" | "error" }
@@ -54,9 +70,11 @@ export function DeviceResources({
     let permissionEpoch = 0;
     let allowed = false;
     let expiry: ReturnType<typeof setTimeout> | undefined;
+    let recheck: (() => void) | undefined;
     const clearHomeResource = () => {
       clearTimeout(expiry);
       expiry = undefined;
+      recheck = undefined;
       setHomeResource(undefined);
     };
     const read = () => {
@@ -73,21 +91,16 @@ export function DeviceResources({
         .homeResource()
         .then((value) => {
           if (!isCurrent() || generation !== requested) return;
-          const wall = Date.now() - wallStart;
-          const clock = performance.now() - clockStart;
-          const elapsed = resourceElapsed(wall, clock);
           const age = value.reading.status === "fresh" ? value.reading.ageMs : 0;
-          const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
-          if (elapsed < 0 || remaining <= 0) {
-            clearHomeResource();
-            return;
-          }
-          clearTimeout(expiry);
-          setHomeResource(value);
-          expiry = setTimeout(() => {
-            expiry = undefined;
-            setHomeResource(undefined);
-          }, remaining);
+          recheck = () => {
+            const elapsed = resourceElapsed(Date.now() - wallStart, performance.now() - clockStart);
+            const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
+            if (remaining <= 0) return clearHomeResource();
+            clearTimeout(expiry);
+            setHomeResource(value);
+            expiry = setTimeout(clearHomeResource, remaining);
+          };
+          recheck();
         })
         .catch(() => {
           if (isCurrent() && generation === requested) clearHomeResource();
@@ -147,11 +160,16 @@ export function DeviceResources({
       readPermission();
     });
     readPermission();
-    const timer = setInterval(read, RESOURCE_DEMAND_RENEW_MS);
+    const offForeground = onResourceForeground(() => {
+      recheck?.();
+      read();
+    });
+    const timer = setInterval(read, RESOURCE_REFRESH_MS);
     return () => {
       current = false;
       generation++;
       permissionEpoch++;
+      offForeground();
       clearInterval(timer);
       clearTimeout(expiry);
       offPermission();
@@ -166,6 +184,7 @@ export function DeviceResources({
     let requestedAgain = false;
     let authority: number | undefined;
     let expiry: ReturnType<typeof setTimeout> | undefined;
+    let recheck: (() => void) | undefined;
     const revisionOf = (reports: PrivateResourceReportsView) => {
       const revision = reports[0]?.authorityRevision;
       return revision !== undefined &&
@@ -177,6 +196,7 @@ export function DeviceResources({
       displayed++;
       clearTimeout(expiry);
       expiry = undefined;
+      recheck = undefined;
       setPrivateReports([]);
     };
     const refresh = () => {
@@ -195,16 +215,20 @@ export function DeviceResources({
           if (!current || generation !== request) return;
           authority = revisionOf(reports);
           const version = ++displayed;
-          clearTimeout(expiry);
+          let visible = reports;
           const update = () => {
             if (!current || displayed !== version) return;
+            clearTimeout(expiry);
             const wall = Date.now() - wallStart;
             const clock = performance.now() - clockStart;
             const elapsed = resourceElapsed(wall, clock);
-            const fresh = privateResourceFreshness(reports, elapsed);
+            const fresh = privateResourceFreshness(visible, elapsed);
+            visible = fresh.reports;
+            if (fresh.next === undefined) recheck = undefined;
             setPrivateReports(fresh.reports);
             expiry = fresh.next === undefined ? undefined : setTimeout(update, fresh.next);
           };
+          recheck = update;
           update();
         })
         .catch(() => {
@@ -234,9 +258,14 @@ export function DeviceResources({
       refresh();
     });
     refresh();
-    const timer = setInterval(refresh, 2000);
+    const offForeground = onResourceForeground(() => {
+      recheck?.();
+      refresh();
+    });
+    const timer = setInterval(refresh, RESOURCE_REFRESH_MS);
     return () => {
       current = false;
+      offForeground();
       clearInterval(timer);
       clearTimeout(expiry);
       off();

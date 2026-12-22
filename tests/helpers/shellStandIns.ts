@@ -304,6 +304,7 @@ export function ownCore(): OwnCore {
       resetFarewells: { start: () => () => {}, resume: () => {} },
       settings: { getDictation: () => ({ enabled: true }) },
       quota: { onWindowFocus: vi.fn(), onResumed: vi.fn() },
+      homeResourceSamples: { resume: vi.fn() },
       personal: { framePanelDir: () => "/own/panels" },
       // What this program's window reads of its computer, for the phone (src/main/attendance.ts).
       someoneHere: new SomeoneHere(),

@@ -603,6 +603,7 @@ export async function createServices(
             : {}),
         }),
       }),
+    (listener) => computerResourceFeed.onSample(listener),
   );
   const privateResourceReports = new PrivateResourceReports(
     workDevices,

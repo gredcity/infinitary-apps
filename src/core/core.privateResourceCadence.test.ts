@@ -1,51 +1,78 @@
 import { rmSync } from "node:fs";
-import { PRIVATE_RESOURCE_ORDER, PRIVATE_RESOURCE_PRIORITIES_ORDER } from "@shared/resources";
+import { macBookResourcesView } from "@shared/macBookResourceReading";
+import {
+  PRIVATE_RESOURCE_IDENTITY_ORDER,
+  PRIVATE_RESOURCE_ORDER,
+  PRIVATE_RESOURCE_PRIORITIES_ORDER,
+} from "@shared/resources";
 import { expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startCore } from "./index";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
+import { ResourceSampler } from "./placed/resourceSampler";
 
 vi.mock("./utilityQos", async (importOriginal) =>
   (await import("../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-it("SCR-50 connects active resource rounds to permitted private work readings at core startup", async () => {
+it("SCR-50 connects active resource rounds to permitted private home and work readings at core startup", async () => {
+  const reading = macBookResourcesView.computers[0]?.reading;
+  if (reading?.status !== "fresh") throw new Error("Missing home fixture");
+  const identity = "a".repeat(64);
   const root = scratchDir("infinitary-private-cadence-");
   const envNames = [
     "PI_OFFLINE",
     "INFINITARY_MEMORY_PRESSURE",
+    "INFINITARY_RESOURCE_IDENTITY_FIXTURE",
     "INFINITARY_QUOTA_FIXTURE_DIR",
   ] as const;
   const previous = new Map(envNames.map((name) => [name, process.env[name]]));
   process.env.PI_OFFLINE = "1";
+  process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = identity;
   process.env.INFINITARY_MEMORY_PRESSURE = "normal";
   quotaFixture("infinitary-private-cadence-quota-");
   const core = await startCore(fakeHost(root).host);
   const session = {
     generation: Symbol("work-session"),
-    changes: ["private-resource-reporting", "private-resource-priorities"],
+    changes: [
+      "private-resource-reporting",
+      "private-resource-priorities",
+      "private-resource-identity",
+    ],
   };
   const work = core.services.workDevices;
   vi.spyOn(work, "workSession").mockReturnValue(session);
-  const ask = vi.spyOn(work, "ask").mockImplementation(async (_device, channel) =>
-    channel === PRIVATE_RESOURCE_ORDER
-      ? {
-          status: "sampled",
-          sampleMs: 250,
-          logicalCpus: 8,
-          idleFraction: 0.625,
-          memoryTotalBytes: 16_000_000_000,
-        }
-      : [1, 0, 0, 0],
-  );
+  const priorities = { running: [1, 0, 0, 0], waiting: [0, 0, 1, 0] };
+  const ask = vi.spyOn(work, "ask").mockImplementation(async (_device, channel) => {
+    if (channel === PRIVATE_RESOURCE_IDENTITY_ORDER) return identity;
+    if (channel === PRIVATE_RESOURCE_PRIORITIES_ORDER) return priorities;
+    if (channel !== PRIVATE_RESOURCE_ORDER) throw new Error(channel);
+    return {
+      status: "sampled",
+      sampleMs: 250,
+      logicalCpus: 8,
+      idleFraction: 0.625,
+      memoryTotalBytes: 16_000_000_000,
+    };
+  });
+  const sample = vi.spyOn(ResourceSampler.prototype, "read").mockResolvedValue(reading.observation);
   vi.spyOn(core.services.computerResources, "refresh").mockResolvedValue({
     status: "unknown",
     reason: "unavailable",
   });
   try {
     core.services.privateResourceReports.heard("work", true, "permission-1");
+    await core.dispatch("inf:devices:home-resource-permission:set", [true]);
     core.services.computerResourceFeed.read();
+    // A feed tick must have started the private round before either view asks.
+    await waitFor(() => sample.mock.calls.length > 0, 5_000);
+    for (let view = 0; view < 2; view++) {
+      expect(await core.dispatch("inf:devices:home-resource", [])).toMatchObject({
+        reading: { status: "fresh", observation: { sequence: reading.observation.sequence } },
+      });
+    }
+    expect(sample).toHaveBeenCalledOnce();
     await waitFor(
       () => ask.mock.calls.some(([, channel]) => channel === PRIVATE_RESOURCE_ORDER),
       5_000,
@@ -58,6 +85,12 @@ it("SCR-50 connects active resource rounds to permitted private work readings at
       () => core.services.privateResourceReports.get("work").status === "sampled",
       5_000,
     );
+    expect(core.services.privateResourceReports.view()).toMatchObject([
+      { priorities, sameAsHome: true },
+    ]);
+    await core.dispatch("inf:devices:home-resource-permission:set", [false]);
+    expect(core.services.privateResourceReports.view()[0]?.sameAsHome).toBeUndefined();
+    expect((await core.dispatch("inf:devices:home-resource", [])).reading.status).toBe("unknown");
     core.services.privateResourceReports.heard("work", false, "permission-2");
     expect(core.services.privateResourceReports.get("work")).toEqual({ status: "unavailable" });
   } finally {
