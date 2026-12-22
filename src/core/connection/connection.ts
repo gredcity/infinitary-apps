@@ -615,13 +615,20 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       perMessageDeflate: false,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
-    const send = (client: Client, frame: string, about?: FrameAbout) => {
+    let resourceEventRevision = 0;
+    const resourceAuthority = () => options.resourceAuthority?.() ?? String(resourceEventRevision);
+    const send = (
+      client: Client,
+      frame: string,
+      about?: FrameAbout,
+      beforeWrite?: () => boolean,
+    ) => {
       if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
       if (behind(client)) {
         cut(client, CONNECTION_CLOSE.behind, "behind");
         return;
       }
-      client.out.send(frame, undefined, about);
+      client.out.send(frame, undefined, about, beforeWrite);
     };
     /** A frame of a phone's catch-up, counted toward it; then, once all is written, its answer. */
     const sendCatchUp = (client: Client, frame: string, about?: FrameAbout) => {
@@ -645,7 +652,14 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (mode === "none") continue;
         const spelled = channelIn(channel, client.spelling);
         if (mode === "live") {
-          send(client, JSON.stringify({ t: "live", channel: spelled, payload }), "live");
+          const authority =
+            channel === "inf:devices:private-resources" ? resourceAuthority() : null;
+          send(
+            client,
+            JSON.stringify({ t: "live", channel: spelled, payload }),
+            "live",
+            authority === null ? undefined : () => resourceAuthority() === authority,
+          );
           continue;
         }
         // A view from before the change reads only numbered pushes: the newest
@@ -659,6 +673,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // Never throws into the core's emit. A push that cannot be written would
     // leave every device with a hole it cannot see, so they all start over.
     const detach = events.subscribe((channel, payload) => {
+      if (
+        channel === "inf:devices:private-resources" ||
+        channel === "inf:devices:home-resource-permission"
+      )
+        resourceEventRevision++;
       const unnumbered =
         channel === "inf:event" && isStreamedEvent(payload as FmEvent)
           ? (client: Client) => client.streamed
@@ -991,6 +1010,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const answer = async (client: Client, asked: Extract<ClientFrame, { t: "invoke" }>) => {
       // Read in this home's own spelling, whichever the device wrote, with each string sent ahead in place.
       const { frame, refused } = readRequest(client, asked, ownChannel, CORE_CHANNELS);
+      const privateRead =
+        frame.channel === "inf:devices:home-resource" ||
+        frame.channel === "inf:devices:private-resources";
+      const authority = privateRead ? resourceAuthority() : null;
       const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
         let text: string;
         let wholeBytes: number;
@@ -1010,7 +1033,18 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           reloadWeights.set(frame.channel, wholeBytes);
         if (outcome.ok && frame.channel === "inf:tasks:board" && asksLightBoard(frame.args))
           lightBoardWeight = wholeBytes;
-        send(client, text, "result");
+        send(
+          client,
+          text,
+          "result",
+          outcome.ok && authority !== null
+            ? () => {
+                if (resourceAuthority() === authority) return true;
+                terminate(client);
+                return false;
+              }
+            : undefined,
+        );
         if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
       };
       if (refused) return reply({ ok: false, error: refused });

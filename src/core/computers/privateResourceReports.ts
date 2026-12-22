@@ -15,6 +15,7 @@ const IDENTITY_REFRESH_MS = 60_000;
 /** Keeps private readings only while the same work session and permission remain current. */
 export class PrivateResourceReports {
   private readonly grants = new Map<string, Grant>();
+  private authorityVersion = 0;
   private readonly readings = new Map<string, { report: Report; at: number }>();
   private readonly pending = new Map<
     string,
@@ -52,7 +53,12 @@ export class PrivateResourceReports {
     return () => this.listeners.delete(listener);
   }
 
+  authorityRevision(): number {
+    return this.authorityVersion;
+  }
+
   clear(deviceId: string): void {
+    this.authorityVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
     this.grants.delete(deviceId);
@@ -64,6 +70,7 @@ export class PrivateResourceReports {
   heard(deviceId: string, enabled: boolean, revision: string): void {
     const session = this.work.workSession(deviceId);
     if (!session) return;
+    this.authorityVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
     this.readings.delete(deviceId);
@@ -209,6 +216,7 @@ export class PrivateResourceReports {
   }
 
   dispose(): void {
+    this.authorityVersion++;
     this.stop();
     this.identities.invalidate("");
     for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);

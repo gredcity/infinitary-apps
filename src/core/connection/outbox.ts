@@ -182,8 +182,13 @@ export class Outbox {
    * piece as a whole message. `done` hears the last piece written, or why it
    * never will be.
    */
-  send(text: string, done?: (error?: Error) => void, about?: FrameAbout): void {
-    this.write(text, false, done, about);
+  send(
+    text: string,
+    done?: (error?: Error) => void,
+    about?: FrameAbout,
+    beforeWrite?: () => boolean,
+  ): void {
+    this.write(text, false, done, about, beforeWrite);
   }
 
   live(text: string, done?: (error?: Error) => void): void {
