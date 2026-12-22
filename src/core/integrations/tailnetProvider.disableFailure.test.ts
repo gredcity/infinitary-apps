@@ -84,10 +84,10 @@ it("SCR-50 revokes an active inventory and its pending read when withdrawal cann
   expect(provider.inventory.selection()).toBeNull();
   expect(provider.inventory.initial?.(selection)).toBeNull();
   expect(record.enabled).toBe(true);
-  expect(transport.reference()).toBe("synthetic-reference");
   release();
   expect((await pending).kind).toBe("unavailable");
   expect((await provider.inventory.read(selection)).kind).toBe("unavailable");
+  expect(calls).toBe(2);
   provider.stop();
 });
 
