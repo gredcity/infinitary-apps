@@ -235,23 +235,29 @@ export function DeviceResources({
           {reading || localReading?.holdsCurrent ? (
             <p>{m.resourceDashboardHolds({ count: formatNumber(summary.holds) })}</p>
           ) : null}
-          {homeResource?.load?.status === "fresh" && (
-            <p>
-              {homeName ? `${homeName} · ` : null}
-              {m.uiTaskFactsPriority()}:{" "}
-              {priorities(
-                [0, 1, 2, 3].map(
-                  (priority) =>
-                    homeResource.load?.runs.filter((run) => loadPriority(run.priority) === priority)
-                      .length ?? 0,
-                ),
-              )}
-            </p>
-          )}
         </>
       ) : (
         <p>{m.resourceDashboardUnavailable()}</p>
       )}
+      {!summary && localReading?.holdsCurrent && (
+        <p>{m.resourceDashboardHolds({ count: formatNumber(localReading.holds.length) })}</p>
+      )}
+      {homeResource?.load?.status === "fresh" &&
+        (["running", "waiting"] as const).map((state) => (
+          <p key={state}>
+            {homeName ? `${homeName} · ` : null}
+            {state === "running" ? m.crewSummaryRunning() : m.cardLastPartWaiting()} ·{" "}
+            {m.uiTaskFactsPriority()}:{" "}
+            {priorities(
+              [0, 1, 2, 3].map(
+                (priority) =>
+                  homeResource.load?.runs.filter(
+                    (run) => run.state === state && loadPriority(run.priority) === priority,
+                  ).length ?? 0,
+              ),
+            )}
+          </p>
+        ))}
       <TailnetInventoryPanel />
       {computers.length > 0 && (
         <>

@@ -65,7 +65,7 @@ test("SCR-50 requires local permission and clears the home summary on withdrawal
   }
 });
 
-test("SCR-50 does not start the public multi-computer feed without reporting permission", async () => {
+test("SCR-50 keeps home reporting separate from the public multi-computer feed", async () => {
   const home = macBookResourcesView.computers[0];
   if (!home) throw new Error("Missing recorded home reading");
   const bridge = fakeBridge({
@@ -118,9 +118,64 @@ test("SCR-50 does not start the public multi-computer feed without reporting per
       "Known reporting capacity: 10 logical CPUs · 25.8 GB memory",
     );
     expect(mount.textContent).toContain(
-      "This computer · Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 1",
+      "This computer · Running · Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 0",
+    );
+    expect(mount.textContent).toContain(
+      "This computer · Waiting · Priority: Urgent: 0 · High: 0 · Normal: 0 · Low: 1",
     );
     expect(mount.textContent).toContain("Workstation · Reading unavailable");
+    expect(bridge.requests("inf:computers:resources")).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 shows fresh running and waiting priorities when home measurement is unavailable", async () => {
+  const bridge = fakeBridge({
+    "inf:devices:home-resource-permission": true,
+    "inf:devices:home-resource": {
+      reading: { status: "unknown", reason: "unavailable" },
+      load: {
+        status: "fresh",
+        runs: [
+          {
+            id: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",
+            taskId: "build",
+            demand: { cpu: 2, memoryBytes: 4294967296 },
+            state: "running",
+            ahead: 0,
+            priority: 0,
+          },
+          {
+            id: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
+            taskId: "index",
+            demand: { cpu: 1, memoryBytes: 2147483648 },
+            state: "waiting",
+            ahead: 0,
+            priority: 3,
+          },
+        ],
+      },
+    },
+    "inf:devices:private-resources": [],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources computers={[{ id: "", name: "This computer", selectable: false }]} />,
+    );
+    await expect.poll(() => mount.textContent).toContain("Declared holds: 1");
+    expect(mount.textContent).toContain("Reading unavailable");
+    expect(mount.textContent).toContain(
+      "Running · Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 0",
+    );
+    expect(mount.textContent).toContain(
+      "Waiting · Priority: Urgent: 0 · High: 0 · Normal: 0 · Low: 1",
+    );
     expect(bridge.requests("inf:computers:resources")).toEqual([]);
   } finally {
     root.unmount();
