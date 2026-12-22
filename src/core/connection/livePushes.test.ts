@@ -156,6 +156,16 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
   const withoutRevision = await connectClient(await at.join(), {
     changes: ["private-resource-reporting", "private-resource-report-ages"],
   });
+  const revisionWithoutAges = await connectClient(await at.join(), {
+    changes: ["private-resource-reporting", "private-resource-authority-revision"],
+  });
+  const phone = await connectClient(await at.join(), {
+    changes: [
+      "home-resource-permission",
+      "private-resource-authority-revision",
+      "private-resource-report-ages",
+    ],
+  });
   const first = await connectClient(grant, {
     changes: [
       "private-resource-reporting",
@@ -187,8 +197,15 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
   await older.push((push) => push.seq === cursor.seq + 1);
   await withoutAges.push((push) => push.seq === cursor.seq + 1);
   await withoutRevision.push((push) => push.seq === cursor.seq + 1);
+  await revisionWithoutAges.push((push) => push.seq === cursor.seq + 1);
+  await phone.push((push) => push.seq === cursor.seq + 1);
   expect(withoutAges.lives).toEqual([]);
   expect(withoutRevision.lives).toEqual([]);
+  expect(revisionWithoutAges.lives).toEqual([]);
+  expect(phone.lives).toEqual([
+    { channel: "inf:devices:private-resources", payload: report },
+    { channel: "inf:devices:private-resources", payload: [] },
+  ]);
   expect(listing.lives).toEqual([
     { channel: "inf:devices:private-resources", payload: report },
     { channel: "inf:devices:private-resources", payload: [] },

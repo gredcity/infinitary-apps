@@ -35,6 +35,13 @@ it("SCR-50 does not send private reports to views without withdrawal and age sup
     expect(await withoutAges.invoke("inf:devices:private-resources", [])).toEqual([]);
     expect(reads).toBe(before);
     await withoutAges.close();
+    const revisionWithoutAges = await connect([
+      "private-resource-reporting",
+      "private-resource-authority-revision",
+    ]);
+    expect(await revisionWithoutAges.invoke("inf:devices:private-resources", [])).toEqual([]);
+    expect(reads).toBe(before);
+    await revisionWithoutAges.close();
     const withoutRevision = await connect([
       "private-resource-reporting",
       "private-resource-report-ages",
@@ -50,5 +57,13 @@ it("SCR-50 does not send private reports to views without withdrawal and age sup
     expect(await current.invoke("inf:devices:private-resources", [])).toEqual(reports);
     expect(reads).toBe(before + 1);
     await current.close();
+    const phone = await connect([
+      "home-resource-permission",
+      "private-resource-authority-revision",
+      "private-resource-report-ages",
+    ]);
+    expect(await phone.invoke("inf:devices:private-resources", [])).toEqual(reports);
+    expect(reads).toBe(before + 2);
+    await phone.close();
   }
 });

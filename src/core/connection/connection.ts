@@ -104,8 +104,8 @@ import {
   DRAFTS_CHANNEL,
   HOME_RESOURCE_PERMISSION,
   LOCAL_DEVICE,
-  PRIVATE_REPORTING_REVISION,
   PRIVATE_RESOURCE_SELECTION,
+  readsPrivateReports,
   READINGS_CHANNEL,
   RELOAD_READ_SET,
   RELOAD_READS,
@@ -584,8 +584,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           : channel === READINGS_CHANNEL
             ? (client: Client) => client.readings
             : channel === "inf:devices:private-resources"
-              ? (client: Client) =>
-                  listsChange(client.changes, PRIVATE_REPORTING_REVISION) ? "live" : "none"
+              ? (client: Client) => (readsPrivateReports(client.changes) ? "live" : "none")
               : channel === "inf:devices:home-resource-permission"
                 ? (client: Client) =>
                     listsChange(client.changes, HOME_RESOURCE_PERMISSION) ? "live" : "none"
@@ -1014,7 +1013,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       if (
         channel === "inf:devices:private-resources" &&
         client.role === "view" &&
-        !listsChange(client.changes, PRIVATE_REPORTING_REVISION)
+        !readsPrivateReports(client.changes)
       ) {
         reply({ ok: true, value: [] });
         return;
