@@ -1,7 +1,9 @@
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { homeResourceSchema } from "@shared/resources";
 import { expect, it, vi } from "vitest";
-import { readHomeResource } from "./homeResource";
+import { ComputerResources } from "../placed/computerResources";
+import type { WorkDevices } from "../placed/workDevices";
+import { HomeResourceSamples, readHomeResource } from "./homeResource";
 import { HomeResourcePermission } from "./homeResourcePermission";
 
 it("SCR-50 reads the home alone without starting a remote work-computer reading", async () => {
@@ -68,6 +70,64 @@ it("SCR-50 reads the home alone without starting a remote work-computer reading"
   expect(refresh).toHaveBeenCalledOnce();
   expect(refresh).toHaveBeenCalledWith(null);
   expect(read).toHaveBeenCalledWith(null);
+});
+
+it("SCR-50 starts a separate home sample after permission is withdrawn and renewed", async () => {
+  const permission = new HomeResourcePermission();
+  const home = macBookResourcesView.computers[0];
+  if (!home || home.reading.status !== "fresh") throw new Error("Missing sampled home reading");
+  const original = home.reading;
+  const completions: Array<(reading: typeof original) => void> = [];
+  const dispose = vi.fn();
+  const makeSample = vi.fn(() => ({
+    refresh: () => new Promise<typeof original>((resolve) => completions.push(resolve)),
+    dispose,
+  }));
+  const samples = new HomeResourceSamples(permission, makeSample);
+  const loads = { read: () => undefined };
+  permission.set(true);
+  const old = readHomeResource(samples, loads, permission);
+  const same = readHomeResource(samples, loads, permission);
+  expect(makeSample).toHaveBeenCalledTimes(1);
+  permission.set(false);
+  permission.set(true);
+  const renewed = readHomeResource(samples, loads, permission);
+  expect(makeSample).toHaveBeenCalledTimes(2);
+  completions[1]?.({ ...original, ageMs: 7 });
+  expect(await renewed).toEqual({ reading: { ...original, ageMs: 7 } });
+  completions[0]?.({ ...original, ageMs: 22 });
+  expect(await old).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
+  expect(await same).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
+  expect(dispose).toHaveBeenCalledTimes(2);
+});
+
+it("SCR-50 does not reuse an older in-flight ComputerResources sample after reauthorization", async () => {
+  const permission = new HomeResourcePermission();
+  const home = macBookResourcesView.computers[0];
+  if (!home || home.reading.status !== "fresh") throw new Error("Missing sampled home reading");
+  const observation = home.reading.observation;
+  const complete: Array<(value: typeof observation) => void> = [];
+  const work = { onWorkDevice: () => () => {} } as unknown as WorkDevices;
+  const makeSample = () =>
+    new ComputerResources({
+      work,
+      local: { read: () => new Promise<typeof observation>((resolve) => complete.push(resolve)) },
+    });
+  const samples = new HomeResourceSamples(permission, makeSample);
+  permission.set(true);
+  const old = readHomeResource(samples, { read: () => undefined }, permission);
+  await Promise.resolve();
+  permission.set(false);
+  permission.set(true);
+  const renewed = readHomeResource(samples, { read: () => undefined }, permission);
+  await Promise.resolve();
+  expect(complete).toHaveLength(2);
+  complete[1]?.({ ...observation, sequence: 2 });
+  expect(await renewed).toMatchObject({
+    reading: { status: "fresh", observation: { sequence: 2 } },
+  });
+  complete[0]?.({ ...observation, sequence: 1 });
+  expect(await old).toEqual({ reading: { status: "unknown", reason: "unavailable" } });
 });
 
 it("SCR-50 refuses home readings until permission and discards a reading after withdrawal", async () => {

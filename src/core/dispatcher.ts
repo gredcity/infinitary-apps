@@ -586,7 +586,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       askedFromAView() && !askingViewLists(HOME_RESOURCE_PERMISSION)
         ? { reading: { status: "unknown", reason: "unavailable" } }
         : readHomeResource(
-            services.computerResources,
+            services.homeResourceSamples,
             services.computerLoads,
             services.homeResourcePermission,
           ),

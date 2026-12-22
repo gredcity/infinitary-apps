@@ -28,6 +28,7 @@ import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { ComputerPort } from "./computers/computers";
 import type { HomeResourcePermission } from "./computers/homeResourcePermission";
+import type { HomeResourceSamples } from "./computers/homeResource";
 import type { PrivateResourceReports } from "./computers/privateResourceReports";
 import type { TailnetInventory } from "./computers/tailnetInventory";
 import type { HomeSource } from "./connection/connection";
@@ -268,6 +269,7 @@ export type CoreServices = {
   integrations: IntegrationsService;
   privateResourceReports: PrivateResourceReports;
   homeResourcePermission: HomeResourcePermission;
+  homeResourceSamples: HomeResourceSamples;
   tailnet: TailnetProvider;
   tailnetInventory: TailnetInventory;
   stopTailnetInventory: () => void;

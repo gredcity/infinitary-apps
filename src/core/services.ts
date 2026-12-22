@@ -23,6 +23,9 @@ import { type Computer, homeCopyKeeper, type SignInsNow } from "./computers/comp
 import { startHomeComputerPort } from "./computers/homeComputerPort";
 import { PrivateResourceReports } from "./computers/privateResourceReports";
 import { HomeResourcePermission } from "./computers/homeResourcePermission";
+import { HomeResourceSamples } from "./computers/homeResource";
+import { ComputerResources } from "./placed/computerResources";
+import { ResourceSampler } from "./placed/resourceSampler";
 import { physicalComputerId } from "./placed/placementFacts";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
@@ -583,6 +586,21 @@ export async function createServices(
     signIns: deviceSignIns,
   } = homeDevices;
   const homeResourcePermission = new HomeResourcePermission();
+  const homeResourceSamples = new HomeResourceSamples(
+    homeResourcePermission,
+    () =>
+      new ComputerResources({
+        work: workDevices,
+        local: new ResourceSampler({
+          ...(host.resourceMemory
+            ? {
+                memory: () =>
+                  host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null,
+              }
+            : {}),
+        }),
+      }),
+  );
   const privateResourceReports = new PrivateResourceReports(
     workDevices,
     Date.now,
@@ -1598,6 +1616,7 @@ export async function createServices(
     workDevices,
     privateResourceReports,
     homeResourcePermission,
+    homeResourceSamples,
     computerResources,
     computerResourceFeed,
     loadLine,
