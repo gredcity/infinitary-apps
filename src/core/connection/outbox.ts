@@ -347,6 +347,7 @@ export class Outbox {
       for (const piece of frame.pieces) this.counted(piece, -1);
       frame.pieces = this.piecesOf(data, false, done);
       for (const piece of frame.pieces) this.counted(piece, 1);
+      frame.bytes = data.length;
       frame.about = { ...about, channel: REPLACED_PUSH_CHANNEL };
     }
   }

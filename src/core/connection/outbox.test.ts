@@ -98,6 +98,35 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it.each(["growth", "shrinkage"] as const)(
+    "SCR-50 charges the actual replacement bytes after %s",
+    (change) => {
+      const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 0 });
+      const blocker = "b".repeat(64);
+      const earlier = "e".repeat(change === "growth" ? 122 : 128);
+      const current = "p".repeat(change === "growth" ? 67 : 64);
+      const original = JSON.stringify({
+        t: "push",
+        seq: 1,
+        channel: "inf:cards",
+        payload: change === "growth" ? [] : ["x".repeat(500)],
+      });
+      const replacement = replacedFrame(1, "inf:replaced");
+      const newer = JSON.stringify({ t: "push", seq: 2, channel: "inf:cards", payload: [] });
+      out.send(blocker);
+      out.send(earlier, undefined, "result");
+      out.currentLive("private", () => current);
+      out.send(original, undefined, { seq: 1, channel: "inf:cards", spelling: "inf" });
+      out.send(newer, undefined, { seq: 2, channel: "inf:cards", spelling: "inf" });
+      socket.answerAll();
+      expect(framesRead(socket, false)).toEqual(
+        change === "growth"
+          ? [blocker, current, earlier, replacement, newer]
+          : [blocker, current, replacement, earlier, newer],
+      );
+    },
+  );
+
   it.each(["live", "push"] as const)(
     "SCR-50 preserves a later long reply after a mixed %s frame",
     (kind) => {
