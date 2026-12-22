@@ -215,7 +215,7 @@ export function DeviceResources({
       {knownInventory && (
         <p>
           {m.settingsDevicesTailscaleTitle()}:{" "}
-          {m.settingsDevicesMapCount({
+          {m.tailnetControlCount({
             count: formatNumber(knownInventory.online),
             total: formatNumber(knownInventory.total),
           })}

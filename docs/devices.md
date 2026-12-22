@@ -2141,7 +2141,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.
   On the first mate's own computer, a separately confirmed dedicated client and API Tailnet ID can opt in to read-only Tailscale inventory (`devices:core:read`); saving the client alone does not start inventory.
   The inventory lists network devices separately from paired computers, without matching them by name or granting access or reporting rights. If saving withdrawal fails, runtime inventory access still stops and the saved client remains available for recovery.
-  While opted in, it uses the verified first listing after saving the opt-in, then refreshes every five minutes with backoff after failures; it shows the last successful read and distinguishes stale, unknown and unavailable results. Revocation clears the cached list.
+  While opted in, it uses the verified first listing after saving the opt-in, then refreshes every five minutes with backoff after failures; it shows the last successful read, each device's last-seen time when valid, and connection to Tailscale's control service rather than claiming general reachability. It distinguishes stale, unknown and unavailable results. Revocation clears the cached list.
   The client secret stays in Secrets and inventory requires a fresh opt-in after restart (`TailnetInventory`, `TailnetWindowSetup`).
   Startup attaches Secrets before recovering a client; interrupted reference cleanup retries on a later Secrets change without enabling inventory.
   Map starts with home selected at the center and puts paired devices in fixed seats around it, up to eight per page.

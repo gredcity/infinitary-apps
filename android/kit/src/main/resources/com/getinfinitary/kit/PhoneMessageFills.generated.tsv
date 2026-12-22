@@ -7130,9 +7130,12 @@ tailnetConfirmConfigure
 tailnetConfirmDisable		
 tailnetConfirmEnable		
 tailnetConfirmRemove		
+tailnetControlCount	count,total	
 tailnetDedicated		
 tailnetDisable		
 tailnetEnable		
+tailnetLastSeen	time	
+tailnetLastSeenUnknown		
 tailnetLastSuccess	time	
 tailnetNetworkDevices		
 tailnetNetworkId		

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@shared/i18n/format";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
@@ -356,6 +357,67 @@ test("SCR-50 requires a separate inventory opt-in and clears the network list on
     await userEvent.click(page.getByRole("button", { name: "Turn off inventory" }));
     await expect.poll(() => mount.textContent).not.toContain("Office desktop");
     await expect.element(page.getByRole("button", { name: "Enable inventory" })).toBeVisible();
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 identifies Tailscale control connection and each device's last observation", async () => {
+  const seenAt = "2026-12-18T19:28:00Z";
+  const bridge = fakeBridge({
+    "inf:tailnet:setup-status": () => ({ available: true, configured: true, enabled: true }),
+    "inf:tailnet:inventory": () => ({
+      status: "current",
+      total: 3,
+      online: 1,
+      unknown: 1,
+      lastSuccess: 1797622200000,
+      devices: [
+        {
+          nodeId: "node-1",
+          name: "Studio laptop",
+          connectedToControl: true,
+          lastSeen: seenAt,
+          os: "macOS",
+        },
+        {
+          nodeId: "node-2",
+          name: "Office desktop",
+          connectedToControl: false,
+          lastSeen: null,
+          os: "linux",
+        },
+        {
+          nodeId: "node-3",
+          name: "Travel tablet",
+          connectedToControl: null,
+          lastSeen: "invalid",
+          os: null,
+        },
+      ],
+    }),
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => mount.textContent).toContain("Studio laptop");
+    expect(mount.textContent).toContain("1 of 3 connected to Tailscale control");
+    expect(mount.textContent).toContain(
+      `Studio laptop · Connected to Tailscale control · Not matched to a paired computer · Last seen: ${formatDateTime(Date.parse(seenAt))}`,
+    );
+    expect(mount.textContent).toContain(
+      "Office desktop · Not connected to Tailscale control · Not matched to a paired computer · Last seen unavailable",
+    );
+    expect(mount.textContent).toContain(
+      "Travel tablet · Connection unknown · Not matched to a paired computer · Last seen unavailable",
+    );
+    await userEvent.fill(page.getByRole("textbox", { name: "Search network devices" }), "office");
+    expect(mount.textContent).toContain("Office desktop");
+    expect(mount.textContent).not.toContain("Studio laptop");
   } finally {
     root.unmount();
     mount.remove();

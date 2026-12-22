@@ -7136,9 +7136,12 @@ public enum PhoneMessages {
     public static func `tailnetConfirmDisable`() -> String { PhoneWords.format("tailnetConfirmDisable", []) }
     public static func `tailnetConfirmEnable`() -> String { PhoneWords.format("tailnetConfirmEnable", []) }
     public static func `tailnetConfirmRemove`() -> String { PhoneWords.format("tailnetConfirmRemove", []) }
+    public static func `tailnetControlCount`(`count`: String, `total`: String) -> String { PhoneWords.format("tailnetControlCount", [`count`, `total`]) }
     public static func `tailnetDedicated`() -> String { PhoneWords.format("tailnetDedicated", []) }
     public static func `tailnetDisable`() -> String { PhoneWords.format("tailnetDisable", []) }
     public static func `tailnetEnable`() -> String { PhoneWords.format("tailnetEnable", []) }
+    public static func `tailnetLastSeen`(`time`: String) -> String { PhoneWords.format("tailnetLastSeen", [`time`]) }
+    public static func `tailnetLastSeenUnknown`() -> String { PhoneWords.format("tailnetLastSeenUnknown", []) }
     public static func `tailnetLastSuccess`(`time`: String) -> String { PhoneWords.format("tailnetLastSuccess", [`time`]) }
     public static func `tailnetNetworkDevices`() -> String { PhoneWords.format("tailnetNetworkDevices", []) }
     public static func `tailnetNetworkId`() -> String { PhoneWords.format("tailnetNetworkId", []) }
@@ -14770,9 +14773,12 @@ extension PhoneWords {
         "tailnetConfirmDisable": [],
         "tailnetConfirmEnable": [],
         "tailnetConfirmRemove": [],
+        "tailnetControlCount": ["count", "total"],
         "tailnetDedicated": [],
         "tailnetDisable": [],
         "tailnetEnable": [],
+        "tailnetLastSeen": ["time"],
+        "tailnetLastSeenUnknown": [],
         "tailnetLastSuccess": ["time"],
         "tailnetNetworkDevices": [],
         "tailnetNetworkId": [],

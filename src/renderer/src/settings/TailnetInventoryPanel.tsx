@@ -170,7 +170,7 @@ export function TailnetInventoryPanel() {
           <h4>{m.tailnetNetworkDevices()}</h4>
           {inventory.online !== undefined && inventory.total !== undefined && (
             <p>
-              {m.settingsDevicesMapCount({
+              {m.tailnetControlCount({
                 count: formatNumber(inventory.online),
                 total: formatNumber(inventory.total),
               })}
@@ -190,17 +190,23 @@ export function TailnetInventoryPanel() {
               .filter((device) =>
                 device.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
               )
-              .map((device) => (
-                <li key={device.nodeId}>
-                  {device.name} ·{" "}
-                  {device.connectedToControl === true
-                    ? m.tailnetOnline()
-                    : device.connectedToControl === false
-                      ? m.tailnetOffline()
-                      : m.tailnetUnknown()}{" "}
-                  · {m.tailnetUnmatched()}
-                </li>
-              ))}
+              .map((device) => {
+                const seenAt = device.lastSeen === null ? NaN : Date.parse(device.lastSeen);
+                return (
+                  <li key={device.nodeId}>
+                    {device.name} ·{" "}
+                    {device.connectedToControl === true
+                      ? m.tailnetOnline()
+                      : device.connectedToControl === false
+                        ? m.tailnetOffline()
+                        : m.tailnetUnknown()}{" "}
+                    · {m.tailnetUnmatched()} ·{" "}
+                    {Number.isFinite(seenAt)
+                      ? m.tailnetLastSeen({ time: formatDateTime(seenAt) })
+                      : m.tailnetLastSeenUnknown()}
+                  </li>
+                );
+              })}
           </ul>
         </div>
       )}
