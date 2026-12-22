@@ -12,7 +12,7 @@ it("SCR-50 permits home reporting changes through the local window door, not pai
   let crew = false;
   const dispatch = (async (channel, args) => {
     if (channel === "inf:devices:home-resource-permission:set") {
-      enabled = args[0] === true;
+      enabled = Array.isArray(args) && args[0] === true;
       return true;
     }
     if (channel === "inf:devices:home-resource-permission") return enabled;

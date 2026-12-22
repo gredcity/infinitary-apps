@@ -133,7 +133,7 @@ describe("the window on the first mate's own computer", () => {
     let enabled = false;
     at.own.dispatch.mockImplementation(async (channel, args) => {
       if (channel === "inf:devices:home-resource-permission:set") {
-        enabled = args[0] === true;
+        enabled = Array.isArray(args) && args[0] === true;
         return true;
       }
       if (channel === "inf:devices:home-resource-permission") return enabled;
