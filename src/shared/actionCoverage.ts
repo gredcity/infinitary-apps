@@ -448,6 +448,14 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
     "The person at this computer ending the yeses it gave; only they may, never the crew",
   ],
+  "inf:own-window:tailnet-confirm": [
+    "credential",
+    "The local owner confirms a dedicated inventory client or its opt-in with the system",
+  ],
+  "inf:own-window:tailnet-finish": [
+    "consent",
+    "Only the confirming document may finish that one inventory change",
+  ],
   "inf:own-window:here": [
     "window",
     "This computer's window saying it is open beside a first mate a command started; nothing is set",

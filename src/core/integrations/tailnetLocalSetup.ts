@@ -17,6 +17,8 @@ export class TailnetLocalSetup {
     private readonly localWindow: LocalWindow,
     private readonly reasons: Reasons,
     private readonly now: () => number = Date.now,
+    /** A separate window must still hold the requesting document after system confirmation. */
+    private readonly documentReady?: () => Promise<boolean>,
   ) {}
 
   private current(generation: number, revision: number, window: object | null): boolean {
@@ -45,6 +47,8 @@ export class TailnetLocalSetup {
     );
     return (
       !!proof &&
+      this.current(generation, revision, window) &&
+      (!this.documentReady || (await this.documentReady())) &&
       this.current(generation, revision, window) &&
       this.approvals.consume(proof, subject, digest)
     );

@@ -65,9 +65,8 @@ import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { WebSocket, WebSocketServer } from "ws";
-import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
-import type { LoopbackEnds } from "../placed/loopbackCaller";
+import type { CoreViewer } from "../dispatcher";
 import { LocalYesRefusal } from "../policy/localYes";
 import { isLoopback, listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
@@ -115,6 +114,7 @@ import {
   terminalStepPush,
   WHOLE_LIST_READS,
 } from "./connectionClientPolicy";
+import { doorEnds, personHereRefusal } from "./personHere";
 
 export { DeviceOutOfReachError, LOCAL_CLIENT, RELOAD_READS } from "./connectionClientPolicy";
 
@@ -185,11 +185,6 @@ export type {
   WorkDeviceVersion,
 } from "./connectionTypes";
 export type { HomeSource } from "./homeSource";
-
-/** Each local door connection's two loopback ports, which name the program at its other end. */
-const doorEnds = new WeakMap<object, LoopbackEnds>();
-// i18n-exempt: an error for a program, never shown.
-const CREW_AT_DOOR_UNREAD = "Infinitary could not tell which program asked, so nothing changed.";
 
 /**
  * The home's side of the connection (docs/connection.md): the core's
@@ -494,7 +489,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     });
     let homeResourceRevision = 0;
     let workResourceRevision = 0;
-    const resourceAuthority = (scope: "home" | "work") =>
+    const resourceAuthority = (scope: "home" | "work" | "inventory") =>
       options.resourceAuthority?.(scope) ??
       (scope === "home"
         ? String(homeResourceRevision)
@@ -669,8 +664,17 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (slot.next) showLive(client, slot.next);
       });
     };
-    const viewerOf = (client: Client): BrowserViewer => {
+    const viewerOf = (client: Client): CoreViewer => {
       client.viewer ??= {
+        ...(client.local && {
+          localOwner: {
+            current: () => !client.closing && client.ws.readyState === WebSocket.OPEN,
+            changed: () => {
+              const channel = channelIn("inf:tailnet:changed", client.spelling);
+              send(client, JSON.stringify({ t: "live", channel, payload: null }), "live");
+            },
+          },
+        }),
         show: (frame) => showLive(client, frame),
         onGone: (listener) => client.gone.push(listener),
         get changes() {
@@ -921,7 +925,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ? "home"
           : frame.channel === "inf:devices:private-resources"
             ? "work"
-            : null;
+            : frame.channel === "inf:own-window:tailnet-inventory" ||
+                frame.channel === "inf:own-window:tailnet-status"
+              ? "inventory"
+              : null;
+      const registration =
+        scope === "inventory" ? client.viewer?.localOwner?.registration : undefined;
       const authority = scope ? resourceAuthority(scope) : null;
       const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
         let text: string;
@@ -948,7 +957,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           "result",
           outcome.ok && scope !== null
             ? () => {
-                if (resourceAuthority(scope) === authority) return true;
+                if (!registration?.aborted && resourceAuthority(scope) === authority) return true;
                 queueMicrotask(() =>
                   send(
                     client,
@@ -980,16 +989,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             : `${channel} is answered only on ${HOME.the}.`,
         });
         return;
-      }
-      if (channel === "inf:devices:home-resource-permission:set") {
-        if (!client.local) {
-          reply({ ok: false, error: `${channel} is answered only on ${HOME.the}.` });
-          return;
-        }
-        if (!options.crewAtDoor) {
-          reply({ ok: false, error: "The local caller could not be verified." });
-          return;
-        }
       }
       // The first mate is moving to another computer (docs/devices.md,
       // "Moving the first mate"): work asked now is never answered here, so
@@ -1048,10 +1047,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       // Only the person at this computer answers its yes: a program the crew
       // started that reached the local door is refused (docs/managed-policy.md,
       // "A yes on this computer").
-      if (client.local && PERSON_HERE_CHANNELS.has(channel) && options.crewAtDoor) {
-        const ends = doorEnds.get(client.ws);
-        const crew = ends ? await options.crewAtDoor(ends) : CREW_AT_DOOR_UNREAD;
-        if (crew) return reply({ ok: false, error: crew });
+      if (PERSON_HERE_CHANNELS.has(channel)) {
+        const refusal = await personHereRefusal(channel, client, options.crewAtDoor, frame.args);
+        if (refusal) return reply({ ok: false, error: refusal });
       }
       if (windowAsked.stray(channel, frame.args, client))
         return reply({ ok: true, value: { ok: true } });

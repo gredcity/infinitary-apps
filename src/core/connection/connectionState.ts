@@ -5,7 +5,7 @@ import type { DeviceRole, DeviceSystem } from "@shared/devices";
 import type { RemoteRoute } from "@shared/remoteAccess";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import type { WebSocket } from "ws";
-import type { BrowserViewer } from "../browser/browserViews";
+import type { CoreViewer } from "../dispatcher";
 import type { CardReads } from "./cardCompatibility";
 import type { CatchUpWatch } from "./catchUpLog";
 import type { PairedDevice } from "./connectionTypes";
@@ -78,7 +78,7 @@ export type Client = {
    * As a view, the one that watches a task's browser through it, made at its
    * first request: its pictures go out as `live` frames to it alone.
    */
-  viewer?: BrowserViewer;
+  viewer?: CoreViewer;
   /** Who hears it go: each watch it holds, ended when it closes. */
   gone: (() => void)[];
   /**

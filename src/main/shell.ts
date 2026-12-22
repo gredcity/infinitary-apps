@@ -269,6 +269,16 @@ export class Shell {
     return this.mode?.kind === "home" ? this.mode.core : null;
   }
 
+  private ownerDocument = new AbortController();
+
+  /** A window beside a background home can ask only over that home's own link. */
+  inventoryOwner() {
+    const mode = this.mode;
+    if (this.switching || mode?.kind !== "beside" || mode.shown) return null;
+    const window = mode.beside.inventoryWindow();
+    return window ? { window, signal: this.ownerDocument.signal } : null;
+  }
+
   ownsLocalHome(): boolean {
     return this.mode?.kind === "home" || this.mode?.kind === "beside";
   }
@@ -1284,6 +1294,8 @@ export class Shell {
 
   /** Changes mode; the windows start again for the new one unless `keepWindows` (the same home, carried on). */
   private switchTo(change: () => Promise<void>, keepWindows = false): Promise<void> {
+    this.ownerDocument.abort();
+    this.ownerDocument = new AbortController();
     this.switching = (async () => {
       try {
         await change();

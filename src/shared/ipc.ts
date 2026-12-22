@@ -8,7 +8,7 @@ import { type ChannelDeclaration, okSchema } from "./channels/common";
 import { deviceChannels } from "./channels/devices";
 import { knowledgeChannels } from "./channels/knowledge";
 import { modelChannels } from "./channels/models";
-import { ownWindowChannels, ownWindowPushes } from "./channels/ownWindow";
+import { ownWindowChannels, ownWindowPushes, TAILNET_OWNER_CHANNELS } from "./channels/ownWindow";
 import { panelChannels } from "./channels/panels";
 import { secretsChannels } from "./channels/secrets";
 import { settingsChannels } from "./channels/settings";
@@ -267,6 +267,7 @@ export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Core
   "inf:local-yes:answer",
   "inf:local-yes:end",
   "inf:devices:home-resource-permission:set",
+  ...TAILNET_OWNER_CHANNELS,
 ]);
 
 /**
@@ -282,6 +283,7 @@ export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Core
 export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:devices:link-at",
   "inf:devices:home-resource-permission:set",
+  ...TAILNET_OWNER_CHANNELS,
   "inf:app:reset-prepare",
   "inf:secrets:paired-copy",
   "inf:home-reset:start",

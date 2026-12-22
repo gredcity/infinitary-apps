@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "local-tailnet-owner",
+      "kind": "fix",
+      "title": "Tailscale inventory works while the first mate runs in the background",
+      "body": "On the first mate’s own computer, you can set up read-only inventory and see your network devices in Settings → Devices. Each change still needs your confirmation on that computer.",
+      "area": "devices",
+      "noPicture": "The existing inventory controls use the same view in both ways of running the app.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

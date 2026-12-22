@@ -19,6 +19,7 @@ export function openHomeConnection(
   const connection = startConnection({
     dispatch: core.dispatch,
     resourceAuthority: (scope) => {
+      if (scope === "inventory") return String(core.services.tailnet.revision());
       const home = core.services.homeResourcePermission.state().revision;
       return scope === "home"
         ? String(home)
@@ -48,14 +49,16 @@ export function openHomeConnection(
       const device = core.services.devices.list().find((each) => each.id === deviceId);
       return device ? deviceLabel(device) || undefined : undefined;
     },
-    crewAtDoor: async (ends) => {
+    crewAtDoor: async (ends, requireVerified) => {
       const groups = core.services.shellGroups;
       const reading = await loopbackCaller(ends, {
         appPid: process.pid,
         ...(groups ? { shells: (group: number) => groups.of(group) } : {}),
       });
       if (reading.status === "checked") return reading.crew ? LOCAL_YES_CREW_REFUSED : undefined;
-      return reading.status === "unreadable" ? LOCAL_YES_CALLER_UNREAD : undefined;
+      return requireVerified || reading.status === "unreadable"
+        ? LOCAL_YES_CALLER_UNREAD
+        : undefined;
     },
   });
   core.services.tailscale.onIncomingSocket((socket) => connection.acceptSocket?.(socket));

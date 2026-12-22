@@ -129,6 +129,7 @@ export class LocalWindow {
         // The computers' live readings, outside the numbering.
         if (channel === "inf:computers:resources")
           options.broadcast("inf:computers:resources", payload, false);
+        if (channel === "inf:tailnet:changed") options.broadcast(channel, null, false);
         if (channel === "inf:devices:private-resources")
           options.broadcast("inf:devices:private-resources", payload, false);
         if (channel === "inf:devices:home-resource-permission")
@@ -137,6 +138,7 @@ export class LocalWindow {
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload, false);
       },
       onDropped: () => {
+        options.broadcast("inf:tailnet:changed", null, false);
         options.broadcast("inf:devices:private-resources", [], false);
         options.broadcast("inf:devices:home-resource-permission", false, false);
       },

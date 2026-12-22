@@ -68,6 +68,7 @@ const JOIN_BY_ADDRESS_BESIDE = contractChange("join-by-address-beside");
 const JOIN_BY_ADDRESS_REACH = contractChange("join-by-address-reach");
 /** The one list of own styles and themes the first mate keeps (`shared-own-list.md`). */
 const SHARED_OWN_LIST = contractChange("shared-own-list");
+const TAILNET_OWNER = contractChange("local-tailnet-owner");
 
 /** How often the window reads whether the command still runs while it is out of reach. */
 const BESIDE_RUN_READ_MS = 1_000;
@@ -642,6 +643,15 @@ export class BesideWindow {
     await this.options.beside.starter?.stop({ forget: false });
   }
 
+  /** Never hold a credential for the next welcome or forward one to a shown view. */
+  inventoryWindow() {
+    return !this.closed &&
+      this.window.inReach() &&
+      listsChange(this.window.homeChanges(), TAILNET_OWNER)
+      ? this.window
+      : null;
+  }
+
   /** One core channel the window asked: the first mate's, but for what only this program holds. */
   async dispatch<C extends CoreInvokeChannel>(
     channel: C,
@@ -1158,6 +1168,7 @@ export class BesideWindow {
     this.welcomed = true;
     try {
       await ask("inf:own-window:here");
+      if (this.inventoryWindow()) this.options.broadcast("inf:tailnet:changed", null);
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
       const [look, keys, presence, dictation] = await Promise.all([

@@ -9,6 +9,7 @@ import {
   saveIntoDownloads,
 } from "@core/files/downloadsSave";
 import type { Core, HostCapabilities } from "@core/index";
+import { tailnetConfirmationReasons } from "@core/integrations/tailnetOwner";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { hostPlatform } from "@core/platform";
 import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
@@ -53,6 +54,7 @@ import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
+import { besideInventory } from "../tailnetBeside";
 import { TailnetWindowSetup } from "../tailnetSetup";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
@@ -194,7 +196,8 @@ export function registerIpc(options: IpcOptions): void {
     const empty = { status: "unavailable" as const, devices: [] };
     const core = shell.core();
     const frame = event.senderFrame;
-    if (!core || !frame || shell.showsAnother() || frame !== event.sender.mainFrame) return empty;
+    if (!core) return besideInventory(shell, event).inventory();
+    if (!frame || shell.showsAnother() || frame !== event.sender.mainFrame) return empty;
     const previous = tailnetWatches.get(event.sender);
     if (previous?.core !== core) {
       previous?.stop();
@@ -245,14 +248,16 @@ export function registerIpc(options: IpcOptions): void {
   });
   handleInvoke("inf:tailnet:setup-status", rendererSource, (event) => {
     const core = shell.core();
-    if (!core || shell.showsAnother() || event.senderFrame !== event.sender.mainFrame)
+    if (!core) return besideInventory(shell, event).status();
+    if (shell.showsAnother() || event.senderFrame !== event.sender.mainFrame)
       return { available: false, configured: false, enabled: false };
     return { available: true, ...core.services.tailnet.status() };
   });
   handleInvoke("inf:tailnet:setup", rendererSource, async (event, input) => {
     const core = shell.core();
     const frame = event.senderFrame;
-    if (!core || !frame || shell.showsAnother() || frame !== event.sender.mainFrame) return false;
+    if (!core) return besideInventory(shell, event).setup(input);
+    if (!frame || shell.showsAnother() || frame !== event.sender.mainFrame) return false;
     const documentUrl = frame.url;
     let documentCurrent = true;
     const invalidate = () => {
@@ -272,20 +277,11 @@ export function registerIpc(options: IpcOptions): void {
     };
     let setup = tailnetSetups.get(core);
     if (!setup) {
-      setup = new TailnetWindowSetup(core.services.tailnet, host.secrets?.authentication, {
-        get configure() {
-          return m.tailnetConfirmConfigure();
-        },
-        get enable() {
-          return m.tailnetConfirmEnable();
-        },
-        get disable() {
-          return m.tailnetConfirmDisable();
-        },
-        get remove() {
-          return m.tailnetConfirmRemove();
-        },
-      });
+      setup = new TailnetWindowSetup(
+        core.services.tailnet,
+        host.secrets?.authentication,
+        tailnetConfirmationReasons,
+      );
       tailnetSetups.set(core, setup);
     }
     try {

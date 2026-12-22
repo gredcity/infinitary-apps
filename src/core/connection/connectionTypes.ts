@@ -188,7 +188,7 @@ export type WorkDeviceVersion = {
 
 export type ConnectionOptions = {
   dispatch: CoreDispatch;
-  resourceAuthority?: (scope: "home" | "work") => string;
+  resourceAuthority?: (scope: "home" | "work" | "inventory") => string;
   privateResourceSnapshot?: () => import("@shared/resources").PrivateResourceReportsView;
   events: CoreEventBus;
   devices: PairedDevices;
@@ -297,9 +297,9 @@ export type ConnectionOptions = {
    * Whether the program at the other end of a local door's connection is
    * the crew's (`loopbackCaller`): words that refuse it, or undefined for
    * the person's own. Asked before each of `PERSON_HERE_CHANNELS`; absent,
-   * those checks are omitted except that changing home resource reporting is refused.
+   * those checks are omitted except that home reporting changes and local inventory are refused.
    */
-  crewAtDoor?: (ends: LoopbackEnds) => Promise<string | undefined>;
+  crewAtDoor?: (ends: LoopbackEnds, requireVerified: boolean) => Promise<string | undefined>;
   /**
    * This Mac's own name, which the welcome tells a device (a view says the
    * Mac it controls by it). Read at each welcome; absent, the welcome names

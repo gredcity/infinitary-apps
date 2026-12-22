@@ -2146,6 +2146,8 @@ The tab after Usage, built to the agreed design in the design skill's `component
   When the home has no measurement, consistent verified work groups contribute once to partial capacity without requiring a home-identity comparison; an enabled home may still refresh its identity.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.
   On the first mate's own computer, a separately confirmed dedicated client and API Tailnet ID can opt in to read-only Tailscale inventory (`devices:core:read`); saving the client alone does not start inventory.
+  When the installed window opens beside a background home, it asks that same home over its local connection, never a paired view or a second provider.
+  The background home requests fresh system confirmation, then waits for the same window document to finish that one change ([the local door](connection.md#the-local-door)).
   The inventory lists network devices separately from paired computers, without matching them by name or granting access or reporting rights.
   If saving withdrawal fails, runtime inventory access still stops and the saved client remains available for recovery.
   While opted in, it uses the verified first listing after saving the opt-in, then refreshes every five minutes with backoff after failures; it shows the last successful read, each device's last-seen time when valid, and connection to Tailscale's control service rather than claiming general reachability.

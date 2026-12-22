@@ -93,6 +93,12 @@ It follows the phone door's pattern (`docs/devices.md`, "A phone that joins by i
   It is no device: it is on no list, is never heard coming or going (`onViewDevice`), never says its system or version, is never told a version is waiting, and has nothing to `leave`.
   It is this computer's own build, so it changes things whatever contract either side says (`access: "full"`).
   It is a view, sent every push, and asks as the captain himself (`{ kind: "captain" }`, no `view`), the actor the window always had: every core request, what stays on the home (`reach: "home"`, a Secrets use's rehearsal included) too, but a computer's work, which is refused as asked only by a computer that runs work.
+  For inventory, the door also checks the caller on each request, refuses a crew program or a caller it cannot verify, and requires the background home's currently registered window connection.
+  Its program alone asks the four home-only requests in `TAILNET_OWNER_CHANNELS`; neither the renderer nor the command can call them directly.
+  The home confirms the exact input through `TailnetLocalSetup` and holds its proof in memory; only a one-use ticket goes back to that window.
+  The window returns the ticket only while the same main document and welcome remain current, and withdraws a pending operation on navigation, renderer loss or a change of home.
+  Replacing the connection or its registration ends the pending operation and the inventory watch.
+  An inventory change sends only a live invalidation to that connection, never a numbered event; a fresh read supplies the list without the held-answer cache.
   Pages it would open open on the home (`docs/view.md`, "Pages it would open").
 
 ## Copying a secret to a paired Mac

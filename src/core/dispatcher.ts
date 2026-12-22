@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
+import { TAILNET_OWNER_CHANNELS } from "@shared/channels/ownWindow";
 import { isCustomApiProvider } from "@shared/customApi";
 import { computerPresenceOf } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
@@ -65,6 +66,7 @@ import { SignInRequiredError, signInRefusal } from "./forge";
 import { homeMoveHandlers } from "./homeMove/handlers";
 import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import type { HostCapabilities } from "./host";
+import { type OwnerConnection, TailnetOwner } from "./integrations/tailnetOwner";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
 import { projectFilterOf } from "./orchestrator/projectFilter";
@@ -108,6 +110,9 @@ import { projectPageFile } from "./workspace/projectPage";
  * pairing its socket proved.
  */
 export type CoreActor = ActionActor | { kind: "device"; deviceId: string };
+
+/** Only a local door viewer carries the connection's liveness and private invalidation path. */
+export type CoreViewer = BrowserViewer & { localOwner?: OwnerConnection };
 
 /** A Crewmate tab read answered with the lines from the first one that moved (`crewmate-transcript-tails.md`). */
 const CREWMATE_TRANSCRIPT_TAILS = contractChange("crewmate-transcript-tails");
@@ -155,7 +160,7 @@ export type CoreDispatch = <C extends CoreInvokeChannel>(
    * Who asked, when pictures can go back to it: the window or the
    * connection that asks to watch a task's browser (`BrowserViews`).
    */
-  viewer?: BrowserViewer,
+  viewer?: CoreViewer,
 ) => Promise<InvokeResponse<C>>;
 
 /**
@@ -169,6 +174,7 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // This computer's window, named by its own connection: it says it is
   // open, and holds the crew's saved work while it installs an update.
   "inf:own-window:here",
+  ...TAILNET_OWNER_CHANNELS,
   "inf:update:hold",
   // A window in a program of its own, named by its connection, says whether it is in front
   // and whether someone is at its computer.
@@ -969,6 +975,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         : services.runbooks.view(request.id, host.temporaryDir?.() ?? tmpdir()),
     // Both name the window that asks, which only its own connection does (`answerViewer`).
     "inf:own-window:here": refuse(OWN_WINDOW_ONLY),
+    "inf:own-window:tailnet-status": refuse(OWN_WINDOW_ONLY),
+    "inf:own-window:tailnet-inventory": refuse(OWN_WINDOW_ONLY),
+    "inf:own-window:tailnet-confirm": refuse(OWN_WINDOW_ONLY),
+    "inf:own-window:tailnet-finish": refuse(OWN_WINDOW_ONLY),
     "inf:update:hold": refuse(OWN_WINDOW_ONLY),
     "inf:window:front": refuse(WINDOW_ONLY),
     "inf:window:someone-here": refuse(WINDOW_ONLY),
@@ -1519,13 +1529,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     return services.placed.answer(actor.deviceId, channel, request);
   };
 
+  const inventoryOwner = new TailnetOwner(services, host.secrets?.authentication);
   // A view's watch of a task's browser (docs/task-browser.md, "The view"):
   // the captain's alone, wherever they sit, and its pictures go back to the
   // window or connection that asked.
   const answerViewer = async (
     channel: CoreInvokeChannel,
     rawArgs: unknown,
-    viewer: BrowserViewer,
+    viewer: CoreViewer,
   ): Promise<unknown> => {
     if (channel === "inf:browser:watch") {
       const [taskId] = parseInvokeRequest("inf:browser:watch", rawArgs);
@@ -1536,10 +1547,17 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       browserViews.unwatch(viewer, taskId);
       return { ok: true };
     }
+    if (inventoryOwner.handles(channel)) {
+      const registration = ownWindow?.registrationOf(viewer);
+      if (!viewer.localOwner || !registration) throw new Error(OWN_WINDOW_ONLY);
+      return inventoryOwner.answer(channel, rawArgs, viewer.localOwner, registration);
+    }
     if (channel === "inf:own-window:here") {
       parseInvokeRequest("inf:own-window:here", rawArgs);
       if (ownWindow) {
         ownWindow.here(viewer);
+        if (viewer.localOwner)
+          viewer.localOwner.registration = ownWindow.registrationOf(viewer) ?? undefined;
         // What the system starts at login, remembered in the folder as the
         // window reads it, each time it opens (storage/startAtLoginRecord.ts).
         void startAtLogin().then(
@@ -1568,7 +1586,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     channel: C,
     rawArgs: unknown,
     actor?: CoreActor,
-    viewer?: BrowserViewer,
+    viewer?: CoreViewer,
   ): Promise<InvokeResponse<C>> => {
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
     if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")

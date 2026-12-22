@@ -39,6 +39,12 @@ type Waiting = {
  */
 export class OwnWindow {
   private window: BrowserViewer | null = null;
+  private registration = new AbortController();
+
+  /** A replaced window cannot resume a previous registration, even on the same socket. */
+  registrationOf(window: BrowserViewer): AbortSignal | null {
+    return this.window === window ? this.registration.signal : null;
+  }
   private readonly waiting = new Map<string, Waiting>();
 
   constructor(private readonly send: (asked: OwnWindowAsked) => void) {}
@@ -46,9 +52,12 @@ export class OwnWindow {
   /** The window says it is open, on the connection that asked; it is forgotten when that connection drops. */
   here(window: BrowserViewer): void {
     if (this.window === window) return;
+    this.registration.abort();
+    this.registration = new AbortController();
     this.window = window;
     window.onGone(() => {
       if (this.window !== window) return;
+      this.registration.abort();
       this.window = null;
       for (const [id, ask] of this.waiting) {
         this.waiting.delete(id);

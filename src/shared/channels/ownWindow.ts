@@ -28,6 +28,38 @@ export const tailnetSetupInputSchema = z.discriminatedUnion("kind", [
 ]);
 export type TailnetSetupInput = z.infer<typeof tailnetSetupInputSchema>;
 
+const tailnetInventorySchema = z.strictObject({
+  status: z.enum(["unavailable", "error", "current", "stale"]),
+  namespace: z.string().optional(),
+  total: z.number().int().nonnegative().optional(),
+  online: z.number().int().nonnegative().optional(),
+  unknown: z.number().int().nonnegative().optional(),
+  lastSuccess: z.number().optional(),
+  devices: z.array(
+    z.strictObject({
+      nodeId: z.string(),
+      name: z.string(),
+      connectedToControl: z.boolean().nullable(),
+      lastSeen: z.string().nullable(),
+      os: z.string().nullable(),
+    }),
+  ),
+});
+const tailnetStatusSchema = z.strictObject({
+  available: z.boolean(),
+  configured: z.boolean(),
+  enabled: z.boolean(),
+});
+
+/** Only the installed window's program, on its own authenticated local connection. */
+export const TAILNET_OWNER_CHANNELS = [
+  "inf:own-window:tailnet-status",
+  "inf:own-window:tailnet-inventory",
+  "inf:own-window:tailnet-confirm",
+  "inf:own-window:tailnet-finish",
+] as const;
+export type TailnetOwnerChannel = (typeof TAILNET_OWNER_CHANNELS)[number];
+
 /** A built-in runbook's read-only copy, or the folder of the captain's own. */
 export const runbookFolderRequestSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("personal") }),
@@ -162,27 +194,39 @@ export const ownWindowChannels = {
     request: z.tuple([localYesAskSchema.shape.device.optional()]),
     response: localYesStateSchema,
   },
+  "inf:own-window:tailnet-status": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: tailnetStatusSchema,
+  },
+  "inf:own-window:tailnet-inventory": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: tailnetInventorySchema,
+  },
+  "inf:own-window:tailnet-confirm": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([tailnetSetupInputSchema]),
+    response: z.uuid().nullable(),
+  },
+  "inf:own-window:tailnet-finish": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.uuid(), z.enum(["apply", "cancel"])]),
+    response: z.boolean(),
+  },
   "inf:tailnet:inventory": {
     effect: "read",
     surface: "host",
     request: z.tuple([]),
-    response: z.strictObject({
-      status: z.enum(["unavailable", "error", "current", "stale"]),
-      namespace: z.string().optional(),
-      total: z.number().int().nonnegative().optional(),
-      online: z.number().int().nonnegative().optional(),
-      unknown: z.number().int().nonnegative().optional(),
-      lastSuccess: z.number().optional(),
-      devices: z.array(
-        z.strictObject({
-          nodeId: z.string(),
-          name: z.string(),
-          connectedToControl: z.boolean().nullable(),
-          lastSeen: z.string().nullable(),
-          os: z.string().nullable(),
-        }),
-      ),
-    }),
+    response: tailnetInventorySchema,
   },
   "inf:home-resource:permission": {
     effect: "read",
@@ -200,11 +244,7 @@ export const ownWindowChannels = {
     effect: "read",
     surface: "host",
     request: z.tuple([]),
-    response: z.strictObject({
-      available: z.boolean(),
-      configured: z.boolean(),
-      enabled: z.boolean(),
-    }),
+    response: tailnetStatusSchema,
   },
   "inf:tailnet:setup": {
     effect: "change",

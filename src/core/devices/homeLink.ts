@@ -1306,6 +1306,8 @@ export class HomeLink {
       STAGED_CHANNELS.has(channel) && listsChange(this.current.homeChanges, PICTURE_SETS);
     const read =
       invokeContract[channel as CoreInvokeChannel]?.effect === "read" &&
+      channel !== "inf:own-window:tailnet-inventory" &&
+      channel !== "inf:own-window:tailnet-status" &&
       listsChange(this.current.homeChanges, HELD_ANSWERS)
         ? this.held.read(channel, invokeArgs(args))
         : undefined;
