@@ -98,6 +98,49 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it.each(["live", "push"] as const)(
+    "SCR-50 preserves a later long reply after a mixed %s frame",
+    (kind) => {
+      const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+      const blocker = "b".repeat(128);
+      const earlier = "e".repeat(384);
+      const current = "p".repeat(64);
+      const first = "a".repeat(64);
+      const middle = "m".repeat(128);
+      const second = "s".repeat(128);
+      const laterLong = "l".repeat(384);
+      out.send(blocker);
+      out.send(earlier, undefined, "result");
+      out.currentLive("private", () => current);
+      out.send(first, undefined, "result");
+      out.send(
+        middle,
+        undefined,
+        kind === "live" ? "live" : { seq: 1, channel: "inf:devices:changed", spelling: "inf" },
+      );
+      out.send(second, undefined, "result");
+      let acknowledgedPieces = 0;
+      let earlierWait: string[] | undefined;
+      let finalWait: string[] | undefined;
+      out.whenAnswered(() => {
+        earlierWait = framesRead(socket, false, acknowledgedPieces);
+      });
+      out.send(laterLong, undefined, "result");
+      out.whenAnswered(() => {
+        finalWait = framesRead(socket, false, acknowledgedPieces);
+      });
+      let answered = 0;
+      while (answered < socket.pings.length) {
+        acknowledgedPieces = socket.pingedAfter[answered] as number;
+        socket.answer(socket.pings[answered++] as string);
+      }
+      const throughEarlier = [blocker, current, first, middle, second, earlier];
+      expect(framesRead(socket, false)).toEqual([...throughEarlier, laterLong]);
+      expect(earlierWait).toEqual(throughEarlier);
+      expect(finalWait).toEqual([...throughEarlier, laterLong]);
+    },
+  );
+
   it.each([256, 512])("SCR-50 preserves a mixed suffix after a %i-byte reply", (replyBytes) => {
     const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
     const blocker = "b".repeat(128);
