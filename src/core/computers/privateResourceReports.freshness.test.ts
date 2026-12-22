@@ -70,6 +70,109 @@ it("SCR-50 ages private measurements from request start and expires priorities i
   }
 });
 
+it("SCR-50 withholds work readings when elapsed time reaches the limit despite wall-clock lag", async () => {
+  vi.useFakeTimers();
+  let wall = 100_000;
+  let clock = 0;
+  const work = {
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask: (_id: string, channel: string) =>
+      Promise.resolve(channel === PRIVATE_RESOURCE_ORDER ? sampled : counts),
+  } as unknown as ConstructorParameters<typeof PrivateResourceReports>[0];
+  const reports = new PrivateResourceReports(
+    work,
+    () => wall,
+    undefined,
+    undefined,
+    () => clock,
+  );
+  reports.heard("work", true, "permission-1");
+  try {
+    await reports.refresh("work");
+    await reports.refreshPriorities("work");
+    expect(reports.view()[0]).toMatchObject({ report: sampled, priorities: counts });
+    wall += 1_000;
+    clock += 10_000;
+    expect(reports.get("work")).toEqual({ status: "unavailable" });
+    expect(reports.view()[0]).not.toHaveProperty("priorities");
+  } finally {
+    reports.dispose();
+  }
+});
+
+it("SCR-50 applies the ten-second limit to work measurements and priorities for both clocks", async () => {
+  vi.useFakeTimers();
+  const durations = [-1, 0, 1, 9_999, 10_000, 10_001];
+  for (const wallAge of durations) {
+    for (const clockAge of durations) {
+      let wall = 100_000;
+      let clock = 100_000;
+      const work = {
+        workSession: () => session,
+        onWorkSession: () => () => {},
+        ask: (_id: string, channel: string) =>
+          Promise.resolve(channel === PRIVATE_RESOURCE_ORDER ? sampled : counts),
+      } as unknown as ConstructorParameters<typeof PrivateResourceReports>[0];
+      const reports = new PrivateResourceReports(
+        work,
+        () => wall,
+        undefined,
+        undefined,
+        () => clock,
+      );
+      reports.heard("work", true, "permission-1");
+      try {
+        await reports.refresh("work");
+        await reports.refreshPriorities("work");
+        wall += wallAge;
+        clock += clockAge;
+        const expired = wallAge < 0 || clockAge < 0 || wallAge >= 10_000 || clockAge >= 10_000;
+        const view = reports.view()[0];
+        expect(view?.report.status, `wall ${wallAge}, clock ${clockAge}`).toBe(
+          expired ? "unavailable" : "sampled",
+        );
+        expect(Boolean(view?.priorities), `priority wall ${wallAge}, clock ${clockAge}`).toBe(
+          !expired,
+        );
+      } finally {
+        reports.dispose();
+      }
+    }
+  }
+});
+
+it("SCR-50 rejects a late work answer even if wall time has not advanced", async () => {
+  vi.useFakeTimers();
+  let clock = 0;
+  let deliver: (value: unknown) => void = () => {};
+  const held = new Promise<unknown>((resolve) => {
+    deliver = resolve;
+  });
+  const work = {
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask: () => held,
+  } as unknown as ConstructorParameters<typeof PrivateResourceReports>[0];
+  const reports = new PrivateResourceReports(
+    work,
+    () => 100_000,
+    undefined,
+    undefined,
+    () => clock,
+  );
+  reports.heard("work", true, "permission-1");
+  try {
+    const pending = reports.refresh("work");
+    clock = 5_000;
+    deliver(sampled);
+    await pending;
+    expect(reports.get("work")).toEqual({ status: "unavailable" });
+  } finally {
+    reports.dispose();
+  }
+});
+
 it("SCR-50 shares two-second refreshes and reports withdrawal immediately", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(100_000);

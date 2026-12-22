@@ -24,12 +24,12 @@ export class PrivateResourceReports {
   private grantVersion = 0;
   private readonly readings = new Map<
     string,
-    { report: Report; at: number; expiry: ReturnType<typeof setTimeout> }
+    { report: Report; at: number; clockAt: number; expiry: ReturnType<typeof setTimeout> }
   >();
   private readonly pending = new Map<string, PendingRead>();
   private readonly priorities = new Map<
     string,
-    { counts: Priorities; at: number; expiry: ReturnType<typeof setTimeout> }
+    { counts: Priorities; at: number; clockAt: number; expiry: ReturnType<typeof setTimeout> }
   >();
   private readonly pendingPriorities = new Map<string, PendingRead>();
   private readonly identities = new ResourceIdentities();
@@ -47,6 +47,7 @@ export class PrivateResourceReports {
     private readonly now: () => number = Date.now,
     private readonly readHomeIdentity?: () => Promise<string | null>,
     private readonly homeAllowed: () => boolean = () => false,
+    private readonly elapsedNow: () => number = () => performance.now(),
   ) {
     this.stop = work.onWorkSession((deviceId) => this.clear(deviceId));
   }
@@ -117,9 +118,15 @@ export class PrivateResourceReports {
     return true;
   }
 
+  private age(at: number, clockAt: number): number {
+    const wall = this.now() - at;
+    const clock = this.elapsedNow() - clockAt;
+    return wall < 0 || clock < 0 ? Number.POSITIVE_INFINITY : Math.max(wall, clock);
+  }
+
   get(deviceId: string): Report {
     const reading = this.readings.get(deviceId);
-    const age = reading ? this.now() - reading.at : -1;
+    const age = reading ? this.age(reading.at, reading.clockAt) : -1;
     return reading && age >= 0 && age < RESOURCE_MAX_AGE_MS
       ? reading.report
       : { status: "unavailable" };
@@ -142,9 +149,9 @@ export class PrivateResourceReports {
     return entries.map(([deviceId, grant], index) => {
       const group = groups[index + 1]?.group;
       const reading = this.readings.get(deviceId);
-      const reportAge = reading ? this.now() - reading.at : -1;
+      const reportAge = reading ? this.age(reading.at, reading.clockAt) : -1;
       const priorities = this.priorities.get(deviceId);
-      const priorityAge = priorities ? this.now() - priorities.at : -1;
+      const priorityAge = priorities ? this.age(priorities.at, priorities.clockAt) : -1;
       const report = this.get(deviceId);
       return {
         deviceId,
@@ -251,7 +258,7 @@ export class PrivateResourceReports {
     deviceId: string,
     pendingReads: Map<string, PendingRead>,
     read: () => Promise<T>,
-    publish: (value: T, started: number) => void,
+    publish: (value: T, started: number, clockStarted: number) => void,
     remove: () => void,
   ): Promise<void> {
     const grant = this.grants.get(deviceId);
@@ -260,6 +267,7 @@ export class PrivateResourceReports {
     const existing = pendingReads.get(deviceId);
     if (existing?.grant === grant) return existing.result;
     const started = this.now();
+    const clockStarted = this.elapsedNow();
     const current = () =>
       this.grants.get(deviceId) === grant &&
       this.work.workSession(deviceId)?.generation === grant.session;
@@ -291,9 +299,9 @@ export class PrivateResourceReports {
     void read()
       .then((value) => {
         if (timedOut || !current()) return;
-        const elapsed = this.now() - started;
-        if (elapsed < 0 || elapsed >= RESOURCE_READ_TIMEOUT_MS) remove();
-        else publish(value, started);
+        const elapsed = this.age(started, clockStarted);
+        if (elapsed >= RESOURCE_READ_TIMEOUT_MS) remove();
+        else publish(value, started, clockStarted);
         this.authorityVersion++;
         this.notifyUpdate();
       })
@@ -317,7 +325,7 @@ export class PrivateResourceReports {
       deviceId,
       this.pendingPriorities,
       () => readPrivateResourcePriorities(this.work, deviceId),
-      (counts, at) => {
+      (counts, at, clockAt) => {
         this.removePriorities(deviceId);
         if (!counts) return;
         const expiry = setTimeout(
@@ -326,10 +334,10 @@ export class PrivateResourceReports {
             this.authorityVersion++;
             this.notify();
           },
-          Math.max(0, RESOURCE_MAX_AGE_MS - (this.now() - at)),
+          Math.max(0, RESOURCE_MAX_AGE_MS - this.age(at, clockAt)),
         );
         expiry.unref();
-        this.priorities.set(deviceId, { counts, at, expiry });
+        this.priorities.set(deviceId, { counts, at, clockAt, expiry });
       },
       () => this.removePriorities(deviceId),
     );
@@ -340,7 +348,7 @@ export class PrivateResourceReports {
       deviceId,
       this.pending,
       () => readPrivateResources(this.work, deviceId),
-      (report, at) => {
+      (report, at, clockAt) => {
         this.removeReading(deviceId);
         const expiry = setTimeout(
           () => {
@@ -348,10 +356,10 @@ export class PrivateResourceReports {
             this.authorityVersion++;
             this.notify();
           },
-          Math.max(0, RESOURCE_MAX_AGE_MS - (this.now() - at)),
+          Math.max(0, RESOURCE_MAX_AGE_MS - this.age(at, clockAt)),
         );
         expiry.unref();
-        this.readings.set(deviceId, { report, at, expiry });
+        this.readings.set(deviceId, { report, at, clockAt, expiry });
       },
       () => this.removeReading(deviceId),
     );
