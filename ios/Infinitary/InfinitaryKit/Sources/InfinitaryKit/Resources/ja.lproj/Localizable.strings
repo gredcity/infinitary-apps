@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。";
 "composerTooLongShorten" = "長すぎて送信できません。先に短くしてください。";
 "composerWordsOnly" = "Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。";
+"connectionAnswerNotSent" = "%1$@ への応答を送信できませんでした。";
 "correctionEndedNoProject" = "指定されたプロジェクトはもう利用できません。";
 "correctionEndedNotNeeded" = "この訂正には新しい常設の指示は必要ありません。";
 "correctionEndedNotSaved" = "選んだ指示を保存できませんでした。";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "リソース報告を変更できませんでした。";
 "resourceReportingCliUsage" = "  resources on|off|status  このコンピュータのリソース報告権限を変更または確認";
 "resourceReportingNoRun" = "リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。";
+"resourceReportingPermissionChanged" = "リソースの許可が変更されました。現在の測定値をもう一度要求してください。";
 "resourceReportingPermissionOff" = "このコンピュータのリソース報告の許可はオフです。";
 "resourceReportingPermissionOn" = "このコンピュータのリソース報告の許可はオンです。";
+"resourceReportingRequestUnauthorized" = "この要求は許可されていません。";
+"resourceReportingSessionChanged" = "作業の接続は現在有効ではありません。";
 "resourceReportingUnavailable" = "このコンピュータではリソース報告を利用できません。";
 "restartNotCarriedOn" = "アプリを再び開いた後、続行していません。%1$@";
 "riskBehavior" = "動作";

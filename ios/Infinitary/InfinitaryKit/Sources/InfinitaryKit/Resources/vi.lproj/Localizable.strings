@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.";
 "composerTooLongShorten" = "Quá dài để gửi. Hãy rút ngắn trước.";
 "composerWordsOnly" = "Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.";
+"connectionAnswerNotSent" = "Không thể gửi câu trả lời cho %1$@.";
 "correctionEndedNoProject" = "Dự án được nêu không còn khả dụng.";
 "correctionEndedNotNeeded" = "Lần sửa này không cần chỉ thị thường trực mới.";
 "correctionEndedNotSaved" = "Không thể lưu chỉ thị đã chọn.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "Không thể thay đổi báo cáo tài nguyên.";
 "resourceReportingCliUsage" = "  resources on|off|status  thay đổi hoặc xem quyền báo cáo tài nguyên của máy tính này";
 "resourceReportingNoRun" = "Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.";
+"resourceReportingPermissionChanged" = "Quyền truy cập tài nguyên đã thay đổi; hãy yêu cầu lại số đo hiện tại.";
 "resourceReportingPermissionOff" = "Quyền báo cáo tài nguyên đã tắt trên máy tính này.";
 "resourceReportingPermissionOn" = "Quyền báo cáo tài nguyên đã bật trên máy tính này.";
+"resourceReportingRequestUnauthorized" = "Yêu cầu không còn được phép.";
+"resourceReportingSessionChanged" = "Kết nối làm việc không còn hiệu lực.";
 "resourceReportingUnavailable" = "Báo cáo tài nguyên không khả dụng trên máy tính này.";
 "restartNotCarriedOn" = "Chưa tiếp tục sau khi ứng dụng mở lại. %1$@";
 "riskBehavior" = "Hành vi";

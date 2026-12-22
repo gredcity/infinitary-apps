@@ -1738,6 +1738,7 @@
     <string name="composerTooLargeForHome">Это сообщение слишком большое, чтобы отправить его на другой компьютер за один раз. Приложите меньше изображений или более короткие файлы либо обновите Infinitary на том компьютере.</string>
     <string name="composerTooLongShorten">Слишком длинное для отправки. Сначала сократите его.</string>
     <string name="composerWordsOnly">Пока Infinitary не обновят, можно отправлять только текст. Удалите изображения и файлы, чтобы отправить это сообщение.</string>
+    <string name="connectionAnswerNotSent">Не удалось отправить ответ на %1$s.</string>
     <string name="correctionEndedNoProject">Указанный проект больше недоступен.</string>
     <string name="correctionEndedNotNeeded">Этому исправлению не нужна новая постоянная инструкция.</string>
     <string name="correctionEndedNotSaved">Не удалось сохранить выбранную инструкцию.</string>
@@ -5197,8 +5198,11 @@
     <string name="resourceReportingChangeFailed">Не удалось изменить отчёты о ресурсах.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020изменить или проверить разрешение на отчёты о ресурсах этого компьютера</string>
     <string name="resourceReportingNoRun">Запустите работу на этом компьютере, прежде чем менять разрешение на передачу сведений о ресурсах.</string>
+    <string name="resourceReportingPermissionChanged">Разрешение на доступ к ресурсам изменилось. Запросите текущие показатели снова.</string>
     <string name="resourceReportingPermissionOff">Разрешение на передачу сведений о ресурсах выключено на этом компьютере.</string>
     <string name="resourceReportingPermissionOn">Разрешение на передачу сведений о ресурсах включено на этом компьютере.</string>
+    <string name="resourceReportingRequestUnauthorized">Запрос больше не разрешён.</string>
+    <string name="resourceReportingSessionChanged">Рабочее подключение больше не действует.</string>
     <string name="resourceReportingUnavailable">Отчёты о ресурсах на этом компьютере недоступны.</string>
     <string name="restartNotCarriedOn">Работа не продолжилась после повторного открытия приложения. %1$s</string>
     <string name="riskBehavior">Поведение</string>

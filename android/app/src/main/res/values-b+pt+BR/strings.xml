@@ -1673,6 +1673,7 @@
     <string name="composerTooLargeForHome">Esta mensagem é longa demais para ir de uma vez ao outro computador. Envie menos imagens ou arquivos mais curtos com ela, ou atualize o Infinitary lá.</string>
     <string name="composerTooLongShorten">Longo demais para enviar. Encurte primeiro.</string>
     <string name="composerWordsOnly">Só palavras podem ir até o Infinitary ser atualizado. Remova as imagens e os arquivos para enviar isto.</string>
+    <string name="connectionAnswerNotSent">Não foi possível enviar a resposta a %1$s.</string>
     <string name="correctionEndedNoProject">O projeto indicado não está mais disponível.</string>
     <string name="correctionEndedNotNeeded">Esta correção não precisa de uma nova instrução permanente.</string>
     <string name="correctionEndedNotSaved">Não foi possível salvar a instrução escolhida.</string>
@@ -5019,8 +5020,11 @@
     <string name="resourceReportingChangeFailed">Não foi possível alterar os relatórios de recursos.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020alterar ou consultar a permissão de relatórios de recursos deste computador</string>
     <string name="resourceReportingNoRun">Inicie o trabalho neste computador antes de alterar a permissão para informar recursos.</string>
+    <string name="resourceReportingPermissionChanged">A permissão de recursos mudou; solicite novamente a leitura atual.</string>
     <string name="resourceReportingPermissionOff">A permissão para informar recursos está desativada neste computador.</string>
     <string name="resourceReportingPermissionOn">A permissão para informar recursos está ativada neste computador.</string>
+    <string name="resourceReportingRequestUnauthorized">A solicitação não está mais autorizada.</string>
+    <string name="resourceReportingSessionChanged">A conexão de trabalho não está mais ativa.</string>
     <string name="resourceReportingUnavailable">Os relatórios de recursos não estão disponíveis neste computador.</string>
     <string name="restartNotCarriedOn">Não continuou depois que o app foi reaberto. %1$s</string>
     <string name="riskBehavior">Comportamento</string>

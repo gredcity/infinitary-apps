@@ -1868,6 +1868,7 @@
     <string name="composerTooLargeForHome">هذه الرسالة أطول من أن تُرسل إلى الحاسوب الآخر دفعة واحدة. أرسل معها صورًا أقل أو ملفات أقصر، أو حدّث Infinitary هناك.</string>
     <string name="composerTooLongShorten">النص أطول من أن يُرسل. اختصره أولًا.</string>
     <string name="composerWordsOnly">يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.</string>
+    <string name="connectionAnswerNotSent">تعذّر إرسال الرد على %1$s.</string>
     <string name="correctionEndedNoProject">المشروع المذكور لم يعد متاحًا.</string>
     <string name="correctionEndedNotNeeded">هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.</string>
     <string name="correctionEndedNotSaved">تعذّر حفظ التعليمة المختارة.</string>
@@ -5553,8 +5554,11 @@
     <string name="resourceReportingChangeFailed">تعذّر تغيير تقارير الموارد.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020تغيير إذن تقارير موارد هذا الكمبيوتر أو قراءته</string>
     <string name="resourceReportingNoRun">ابدأ العمل على هذا الكمبيوتر قبل تغيير إذن الإبلاغ عن الموارد.</string>
+    <string name="resourceReportingPermissionChanged">تغيّر إذن الموارد؛ اطلب القراءة الحالية مرة أخرى.</string>
     <string name="resourceReportingPermissionOff">إذن الإبلاغ عن الموارد متوقف لهذا الكمبيوتر.</string>
     <string name="resourceReportingPermissionOn">إذن الإبلاغ عن الموارد مفعّل لهذا الكمبيوتر.</string>
+    <string name="resourceReportingRequestUnauthorized">لم يعد هذا الطلب مصرّحًا به.</string>
+    <string name="resourceReportingSessionChanged">لم يعد اتصال العمل الحالي صالحًا.</string>
     <string name="resourceReportingUnavailable">تقارير الموارد غير متاحة على هذا الكمبيوتر.</string>
     <string name="restartNotCarriedOn">لم يتابع بعد إعادة فتح التطبيق. %1$s</string>
     <string name="riskBehavior">السلوك</string>

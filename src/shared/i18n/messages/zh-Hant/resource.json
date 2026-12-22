@@ -17,7 +17,10 @@
   "resourceReportingChangeFailed": "無法更改資源報告權限。",
   "resourceReportingCliUsage": "  resources on|off|status  更改或查看此電腦的資源報告權限",
   "resourceReportingNoRun": "請先在此電腦上啟動工作，再變更資源報告權限。",
+  "resourceReportingPermissionChanged": "資源權限已變更；請重新要求目前的讀數。",
   "resourceReportingPermissionOff": "此電腦的資源報告權限已關閉。",
   "resourceReportingPermissionOn": "此電腦的資源報告權限已開啟。",
+  "resourceReportingRequestUnauthorized": "此要求不再獲得授權。",
+  "resourceReportingSessionChanged": "工作連線已不再有效。",
   "resourceReportingUnavailable": "此電腦無法使用資源報告。"
 }

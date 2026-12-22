@@ -17,7 +17,10 @@
   "resourceReportingChangeFailed": "리소스 보고를 변경할 수 없습니다.",
   "resourceReportingCliUsage": "  resources on|off|status  이 컴퓨터의 리소스 보고 권한 변경 또는 확인",
   "resourceReportingNoRun": "리소스 보고 권한을 변경하기 전에 이 컴퓨터에서 작업을 시작하세요.",
+  "resourceReportingPermissionChanged": "리소스 권한이 변경되었습니다. 현재 측정값을 다시 요청하세요.",
   "resourceReportingPermissionOff": "이 컴퓨터의 리소스 보고 권한이 꺼져 있습니다.",
   "resourceReportingPermissionOn": "이 컴퓨터의 리소스 보고 권한이 켜져 있습니다.",
+  "resourceReportingRequestUnauthorized": "이 요청은 더 이상 허용되지 않습니다.",
+  "resourceReportingSessionChanged": "작업 연결이 더 이상 유효하지 않습니다.",
   "resourceReportingUnavailable": "이 컴퓨터에서 리소스 보고를 사용할 수 없습니다."
 }

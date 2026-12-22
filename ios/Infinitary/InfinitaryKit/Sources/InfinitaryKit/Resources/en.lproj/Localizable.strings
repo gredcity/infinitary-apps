@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.";
 "composerTooLongShorten" = "Too long to send. Shorten it first.";
 "composerWordsOnly" = "Only words can go until Infinitary is updated. Remove the pictures and files to send this.";
+"connectionAnswerNotSent" = "The answer to %1$@ could not be sent.";
 "correctionEndedNoProject" = "The named project is no longer available.";
 "correctionEndedNotNeeded" = "This correction needs no new standing instruction.";
 "correctionEndedNotSaved" = "The chosen instruction could not be saved.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "Resource reporting could not be changed.";
 "resourceReportingCliUsage" = "  resources on|off|status  change or read this computer’s resource reporting permission";
 "resourceReportingNoRun" = "Start work on this computer before changing resource reporting permission.";
+"resourceReportingPermissionChanged" = "The resource permission changed; request the current reading again.";
 "resourceReportingPermissionOff" = "Resource reporting permission is off for this computer.";
 "resourceReportingPermissionOn" = "Resource reporting permission is on for this computer.";
+"resourceReportingRequestUnauthorized" = "The request is no longer authorized.";
+"resourceReportingSessionChanged" = "The work session is no longer current.";
 "resourceReportingUnavailable" = "Resource reporting is not available on this computer.";
 "restartNotCarriedOn" = "Has not carried on after the app reopened. %1$@";
 "riskBehavior" = "Behavior";

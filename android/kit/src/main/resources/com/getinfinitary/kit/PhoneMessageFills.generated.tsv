@@ -1409,6 +1409,7 @@ composerTextTooBig	max
 composerTooLargeForHome		
 composerTooLongShorten		
 composerWordsOnly		
+connectionAnswerNotSent	channel	
 correctionEndedNoProject		
 correctionEndedNotNeeded		
 correctionEndedNotSaved		
@@ -4303,8 +4304,11 @@ resourceDashboardUnavailable
 resourceReportingChangeFailed		
 resourceReportingCliUsage		
 resourceReportingNoRun		
+resourceReportingPermissionChanged		
 resourceReportingPermissionOff		
 resourceReportingPermissionOn		
+resourceReportingRequestUnauthorized		
+resourceReportingSessionChanged		
 resourceReportingUnavailable		
 restartNotCarriedOn	reason	
 riskBehavior		

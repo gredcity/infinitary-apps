@@ -1543,6 +1543,7 @@
     <string name="composerTooLargeForHome">このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。</string>
     <string name="composerTooLongShorten">長すぎて送信できません。先に短くしてください。</string>
     <string name="composerWordsOnly">Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。</string>
+    <string name="connectionAnswerNotSent">%1$s への応答を送信できませんでした。</string>
     <string name="correctionEndedNoProject">指定されたプロジェクトはもう利用できません。</string>
     <string name="correctionEndedNotNeeded">この訂正には新しい常設の指示は必要ありません。</string>
     <string name="correctionEndedNotSaved">選んだ指示を保存できませんでした。</string>
@@ -4663,8 +4664,11 @@
     <string name="resourceReportingChangeFailed">リソース報告を変更できませんでした。</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020このコンピュータのリソース報告権限を変更または確認</string>
     <string name="resourceReportingNoRun">リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。</string>
+    <string name="resourceReportingPermissionChanged">リソースの許可が変更されました。現在の測定値をもう一度要求してください。</string>
     <string name="resourceReportingPermissionOff">このコンピュータのリソース報告の許可はオフです。</string>
     <string name="resourceReportingPermissionOn">このコンピュータのリソース報告の許可はオンです。</string>
+    <string name="resourceReportingRequestUnauthorized">この要求は許可されていません。</string>
+    <string name="resourceReportingSessionChanged">作業の接続は現在有効ではありません。</string>
     <string name="resourceReportingUnavailable">このコンピュータではリソース報告を利用できません。</string>
     <string name="restartNotCarriedOn">アプリを再び開いた後、続行していません。%1$s</string>
     <string name="riskBehavior">動作</string>

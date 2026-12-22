@@ -1415,6 +1415,7 @@ public enum PhoneMessages {
     public static func `composerTooLargeForHome`() -> String { PhoneWords.format("composerTooLargeForHome", []) }
     public static func `composerTooLongShorten`() -> String { PhoneWords.format("composerTooLongShorten", []) }
     public static func `composerWordsOnly`() -> String { PhoneWords.format("composerWordsOnly", []) }
+    public static func `connectionAnswerNotSent`(`channel`: String) -> String { PhoneWords.format("connectionAnswerNotSent", [`channel`]) }
     public static func `correctionEndedNoProject`() -> String { PhoneWords.format("correctionEndedNoProject", []) }
     public static func `correctionEndedNotNeeded`() -> String { PhoneWords.format("correctionEndedNotNeeded", []) }
     public static func `correctionEndedNotSaved`() -> String { PhoneWords.format("correctionEndedNotSaved", []) }
@@ -4309,8 +4310,11 @@ public enum PhoneMessages {
     public static func `resourceReportingChangeFailed`() -> String { PhoneWords.format("resourceReportingChangeFailed", []) }
     public static func `resourceReportingCliUsage`() -> String { PhoneWords.format("resourceReportingCliUsage", []) }
     public static func `resourceReportingNoRun`() -> String { PhoneWords.format("resourceReportingNoRun", []) }
+    public static func `resourceReportingPermissionChanged`() -> String { PhoneWords.format("resourceReportingPermissionChanged", []) }
     public static func `resourceReportingPermissionOff`() -> String { PhoneWords.format("resourceReportingPermissionOff", []) }
     public static func `resourceReportingPermissionOn`() -> String { PhoneWords.format("resourceReportingPermissionOn", []) }
+    public static func `resourceReportingRequestUnauthorized`() -> String { PhoneWords.format("resourceReportingRequestUnauthorized", []) }
+    public static func `resourceReportingSessionChanged`() -> String { PhoneWords.format("resourceReportingSessionChanged", []) }
     public static func `resourceReportingUnavailable`() -> String { PhoneWords.format("resourceReportingUnavailable", []) }
     public static func `restartNotCarriedOn`(`reason`: String) -> String { PhoneWords.format("restartNotCarriedOn", [`reason`]) }
     public static func `riskBehavior`() -> String { PhoneWords.format("riskBehavior", []) }
@@ -9056,6 +9060,7 @@ extension PhoneWords {
         "composerTooLargeForHome": [],
         "composerTooLongShorten": [],
         "composerWordsOnly": [],
+        "connectionAnswerNotSent": ["channel"],
         "correctionEndedNoProject": [],
         "correctionEndedNotNeeded": [],
         "correctionEndedNotSaved": [],
@@ -11950,8 +11955,11 @@ extension PhoneWords {
         "resourceReportingChangeFailed": [],
         "resourceReportingCliUsage": [],
         "resourceReportingNoRun": [],
+        "resourceReportingPermissionChanged": [],
         "resourceReportingPermissionOff": [],
         "resourceReportingPermissionOn": [],
+        "resourceReportingRequestUnauthorized": [],
+        "resourceReportingSessionChanged": [],
         "resourceReportingUnavailable": [],
         "restartNotCarriedOn": ["reason"],
         "riskBehavior": [],

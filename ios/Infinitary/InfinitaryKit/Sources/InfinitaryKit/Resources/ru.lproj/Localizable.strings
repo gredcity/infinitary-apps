@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "Это сообщение слишком большое, чтобы отправить его на другой компьютер за один раз. Приложите меньше изображений или более короткие файлы либо обновите Infinitary на том компьютере.";
 "composerTooLongShorten" = "Слишком длинное для отправки. Сначала сократите его.";
 "composerWordsOnly" = "Пока Infinitary не обновят, можно отправлять только текст. Удалите изображения и файлы, чтобы отправить это сообщение.";
+"connectionAnswerNotSent" = "Не удалось отправить ответ на %1$@.";
 "correctionEndedNoProject" = "Указанный проект больше недоступен.";
 "correctionEndedNotNeeded" = "Этому исправлению не нужна новая постоянная инструкция.";
 "correctionEndedNotSaved" = "Не удалось сохранить выбранную инструкцию.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "Не удалось изменить отчёты о ресурсах.";
 "resourceReportingCliUsage" = "  resources on|off|status  изменить или проверить разрешение на отчёты о ресурсах этого компьютера";
 "resourceReportingNoRun" = "Запустите работу на этом компьютере, прежде чем менять разрешение на передачу сведений о ресурсах.";
+"resourceReportingPermissionChanged" = "Разрешение на доступ к ресурсам изменилось. Запросите текущие показатели снова.";
 "resourceReportingPermissionOff" = "Разрешение на передачу сведений о ресурсах выключено на этом компьютере.";
 "resourceReportingPermissionOn" = "Разрешение на передачу сведений о ресурсах включено на этом компьютере.";
+"resourceReportingRequestUnauthorized" = "Запрос больше не разрешён.";
+"resourceReportingSessionChanged" = "Рабочее подключение больше не действует.";
 "resourceReportingUnavailable" = "Отчёты о ресурсах на этом компьютере недоступны.";
 "restartNotCarriedOn" = "Работа не продолжилась после повторного открытия приложения. %1$@";
 "riskBehavior" = "Поведение";

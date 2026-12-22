@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "هذه الرسالة أطول من أن تُرسل إلى الحاسوب الآخر دفعة واحدة. أرسل معها صورًا أقل أو ملفات أقصر، أو حدّث Infinitary هناك.";
 "composerTooLongShorten" = "النص أطول من أن يُرسل. اختصره أولًا.";
 "composerWordsOnly" = "يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.";
+"connectionAnswerNotSent" = "تعذّر إرسال الرد على %1$@.";
 "correctionEndedNoProject" = "المشروع المذكور لم يعد متاحًا.";
 "correctionEndedNotNeeded" = "هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.";
 "correctionEndedNotSaved" = "تعذّر حفظ التعليمة المختارة.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "تعذّر تغيير تقارير الموارد.";
 "resourceReportingCliUsage" = "  resources on|off|status  تغيير إذن تقارير موارد هذا الكمبيوتر أو قراءته";
 "resourceReportingNoRun" = "ابدأ العمل على هذا الكمبيوتر قبل تغيير إذن الإبلاغ عن الموارد.";
+"resourceReportingPermissionChanged" = "تغيّر إذن الموارد؛ اطلب القراءة الحالية مرة أخرى.";
 "resourceReportingPermissionOff" = "إذن الإبلاغ عن الموارد متوقف لهذا الكمبيوتر.";
 "resourceReportingPermissionOn" = "إذن الإبلاغ عن الموارد مفعّل لهذا الكمبيوتر.";
+"resourceReportingRequestUnauthorized" = "لم يعد هذا الطلب مصرّحًا به.";
+"resourceReportingSessionChanged" = "لم يعد اتصال العمل الحالي صالحًا.";
 "resourceReportingUnavailable" = "تقارير الموارد غير متاحة على هذا الكمبيوتر.";
 "restartNotCarriedOn" = "لم يتابع بعد إعادة فتح التطبيق. %1$@";
 "riskBehavior" = "السلوك";

@@ -17,7 +17,10 @@
   "resourceReportingChangeFailed": "リソース報告を変更できませんでした。",
   "resourceReportingCliUsage": "  resources on|off|status  このコンピュータのリソース報告権限を変更または確認",
   "resourceReportingNoRun": "リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。",
+  "resourceReportingPermissionChanged": "リソースの許可が変更されました。現在の測定値をもう一度要求してください。",
   "resourceReportingPermissionOff": "このコンピュータのリソース報告の許可はオフです。",
   "resourceReportingPermissionOn": "このコンピュータのリソース報告の許可はオンです。",
+  "resourceReportingRequestUnauthorized": "この要求は許可されていません。",
+  "resourceReportingSessionChanged": "作業の接続は現在有効ではありません。",
   "resourceReportingUnavailable": "このコンピュータではリソース報告を利用できません。"
 }

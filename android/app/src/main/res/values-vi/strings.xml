@@ -1543,6 +1543,7 @@
     <string name="composerTooLargeForHome">Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.</string>
     <string name="composerTooLongShorten">Quá dài để gửi. Hãy rút ngắn trước.</string>
     <string name="composerWordsOnly">Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.</string>
+    <string name="connectionAnswerNotSent">Không thể gửi câu trả lời cho %1$s.</string>
     <string name="correctionEndedNoProject">Dự án được nêu không còn khả dụng.</string>
     <string name="correctionEndedNotNeeded">Lần sửa này không cần chỉ thị thường trực mới.</string>
     <string name="correctionEndedNotSaved">Không thể lưu chỉ thị đã chọn.</string>
@@ -4663,8 +4664,11 @@
     <string name="resourceReportingChangeFailed">Không thể thay đổi báo cáo tài nguyên.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020thay đổi hoặc xem quyền báo cáo tài nguyên của máy tính này</string>
     <string name="resourceReportingNoRun">Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.</string>
+    <string name="resourceReportingPermissionChanged">Quyền truy cập tài nguyên đã thay đổi; hãy yêu cầu lại số đo hiện tại.</string>
     <string name="resourceReportingPermissionOff">Quyền báo cáo tài nguyên đã tắt trên máy tính này.</string>
     <string name="resourceReportingPermissionOn">Quyền báo cáo tài nguyên đã bật trên máy tính này.</string>
+    <string name="resourceReportingRequestUnauthorized">Yêu cầu không còn được phép.</string>
+    <string name="resourceReportingSessionChanged">Kết nối làm việc không còn hiệu lực.</string>
     <string name="resourceReportingUnavailable">Báo cáo tài nguyên không khả dụng trên máy tính này.</string>
     <string name="restartNotCarriedOn">Chưa tiếp tục sau khi ứng dụng mở lại. %1$s</string>
     <string name="riskBehavior">Hành vi</string>

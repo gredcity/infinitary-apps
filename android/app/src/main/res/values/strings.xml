@@ -1608,6 +1608,7 @@
     <string name="composerTooLargeForHome">This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.</string>
     <string name="composerTooLongShorten">Too long to send. Shorten it first.</string>
     <string name="composerWordsOnly">Only words can go until Infinitary is updated. Remove the pictures and files to send this.</string>
+    <string name="connectionAnswerNotSent">The answer to %1$s could not be sent.</string>
     <string name="correctionEndedNoProject">The named project is no longer available.</string>
     <string name="correctionEndedNotNeeded">This correction needs no new standing instruction.</string>
     <string name="correctionEndedNotSaved">The chosen instruction could not be saved.</string>
@@ -4841,8 +4842,11 @@
     <string name="resourceReportingChangeFailed">Resource reporting could not be changed.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020change or read this computer’s resource reporting permission</string>
     <string name="resourceReportingNoRun">Start work on this computer before changing resource reporting permission.</string>
+    <string name="resourceReportingPermissionChanged">The resource permission changed; request the current reading again.</string>
     <string name="resourceReportingPermissionOff">Resource reporting permission is off for this computer.</string>
     <string name="resourceReportingPermissionOn">Resource reporting permission is on for this computer.</string>
+    <string name="resourceReportingRequestUnauthorized">The request is no longer authorized.</string>
+    <string name="resourceReportingSessionChanged">The work session is no longer current.</string>
     <string name="resourceReportingUnavailable">Resource reporting is not available on this computer.</string>
     <string name="restartNotCarriedOn">Has not carried on after the app reopened. %1$s</string>
     <string name="riskBehavior">Behavior</string>

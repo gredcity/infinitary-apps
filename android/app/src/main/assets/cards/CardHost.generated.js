@@ -49492,6 +49492,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Only words can go until Infinitary is updated. Remove the pictures and files to send this.`;
   }
+  function connectionAnswerNotSent(input2) {
+    const channel = input2.channel;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر إرسال الرد على ${channel}.`;
+      case "de":
+        return `Die Antwort auf ${channel} konnte nicht gesendet werden.`;
+      case "es":
+        return `No se pudo enviar la respuesta a ${channel}.`;
+      case "fr":
+        return `La réponse à ${channel} n’a pas pu être envoyée.`;
+      case "ja":
+        return `${channel} への応答を送信できませんでした。`;
+      case "ko":
+        return `${channel}에 대한 응답을 보내지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível enviar a resposta a ${channel}.`;
+      case "ru":
+        return `Не удалось отправить ответ на ${channel}.`;
+      case "vi":
+        return `Không thể gửi câu trả lời cho ${channel}.`;
+      case "zh-Hans":
+        return `无法发送对 ${channel} 的答复。`;
+      case "zh-Hant":
+        return `無法傳送對 ${channel} 的回覆。`;
+      case "en-XA":
+        return `[Ţĥé áñšŵéŕ ţö ${channel} çöûļð ñöţ ƀé šéñţ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The answer to ‬${channel}‮ could not be sent.‬`;
+    }
+    return `The answer to ${channel} could not be sent.`;
+  }
   function correctionEndedNoProject() {
     switch (currentLanguage()) {
       case "ar":
@@ -108709,6 +108741,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Start work on this computer before changing resource reporting permission.`;
   }
+  function resourceReportingPermissionChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر إذن الموارد؛ اطلب القراءة الحالية مرة أخرى.`;
+      case "de":
+        return `Die Ressourcenberechtigung hat sich geändert. Fordere den aktuellen Messwert erneut an.`;
+      case "es":
+        return `El permiso de recursos cambió; solicita de nuevo la lectura actual.`;
+      case "fr":
+        return `L’autorisation des ressources a changé ; demandez à nouveau la mesure actuelle.`;
+      case "ja":
+        return `リソースの許可が変更されました。現在の測定値をもう一度要求してください。`;
+      case "ko":
+        return `리소스 권한이 변경되었습니다. 현재 측정값을 다시 요청하세요.`;
+      case "pt-BR":
+        return `A permissão de recursos mudou; solicite novamente a leitura atual.`;
+      case "ru":
+        return `Разрешение на доступ к ресурсам изменилось. Запросите текущие показатели снова.`;
+      case "vi":
+        return `Quyền truy cập tài nguyên đã thay đổi; hãy yêu cầu lại số đo hiện tại.`;
+      case "zh-Hans":
+        return `资源权限已更改；请重新请求当前读数。`;
+      case "zh-Hant":
+        return `資源權限已變更；請重新要求目前的讀數。`;
+      case "en-XA":
+        return `[Ţĥé ŕéšöûŕçé þéŕɱîššîöñ çĥáñĝéð; ŕéǫûéšţ ţĥé çûŕŕéñţ ŕéáðîñĝ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The resource permission changed; request the current reading again.‬`;
+    }
+    return `The resource permission changed; request the current reading again.`;
+  }
   function resourceReportingPermissionOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -108770,6 +108833,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Resource reporting permission is on for this computer.‬`;
     }
     return `Resource reporting permission is on for this computer.`;
+  }
+  function resourceReportingRequestUnauthorized() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا الطلب مصرّحًا به.`;
+      case "de":
+        return `Die Anfrage ist nicht mehr autorisiert.`;
+      case "es":
+        return `La solicitud ya no está autorizada.`;
+      case "fr":
+        return `La demande n’est plus autorisée.`;
+      case "ja":
+        return `この要求は許可されていません。`;
+      case "ko":
+        return `이 요청은 더 이상 허용되지 않습니다.`;
+      case "pt-BR":
+        return `A solicitação não está mais autorizada.`;
+      case "ru":
+        return `Запрос больше не разрешён.`;
+      case "vi":
+        return `Yêu cầu không còn được phép.`;
+      case "zh-Hans":
+        return `此请求不再获得授权。`;
+      case "zh-Hant":
+        return `此要求不再獲得授權。`;
+      case "en-XA":
+        return `[Ţĥé ŕéǫûéšţ îš ñö ļöñĝéŕ áûţĥöŕîžéð. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The request is no longer authorized.‬`;
+    }
+    return `The request is no longer authorized.`;
+  }
+  function resourceReportingSessionChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد اتصال العمل الحالي صالحًا.`;
+      case "de":
+        return `Die Arbeitsverbindung ist nicht mehr aktuell.`;
+      case "es":
+        return `La conexión de trabajo ya no está vigente.`;
+      case "fr":
+        return `La connexion de travail n’est plus active.`;
+      case "ja":
+        return `作業の接続は現在有効ではありません。`;
+      case "ko":
+        return `작업 연결이 더 이상 유효하지 않습니다.`;
+      case "pt-BR":
+        return `A conexão de trabalho não está mais ativa.`;
+      case "ru":
+        return `Рабочее подключение больше не действует.`;
+      case "vi":
+        return `Kết nối làm việc không còn hiệu lực.`;
+      case "zh-Hans":
+        return `工作连接已不再有效。`;
+      case "zh-Hant":
+        return `工作連線已不再有效。`;
+      case "en-XA":
+        return `[Ţĥé ŵöŕķ šéššîöñ îš ñö ļöñĝéŕ çûŕŕéñţ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The work session is no longer current.‬`;
+    }
+    return `The work session is no longer current.`;
   }
   function resourceReportingUnavailable() {
     switch (currentLanguage()) {
@@ -220551,6 +220676,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLargeForHome,
     composerTooLongShorten,
     composerWordsOnly,
+    connectionAnswerNotSent,
     correctionEndedNoProject,
     correctionEndedNotNeeded,
     correctionEndedNotSaved,
@@ -222284,8 +222410,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resourceReportingChangeFailed,
     resourceReportingCliUsage,
     resourceReportingNoRun,
+    resourceReportingPermissionChanged,
     resourceReportingPermissionOff,
     resourceReportingPermissionOn,
+    resourceReportingRequestUnauthorized,
+    resourceReportingSessionChanged,
     resourceReportingUnavailable,
     restartNotCarriedOn,
     riskBehavior,
@@ -226872,6 +227001,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
+    "connectionAnswerNotSent": ["channel"],
     "correctionEndedNoProject": [],
     "correctionEndedNotNeeded": [],
     "correctionEndedNotSaved": [],
@@ -228605,8 +228735,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resourceReportingChangeFailed": [],
     "resourceReportingCliUsage": [],
     "resourceReportingNoRun": [],
+    "resourceReportingPermissionChanged": [],
     "resourceReportingPermissionOff": [],
     "resourceReportingPermissionOn": [],
+    "resourceReportingRequestUnauthorized": [],
+    "resourceReportingSessionChanged": [],
     "resourceReportingUnavailable": [],
     "restartNotCarriedOn": ["reason"],
     "riskBehavior": [],

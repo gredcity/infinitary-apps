@@ -11,7 +11,6 @@ import {
   spellingFor,
 } from "@shared/codeNames";
 import {
-  CATCH_UP_SHOWN,
   type ClientFrame,
   COMMAND_PATH,
   CONNECTION_CLOSE,
@@ -24,7 +23,6 @@ import {
   invokeArgs,
   listedChanges,
   PAIR_PATH,
-  REMOVAL_NOTICE,
   REPLACED_PUSH_CHANNEL,
 } from "@shared/connection";
 import {
@@ -45,6 +43,7 @@ import {
 } from "@shared/devices";
 import { type FmEvent, isStreamedEvent } from "@shared/events";
 import { HOME_MOVE_START_HERE, HOME_MOVED_LIVE } from "@shared/homeMove";
+import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
   invokeContract,
@@ -100,6 +99,7 @@ import { describeCatchUp, watchCatchUp } from "./catchUpLog";
 import {
   askerOf,
   asksLightBoard,
+  CATCH_UP_SHOWN_CHANGE,
   CORE_CHANNELS,
   DeviceOutOfReachError,
   DRAFTS_CHANNEL,
@@ -110,6 +110,7 @@ import {
   READINGS_CHANNEL,
   RELOAD_READ_SET,
   RELOAD_READS,
+  REMOVAL_NOTICE_CHANGE,
   terminalReadsOf,
   terminalStepPush,
   WHOLE_LIST_READS,
@@ -153,11 +154,7 @@ import { secretConsumersFor } from "./secretConsumersCompatibility";
 import { terminalStepFor } from "./terminalStepCompatibility";
 import { webSearchServicesFor } from "./webSearchServicesCompatibility";
 
-/** A phone says how long its catch-up took (`catch-up-shown.md`). */
-const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
-/** A device hears its removal as a frame and closes itself (`removal-notice.md`). */
-const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 /** The name on the local door's own certificate. */
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
@@ -937,7 +934,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             t: "result",
             id: frame.id,
             ok: false,
-            error: `The answer to ${frame.channel} could not be sent.`,
+            error: m.connectionAnswerNotSent({ channel: frame.channel }),
           });
           wholeBytes = Buffer.byteLength(text);
         }
@@ -959,7 +956,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                       t: "result",
                       id: frame.id,
                       ok: false,
-                      error: "The resource permission changed; request the current reading again.",
+                      error: m.resourceReportingPermissionChanged(),
                     }),
                     "result",
                   ),
@@ -1024,7 +1021,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       if (channel === "inf:work:resource-reporting" && workClient(client.device.id) !== client) {
-        reply({ ok: false, error: "The work session is no longer current." });
+        reply({ ok: false, error: m.resourceReportingSessionChanged() });
         return;
       }
       if (actor.kind === "device" && !client.takesWork) {

@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "이 메시지는 너무 길어서 다른 컴퓨터에 한 번에 보낼 수 없어요. 함께 보내는 사진을 줄이거나 파일을 짧게 하거나, 그쪽의 Infinitary를 업데이트해 주세요.";
 "composerTooLongShorten" = "너무 길어서 보낼 수 없어요. 먼저 줄여 주세요.";
 "composerWordsOnly" = "Infinitary가 업데이트될 때까지는 글만 보낼 수 있어요. 보내려면 사진과 파일을 빼 주세요.";
+"connectionAnswerNotSent" = "%1$@에 대한 응답을 보내지 못했습니다.";
 "correctionEndedNoProject" = "지정한 프로젝트를 더 이상 사용할 수 없습니다.";
 "correctionEndedNotNeeded" = "이 정정에는 새 상시 지시가 필요하지 않습니다.";
 "correctionEndedNotSaved" = "선택한 지시를 저장하지 못했습니다.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "리소스 보고를 변경할 수 없습니다.";
 "resourceReportingCliUsage" = "  resources on|off|status  이 컴퓨터의 리소스 보고 권한 변경 또는 확인";
 "resourceReportingNoRun" = "리소스 보고 권한을 변경하기 전에 이 컴퓨터에서 작업을 시작하세요.";
+"resourceReportingPermissionChanged" = "리소스 권한이 변경되었습니다. 현재 측정값을 다시 요청하세요.";
 "resourceReportingPermissionOff" = "이 컴퓨터의 리소스 보고 권한이 꺼져 있습니다.";
 "resourceReportingPermissionOn" = "이 컴퓨터의 리소스 보고 권한이 켜져 있습니다.";
+"resourceReportingRequestUnauthorized" = "이 요청은 더 이상 허용되지 않습니다.";
+"resourceReportingSessionChanged" = "작업 연결이 더 이상 유효하지 않습니다.";
 "resourceReportingUnavailable" = "이 컴퓨터에서 리소스 보고를 사용할 수 없습니다.";
 "restartNotCarriedOn" = "앱을 다시 연 뒤 이어서 진행하지 않았습니다. %1$@";
 "riskBehavior" = "동작";

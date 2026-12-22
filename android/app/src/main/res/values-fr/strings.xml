@@ -1673,6 +1673,7 @@
     <string name="composerTooLargeForHome">Ce message est trop long pour partir d’un coup vers l’autre ordinateur. Joignez-y moins d’images ou des fichiers plus courts, ou mettez à jour Infinitary là-bas.</string>
     <string name="composerTooLongShorten">Trop long pour être envoyé. Raccourcissez-le d’abord.</string>
     <string name="composerWordsOnly">Seuls des mots peuvent partir tant qu’Infinitary n’est pas mis à jour. Retirez les images et les fichiers pour envoyer ceci.</string>
+    <string name="connectionAnswerNotSent">La réponse à %1$s n’a pas pu être envoyée.</string>
     <string name="correctionEndedNoProject">Le projet indiqué n\'est plus disponible.</string>
     <string name="correctionEndedNotNeeded">Cette correction ne demande pas de nouvelle consigne permanente.</string>
     <string name="correctionEndedNotSaved">La consigne choisie n\'a pas pu être enregistrée.</string>
@@ -5019,8 +5020,11 @@
     <string name="resourceReportingChangeFailed">L’autorisation des rapports de ressources n’a pas pu être modifiée.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020modifier ou lire l’autorisation des rapports de ressources de cet ordinateur</string>
     <string name="resourceReportingNoRun">Démarrez le travail sur cet ordinateur avant de modifier l’autorisation de communiquer les ressources.</string>
+    <string name="resourceReportingPermissionChanged">L’autorisation des ressources a changé ; demandez à nouveau la mesure actuelle.</string>
     <string name="resourceReportingPermissionOff">L’autorisation de communiquer les ressources est désactivée pour cet ordinateur.</string>
     <string name="resourceReportingPermissionOn">L’autorisation de communiquer les ressources est activée pour cet ordinateur.</string>
+    <string name="resourceReportingRequestUnauthorized">La demande n’est plus autorisée.</string>
+    <string name="resourceReportingSessionChanged">La connexion de travail n’est plus active.</string>
     <string name="resourceReportingUnavailable">Les rapports de ressources ne sont pas disponibles sur cet ordinateur.</string>
     <string name="restartNotCarriedOn">N’a pas repris après la réouverture de l’app. %1$s</string>
     <string name="riskBehavior">Comportement</string>

@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "Ce message est trop long pour partir d’un coup vers l’autre ordinateur. Joignez-y moins d’images ou des fichiers plus courts, ou mettez à jour Infinitary là-bas.";
 "composerTooLongShorten" = "Trop long pour être envoyé. Raccourcissez-le d’abord.";
 "composerWordsOnly" = "Seuls des mots peuvent partir tant qu’Infinitary n’est pas mis à jour. Retirez les images et les fichiers pour envoyer ceci.";
+"connectionAnswerNotSent" = "La réponse à %1$@ n’a pas pu être envoyée.";
 "correctionEndedNoProject" = "Le projet indiqué n'est plus disponible.";
 "correctionEndedNotNeeded" = "Cette correction ne demande pas de nouvelle consigne permanente.";
 "correctionEndedNotSaved" = "La consigne choisie n'a pas pu être enregistrée.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "L’autorisation des rapports de ressources n’a pas pu être modifiée.";
 "resourceReportingCliUsage" = "  resources on|off|status  modifier ou lire l’autorisation des rapports de ressources de cet ordinateur";
 "resourceReportingNoRun" = "Démarrez le travail sur cet ordinateur avant de modifier l’autorisation de communiquer les ressources.";
+"resourceReportingPermissionChanged" = "L’autorisation des ressources a changé ; demandez à nouveau la mesure actuelle.";
 "resourceReportingPermissionOff" = "L’autorisation de communiquer les ressources est désactivée pour cet ordinateur.";
 "resourceReportingPermissionOn" = "L’autorisation de communiquer les ressources est activée pour cet ordinateur.";
+"resourceReportingRequestUnauthorized" = "La demande n’est plus autorisée.";
+"resourceReportingSessionChanged" = "La connexion de travail n’est plus active.";
 "resourceReportingUnavailable" = "Les rapports de ressources ne sont pas disponibles sur cet ordinateur.";
 "restartNotCarriedOn" = "N’a pas repris après la réouverture de l’app. %1$@";
 "riskBehavior" = "Comportement";

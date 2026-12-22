@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "Esta mensagem é longa demais para ir de uma vez ao outro computador. Envie menos imagens ou arquivos mais curtos com ela, ou atualize o Infinitary lá.";
 "composerTooLongShorten" = "Longo demais para enviar. Encurte primeiro.";
 "composerWordsOnly" = "Só palavras podem ir até o Infinitary ser atualizado. Remova as imagens e os arquivos para enviar isto.";
+"connectionAnswerNotSent" = "Não foi possível enviar a resposta a %1$@.";
 "correctionEndedNoProject" = "O projeto indicado não está mais disponível.";
 "correctionEndedNotNeeded" = "Esta correção não precisa de uma nova instrução permanente.";
 "correctionEndedNotSaved" = "Não foi possível salvar a instrução escolhida.";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "Não foi possível alterar os relatórios de recursos.";
 "resourceReportingCliUsage" = "  resources on|off|status  alterar ou consultar a permissão de relatórios de recursos deste computador";
 "resourceReportingNoRun" = "Inicie o trabalho neste computador antes de alterar a permissão para informar recursos.";
+"resourceReportingPermissionChanged" = "A permissão de recursos mudou; solicite novamente a leitura atual.";
 "resourceReportingPermissionOff" = "A permissão para informar recursos está desativada neste computador.";
 "resourceReportingPermissionOn" = "A permissão para informar recursos está ativada neste computador.";
+"resourceReportingRequestUnauthorized" = "A solicitação não está mais autorizada.";
+"resourceReportingSessionChanged" = "A conexão de trabalho não está mais ativa.";
 "resourceReportingUnavailable" = "Os relatórios de recursos não estão disponíveis neste computador.";
 "restartNotCarriedOn" = "Não continuou depois que o app foi reaberto. %1$@";
 "riskBehavior" = "Comportamento";

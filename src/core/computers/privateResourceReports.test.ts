@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { currentLanguage, setCurrentLanguage } from "@shared/i18n/current";
 import { PRIVATE_RESOURCE_ORDER, PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
@@ -27,6 +28,17 @@ it("SCR-50 rejects a permission notice from a replaced work session", async () =
         { enabled: true, revision: "3e62f8b0-271d-4b04-85d3-cb049fc2e519" },
       ]),
     ).rejects.toThrow("The work session is no longer current.");
+    const previousLanguage = currentLanguage();
+    setCurrentLanguage("de");
+    try {
+      await expect(
+        first.link.invoke("inf:work:resource-reporting", [
+          { enabled: true, revision: "3e62f8b0-271d-4b04-85d3-cb049fc2e519" },
+        ]),
+      ).rejects.toThrow("Die Arbeitsverbindung ist nicht mehr aktuell.");
+    } finally {
+      setCurrentLanguage(previousLanguage);
+    }
     await second.link.invoke("inf:work:resource-reporting", [
       { enabled: false, revision: "a2649034-35e5-4a26-9ebe-8b5f906e6871" },
     ]);

@@ -17,7 +17,10 @@
   "resourceReportingChangeFailed": "Não foi possível alterar os relatórios de recursos.",
   "resourceReportingCliUsage": "  resources on|off|status  alterar ou consultar a permissão de relatórios de recursos deste computador",
   "resourceReportingNoRun": "Inicie o trabalho neste computador antes de alterar a permissão para informar recursos.",
+  "resourceReportingPermissionChanged": "A permissão de recursos mudou; solicite novamente a leitura atual.",
   "resourceReportingPermissionOff": "A permissão para informar recursos está desativada neste computador.",
   "resourceReportingPermissionOn": "A permissão para informar recursos está ativada neste computador.",
+  "resourceReportingRequestUnauthorized": "A solicitação não está mais autorizada.",
+  "resourceReportingSessionChanged": "A conexão de trabalho não está mais ativa.",
   "resourceReportingUnavailable": "Os relatórios de recursos não estão disponíveis neste computador."
 }

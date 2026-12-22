@@ -17,7 +17,10 @@
   "resourceReportingChangeFailed": "No se pudo cambiar el permiso de informes de recursos.",
   "resourceReportingCliUsage": "  resources on|off|status  cambiar o consultar el permiso de informes de recursos de este equipo",
   "resourceReportingNoRun": "Inicia el trabajo en este ordenador antes de cambiar el permiso para informar de los recursos.",
+  "resourceReportingPermissionChanged": "El permiso de recursos cambió; solicita de nuevo la lectura actual.",
   "resourceReportingPermissionOff": "El permiso para informar de los recursos está desactivado en este ordenador.",
   "resourceReportingPermissionOn": "El permiso para informar de los recursos está activado en este ordenador.",
+  "resourceReportingRequestUnauthorized": "La solicitud ya no está autorizada.",
+  "resourceReportingSessionChanged": "La conexión de trabajo ya no está vigente.",
   "resourceReportingUnavailable": "Los informes de recursos no están disponibles en este equipo."
 }

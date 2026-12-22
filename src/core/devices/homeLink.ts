@@ -34,6 +34,7 @@ import {
   PAIRING_LINK_ALSO_MAX,
 } from "@shared/devices";
 import { HOME_MOVED_LIVE, type HomeMoved, homeMovedSchema } from "@shared/homeMove";
+import * as m from "@shared/i18n/messages.generated";
 import { type CoreInvokeChannel, invokeContract, PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
 import type { LocalYesRefusalShape } from "@shared/localYes";
 import {
@@ -1194,9 +1195,9 @@ export class HomeLink {
     if (outcome.ok && checks.length) {
       try {
         if (!current() || checks.some((check) => !check()))
-          outcome = { ok: false, error: "The request is no longer authorized." };
+          outcome = { ok: false, error: m.resourceReportingRequestUnauthorized() };
       } catch {
-        outcome = { ok: false, error: "The request is no longer authorized." };
+        outcome = { ok: false, error: m.resourceReportingRequestUnauthorized() };
       }
     }
     let text: string;
@@ -1207,7 +1208,7 @@ export class HomeLink {
         t: "result",
         id: frame.id,
         ok: false,
-        error: `The answer to ${frame.channel} could not be sent.`,
+        error: m.connectionAnswerNotSent({ channel: frame.channel }),
       });
     }
     try {

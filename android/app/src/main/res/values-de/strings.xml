@@ -1608,6 +1608,7 @@
     <string name="composerTooLargeForHome">Diese Nachricht ist zu lang, um sie auf einmal an den anderen Computer zu senden. Sende weniger Bilder oder kürzere Dateien mit, oder aktualisiere Infinitary dort.</string>
     <string name="composerTooLongShorten">Zu lang zum Senden. Kürze es zuerst.</string>
     <string name="composerWordsOnly">Bis Infinitary aktualisiert ist, können nur Worte gesendet werden. Entferne die Bilder und Dateien, um dies zu senden.</string>
+    <string name="connectionAnswerNotSent">Die Antwort auf %1$s konnte nicht gesendet werden.</string>
     <string name="correctionEndedNoProject">Das genannte Projekt ist nicht mehr verfügbar.</string>
     <string name="correctionEndedNotNeeded">Diese Korrektur braucht keine neue dauerhafte Anweisung.</string>
     <string name="correctionEndedNotSaved">Die gewählte Anweisung konnte nicht gespeichert werden.</string>
@@ -4841,8 +4842,11 @@
     <string name="resourceReportingChangeFailed">Die Freigabe der Ressourcenberichte konnte nicht geändert werden.</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020Freigabe der Ressourcenberichte dieses Computers ändern oder lesen</string>
     <string name="resourceReportingNoRun">Starte die Arbeit auf diesem Computer, bevor du die Berechtigung zur Ressourcenmeldung änderst.</string>
+    <string name="resourceReportingPermissionChanged">Die Ressourcenberechtigung hat sich geändert. Fordere den aktuellen Messwert erneut an.</string>
     <string name="resourceReportingPermissionOff">Die Berechtigung zur Ressourcenmeldung ist für diesen Computer deaktiviert.</string>
     <string name="resourceReportingPermissionOn">Die Berechtigung zur Ressourcenmeldung ist für diesen Computer aktiviert.</string>
+    <string name="resourceReportingRequestUnauthorized">Die Anfrage ist nicht mehr autorisiert.</string>
+    <string name="resourceReportingSessionChanged">Die Arbeitsverbindung ist nicht mehr aktuell.</string>
     <string name="resourceReportingUnavailable">Ressourcenberichte sind auf diesem Computer nicht verfügbar.</string>
     <string name="restartNotCarriedOn">Hat nach dem erneuten Öffnen der App nicht weitergemacht. %1$s</string>
     <string name="riskBehavior">Verhalten</string>

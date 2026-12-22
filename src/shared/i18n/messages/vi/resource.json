@@ -17,7 +17,10 @@
   "resourceReportingChangeFailed": "Không thể thay đổi báo cáo tài nguyên.",
   "resourceReportingCliUsage": "  resources on|off|status  thay đổi hoặc xem quyền báo cáo tài nguyên của máy tính này",
   "resourceReportingNoRun": "Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.",
+  "resourceReportingPermissionChanged": "Quyền truy cập tài nguyên đã thay đổi; hãy yêu cầu lại số đo hiện tại.",
   "resourceReportingPermissionOff": "Quyền báo cáo tài nguyên đã tắt trên máy tính này.",
   "resourceReportingPermissionOn": "Quyền báo cáo tài nguyên đã bật trên máy tính này.",
+  "resourceReportingRequestUnauthorized": "Yêu cầu không còn được phép.",
+  "resourceReportingSessionChanged": "Kết nối làm việc không còn hiệu lực.",
   "resourceReportingUnavailable": "Báo cáo tài nguyên không khả dụng trên máy tính này."
 }

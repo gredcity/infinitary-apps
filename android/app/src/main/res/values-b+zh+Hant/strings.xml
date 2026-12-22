@@ -1543,6 +1543,7 @@
     <string name="composerTooLargeForHome">這則訊息太長，無法一次傳送到另一台電腦。請少附一些圖片或縮短檔案，或者更新那邊的 Infinitary。</string>
     <string name="composerTooLongShorten">太長了，無法傳送。請先縮短。</string>
     <string name="composerWordsOnly">在 Infinitary 更新之前只能傳送文字。請移除圖片和檔案後再傳送。</string>
+    <string name="connectionAnswerNotSent">無法傳送對 %1$s 的回覆。</string>
     <string name="correctionEndedNoProject">所指的專案已無法使用。</string>
     <string name="correctionEndedNotNeeded">這次更正不需要新的常設指示。</string>
     <string name="correctionEndedNotSaved">無法保存所選的指示。</string>
@@ -4663,8 +4664,11 @@
     <string name="resourceReportingChangeFailed">無法更改資源報告權限。</string>
     <string name="resourceReportingCliUsage">\u0020\u0020resources on|off|status\u0020\u0020更改或查看此電腦的資源報告權限</string>
     <string name="resourceReportingNoRun">請先在此電腦上啟動工作，再變更資源報告權限。</string>
+    <string name="resourceReportingPermissionChanged">資源權限已變更；請重新要求目前的讀數。</string>
     <string name="resourceReportingPermissionOff">此電腦的資源報告權限已關閉。</string>
     <string name="resourceReportingPermissionOn">此電腦的資源報告權限已開啟。</string>
+    <string name="resourceReportingRequestUnauthorized">此要求不再獲得授權。</string>
+    <string name="resourceReportingSessionChanged">工作連線已不再有效。</string>
     <string name="resourceReportingUnavailable">此電腦無法使用資源報告。</string>
     <string name="restartNotCarriedOn">應用程式重新開啟後未繼續。%1$s</string>
     <string name="riskBehavior">行為</string>

@@ -1,3 +1,4 @@
+import { CATCH_UP_SHOWN, REMOVAL_NOTICE } from "@shared/connection";
 import type { DeviceRole } from "@shared/devices";
 import {
   CORE_INVOKE_CHANNELS,
@@ -15,6 +16,11 @@ import {
   type TerminalStepReads,
   terminalStepFor,
 } from "./terminalStepCompatibility";
+
+/** A phone says how long its catch-up took (`catch-up-shown.md`). */
+export const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
+/** A device hears its removal as a frame and closes itself (`removal-notice.md`). */
+export const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");

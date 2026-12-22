@@ -1345,6 +1345,7 @@
 "composerTooLargeForHome" = "这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Infinitary。";
 "composerTooLongShorten" = "太长了，无法发送。请先缩短。";
 "composerWordsOnly" = "在 Infinitary 更新之前只能发送文字。请移除图片和文件后再发送。";
+"connectionAnswerNotSent" = "无法发送对 %1$@ 的答复。";
 "correctionEndedNoProject" = "所指的项目已不可用。";
 "correctionEndedNotNeeded" = "这次更正不需要新的常设指示。";
 "correctionEndedNotSaved" = "无法保存所选的指示。";
@@ -4126,8 +4127,11 @@
 "resourceReportingChangeFailed" = "无法更改资源报告权限。";
 "resourceReportingCliUsage" = "  resources on|off|status  更改或查看此计算机的资源报告权限";
 "resourceReportingNoRun" = "请先在此电脑上启动工作，再更改资源报告权限。";
+"resourceReportingPermissionChanged" = "资源权限已更改；请重新请求当前读数。";
 "resourceReportingPermissionOff" = "此电脑的资源报告权限已关闭。";
 "resourceReportingPermissionOn" = "此电脑的资源报告权限已开启。";
+"resourceReportingRequestUnauthorized" = "此请求不再获得授权。";
+"resourceReportingSessionChanged" = "工作连接已不再有效。";
 "resourceReportingUnavailable" = "此计算机无法使用资源报告。";
 "restartNotCarriedOn" = "应用重新打开后未继续。%1$@";
 "riskBehavior" = "行为";
