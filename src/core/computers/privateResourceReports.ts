@@ -1,4 +1,4 @@
-import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
+import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { ResourceIdentities } from "../placed/resourceIdentities";
 import type { WorkDevices } from "../placed/workDevices";
 import { readPrivateResourceIdentity } from "./privateResourceIdentity";
@@ -9,6 +9,7 @@ type Work = Pick<WorkDevices, "workSession" | "onWorkSession" | "ask">;
 type Report = Awaited<ReturnType<typeof readPrivateResources>>;
 type Grant = { session: symbol; revision: string; enabled: boolean };
 type IdentityRun = { grant: Grant; at: number; pending: boolean };
+type PendingRead = { grant: Grant; result: Promise<void>; cancel: () => void };
 type Priorities = NonNullable<Awaited<ReturnType<typeof readPrivateResourcePriorities>>>;
 const IDENTITY_REFRESH_MS = 60_000;
 
@@ -16,13 +17,16 @@ const IDENTITY_REFRESH_MS = 60_000;
 export class PrivateResourceReports {
   private readonly grants = new Map<string, Grant>();
   private authorityVersion = 0;
-  private readonly readings = new Map<string, { report: Report; at: number }>();
-  private readonly pending = new Map<
+  private readonly readings = new Map<
     string,
-    { grant: { session: symbol; revision: string; enabled: boolean }; result: Promise<void> }
+    { report: Report; at: number; expiry: ReturnType<typeof setTimeout> }
   >();
-  private readonly priorities = new Map<string, { counts: Priorities; at: number }>();
-  private readonly pendingPriorities = new Map<string, { grant: Grant; result: Promise<void> }>();
+  private readonly pending = new Map<string, PendingRead>();
+  private readonly priorities = new Map<
+    string,
+    { counts: Priorities; at: number; expiry: ReturnType<typeof setTimeout> }
+  >();
+  private readonly pendingPriorities = new Map<string, PendingRead>();
   private readonly identities = new ResourceIdentities();
   private readonly identityRuns = new Map<string, IdentityRun>();
   private homeIdentityRun: { at: number; pending: boolean } | undefined;
@@ -62,8 +66,9 @@ export class PrivateResourceReports {
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
     this.grants.delete(deviceId);
-    this.readings.delete(deviceId);
-    this.priorities.delete(deviceId);
+    this.cancelPending(deviceId);
+    this.removeReading(deviceId);
+    this.removePriorities(deviceId);
     this.notify();
   }
 
@@ -73,8 +78,9 @@ export class PrivateResourceReports {
     this.authorityVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
-    this.readings.delete(deviceId);
-    this.priorities.delete(deviceId);
+    this.cancelPending(deviceId);
+    this.removeReading(deviceId);
+    this.removePriorities(deviceId);
     this.grants.set(deviceId, { session: session.generation, enabled, revision });
     this.notify();
     return true;
@@ -115,6 +121,7 @@ export class PrivateResourceReports {
   }
 
   clearHomeIdentity(): void {
+    this.authorityVersion++;
     this.identities.invalidate("");
     this.homeIdentityRun = undefined;
     this.notify();
@@ -122,6 +129,7 @@ export class PrivateResourceReports {
 
   async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {
     await this.identities.refresh("", this.homeAllowed(), true, read);
+    this.authorityVersion++;
     this.notify();
   }
 
@@ -135,6 +143,7 @@ export class PrivateResourceReports {
       const identity = await readPrivateResourceIdentity(this.work, deviceId);
       return current() ? identity : null;
     });
+    this.authorityVersion++;
     this.notify();
   }
 
@@ -167,53 +176,133 @@ export class PrivateResourceReports {
     }
   }
 
-  async refreshPriorities(deviceId: string): Promise<void> {
-    const grant = this.grants.get(deviceId);
-    if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session) return;
-    const existing = this.pendingPriorities.get(deviceId);
-    if (existing?.grant === grant) return existing.result;
-    const result = (async () => {
-      const counts = await readPrivateResourcePriorities(this.work, deviceId);
-      if (
-        this.grants.get(deviceId) !== grant ||
-        this.work.workSession(deviceId)?.generation !== grant.session
-      )
-        return;
-      if (counts) this.priorities.set(deviceId, { counts, at: this.now() });
-      else this.priorities.delete(deviceId);
-      this.notify();
-    })();
-    const pending = { grant, result };
-    this.pendingPriorities.set(deviceId, pending);
-    try {
-      await result;
-    } finally {
-      if (this.pendingPriorities.get(deviceId) === pending) this.pendingPriorities.delete(deviceId);
+  private cancelPending(deviceId: string): void {
+    for (const pending of [this.pending, this.pendingPriorities]) {
+      pending.get(deviceId)?.cancel();
+      pending.delete(deviceId);
     }
   }
 
-  async refresh(deviceId: string): Promise<void> {
+  private removeReading(deviceId: string): void {
+    const reading = this.readings.get(deviceId);
+    if (reading) clearTimeout(reading.expiry);
+    this.readings.delete(deviceId);
+  }
+
+  private removePriorities(deviceId: string): void {
+    const reading = this.priorities.get(deviceId);
+    if (reading) clearTimeout(reading.expiry);
+    this.priorities.delete(deviceId);
+  }
+
+  private boundedRead<T>(
+    deviceId: string,
+    pendingReads: Map<string, PendingRead>,
+    read: () => Promise<T>,
+    publish: (value: T, started: number) => void,
+    remove: () => void,
+  ): Promise<void> {
     const grant = this.grants.get(deviceId);
-    if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session) return;
-    const existing = this.pending.get(deviceId);
+    if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session)
+      return Promise.resolve();
+    const existing = pendingReads.get(deviceId);
     if (existing?.grant === grant) return existing.result;
-    const read = (async () => {
-      const report = await readPrivateResources(this.work, deviceId);
-      if (
-        this.grants.get(deviceId) !== grant ||
-        this.work.workSession(deviceId)?.generation !== grant.session
-      )
-        return;
-      this.readings.set(deviceId, { report, at: this.now() });
-      this.notify();
-    })();
-    const pending = { grant, result: read };
-    this.pending.set(deviceId, pending);
-    try {
-      await read;
-    } finally {
-      if (this.pending.get(deviceId) === pending) this.pending.delete(deviceId);
-    }
+    const started = this.now();
+    const current = () =>
+      this.grants.get(deviceId) === grant &&
+      this.work.workSession(deviceId)?.generation === grant.session;
+    let finish: () => void = () => {};
+    const result = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      if (current()) {
+        remove();
+        this.authorityVersion++;
+        this.notify();
+      }
+      finish();
+    }, RESOURCE_READ_TIMEOUT_MS);
+    timeout.unref();
+    const pending = {
+      grant,
+      result,
+      cancel: () => {
+        timedOut = true;
+        clearTimeout(timeout);
+        finish();
+      },
+    };
+    pendingReads.set(deviceId, pending);
+    void read()
+      .then((value) => {
+        if (timedOut || !current()) return;
+        const elapsed = this.now() - started;
+        if (elapsed < 0 || elapsed >= RESOURCE_READ_TIMEOUT_MS) remove();
+        else publish(value, started);
+        this.authorityVersion++;
+        this.notify();
+      })
+      .catch(() => {
+        if (!timedOut && current()) {
+          remove();
+          this.authorityVersion++;
+          this.notify();
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (pendingReads.get(deviceId) === pending) pendingReads.delete(deviceId);
+        finish();
+      });
+    return result;
+  }
+
+  refreshPriorities(deviceId: string): Promise<void> {
+    return this.boundedRead(
+      deviceId,
+      this.pendingPriorities,
+      () => readPrivateResourcePriorities(this.work, deviceId),
+      (counts, at) => {
+        this.removePriorities(deviceId);
+        if (!counts) return;
+        const expiry = setTimeout(
+          () => {
+            this.priorities.delete(deviceId);
+            this.authorityVersion++;
+            this.notify();
+          },
+          Math.max(0, RESOURCE_MAX_AGE_MS - (this.now() - at)),
+        );
+        expiry.unref();
+        this.priorities.set(deviceId, { counts, at, expiry });
+      },
+      () => this.removePriorities(deviceId),
+    );
+  }
+
+  refresh(deviceId: string): Promise<void> {
+    return this.boundedRead(
+      deviceId,
+      this.pending,
+      () => readPrivateResources(this.work, deviceId),
+      (report, at) => {
+        this.removeReading(deviceId);
+        const expiry = setTimeout(
+          () => {
+            this.readings.delete(deviceId);
+            this.authorityVersion++;
+            this.notify();
+          },
+          Math.max(0, RESOURCE_MAX_AGE_MS - (this.now() - at)),
+        );
+        expiry.unref();
+        this.readings.set(deviceId, { report, at, expiry });
+      },
+      () => this.removeReading(deviceId),
+    );
   }
 
   dispose(): void {
@@ -222,10 +311,12 @@ export class PrivateResourceReports {
     this.identities.invalidate("");
     for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);
     this.grants.clear();
+    for (const id of new Set([...this.pending.keys(), ...this.pendingPriorities.keys()]))
+      this.cancelPending(id);
     this.identityRuns.clear();
     this.homeIdentityRun = undefined;
-    this.readings.clear();
-    this.priorities.clear();
+    for (const id of this.readings.keys()) this.removeReading(id);
+    for (const id of this.priorities.keys()) this.removePriorities(id);
     this.pendingPriorities.clear();
     this.pending.clear();
     this.listeners.clear();

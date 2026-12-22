@@ -1,0 +1,94 @@
+import { PRIVATE_RESOURCE_ORDER, PRIVATE_RESOURCE_PRIORITIES_ORDER } from "@shared/resources";
+import { afterEach, expect, it, vi } from "vitest";
+import { PrivateResourceReports } from "./privateResourceReports";
+
+const sampled = {
+  status: "sampled",
+  sampleMs: 250,
+  logicalCpus: 8,
+  idleFraction: 0.625,
+  memoryTotalBytes: 16 * 1024 ** 3,
+  memoryUsedBytes: 6 * 1024 ** 3,
+} as const;
+const counts = [2, 1, 0, 0] as const;
+const session = {
+  generation: Symbol("work-session"),
+  changes: ["private-resource-reporting", "private-resource-priorities"],
+};
+
+afterEach(() => vi.useRealTimers());
+
+it("SCR-50 ages private measurements from request start and expires priorities independently", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(100_000);
+  let deliver: (value: unknown) => void = () => {};
+  const held = new Promise<unknown>((resolve) => {
+    deliver = resolve;
+  });
+  const ask = vi.fn((_id: string, channel: string) =>
+    channel === PRIVATE_RESOURCE_ORDER ? held : Promise.resolve(counts),
+  );
+  const work = {
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask,
+  } as unknown as ConstructorParameters<typeof PrivateResourceReports>[0];
+  const reports = new PrivateResourceReports(work);
+  const changed = vi.fn();
+  reports.subscribe(changed);
+  reports.heard("work", true, "permission-1");
+  try {
+    const measurement = reports.refresh("work");
+    await vi.advanceTimersByTimeAsync(4_000);
+    deliver(sampled);
+    await measurement;
+    await reports.refreshPriorities("work");
+    expect(reports.view()[0]).toMatchObject({ report: sampled, priorities: counts });
+    changed.mockClear();
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(reports.view()[0]).toMatchObject({
+      report: { status: "unavailable" },
+      priorities: counts,
+    });
+    expect(changed).toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(reports.view()[0]).not.toHaveProperty("priorities");
+    expect(ask).toHaveBeenCalledWith(
+      "work",
+      PRIVATE_RESOURCE_PRIORITIES_ORDER,
+      [],
+      expect.anything(),
+    );
+  } finally {
+    reports.dispose();
+  }
+});
+
+it("SCR-50 times out an unanswered work read without starting another or accepting its late answer", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(100_000);
+  let deliver: (value: unknown) => void = () => {};
+  const held = new Promise<unknown>((resolve) => {
+    deliver = resolve;
+  });
+  const ask = vi.fn(() => held);
+  const work = {
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask,
+  } as unknown as ConstructorParameters<typeof PrivateResourceReports>[0];
+  const reports = new PrivateResourceReports(work);
+  reports.heard("work", true, "permission-1");
+  try {
+    const first = reports.refresh("work");
+    await vi.advanceTimersByTimeAsync(5_000);
+    await first;
+    await reports.refresh("work");
+    expect(ask).toHaveBeenCalledTimes(1);
+    deliver(sampled);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reports.get("work")).toEqual({ status: "unavailable" });
+  } finally {
+    reports.dispose();
+  }
+});
