@@ -29,10 +29,11 @@ it("SCR-50 does not sample for connected local or paired views without permissio
   const paired = (changes: string[]) => connectClient(grant, { changes });
   for (const connect of [local, paired]) {
     const older = await connect([]);
+    const before = samples;
     expect(await older.invoke("inf:devices:home-resource", [])).toEqual({
       reading: { status: "unknown", reason: "unavailable" },
     });
-    expect(samples).toBe(0);
+    expect(samples).toBe(before);
     await older.close();
     const current = await connect(["home-resource-permission"]);
     expect(await current.invoke("inf:devices:home-resource", [])).toEqual({ reading });
