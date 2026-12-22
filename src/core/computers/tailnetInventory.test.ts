@@ -68,7 +68,11 @@ it("SCR-50 refreshes the selected network every five minutes only while consent 
     now += 7_000;
     return { devices };
   });
-  const inventory = new TailnetInventory(access, () => now);
+  const inventory = new TailnetInventory(
+    access,
+    () => now,
+    () => now,
+  );
   const stop = keepInventoryFresh(inventory, access, (every, run) => {
     period = every;
     tick = run;
@@ -120,7 +124,11 @@ it("SCR-50 keeps inventory scoped, distinguishes unknown connectivity, backs off
   let now = 1_734_379_200_000;
   const source = fixture();
   source.read.mockResolvedValue({ kind: "success", selection: alpha, devices });
-  const inventory = new TailnetInventory(source.access, () => now);
+  const inventory = new TailnetInventory(
+    source.access,
+    () => now,
+    () => now,
+  );
   await inventory.refresh();
   expect(source.read).not.toHaveBeenCalled();
   source.notify(alpha);
@@ -154,11 +162,16 @@ it("SCR-50 keeps inventory scoped, distinguishes unknown connectivity, backs off
   inventory.dispose();
 });
 
-it("SCR-50 treats an inventory dated in the future as stale and retries without bypassing backoff", async () => {
+it("SCR-50 treats a future-dated inventory as stale without shortening its retry delay", async () => {
   let now = 1_734_379_200_000;
+  let elapsed = 0;
   const source = fixture();
   source.read.mockResolvedValue({ kind: "success", selection: alpha, devices });
-  const inventory = new TailnetInventory(source.access, () => now);
+  const inventory = new TailnetInventory(
+    source.access,
+    () => now,
+    () => elapsed,
+  );
   source.notify(alpha);
   await inventory.refresh();
   expect(inventory.state()).toMatchObject({ status: "current", total: 3 });
@@ -166,13 +179,70 @@ it("SCR-50 treats an inventory dated in the future as stale and retries without 
   expect(inventory.state()).toMatchObject({ status: "stale", total: 3 });
   source.read.mockResolvedValueOnce({ kind: "error", reason: "read-failed" });
   await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(1);
+  elapsed += 300_000;
+  await inventory.refresh();
   expect(source.read).toHaveBeenCalledTimes(2);
   await inventory.refresh();
   expect(source.read).toHaveBeenCalledTimes(2);
-  now += 300_000;
+  elapsed += 300_000;
   await inventory.refresh();
   expect(source.read).toHaveBeenCalledTimes(3);
   expect(inventory.state()).toMatchObject({ status: "current", lastSuccess: now });
+  inventory.dispose();
+});
+
+it("SCR-50 keeps the inventory cadence and failure delay across repeated clock corrections", async () => {
+  let wall = 1_734_379_200_000;
+  let elapsed = 0;
+  const source = fixture();
+  source.read.mockResolvedValue({ kind: "success", selection: alpha, devices });
+  const inventory = new TailnetInventory(
+    source.access,
+    () => wall,
+    () => elapsed,
+  );
+  source.notify(alpha);
+  await inventory.refresh();
+  wall -= 1;
+  elapsed += 1_000;
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(1);
+  elapsed = 300_000;
+  source.read.mockResolvedValueOnce({ kind: "error", reason: "read-failed" });
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(2);
+  wall -= 1;
+  elapsed += 1;
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(2);
+  wall -= 1;
+  elapsed += 299_998;
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(2);
+  elapsed += 1;
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(3);
+  inventory.dispose();
+});
+
+it("SCR-50 does not restart a failed inventory read after another backward clock step", async () => {
+  let wall = 1_734_379_200_000;
+  let elapsed = 0;
+  const source = fixture();
+  source.read.mockResolvedValue({ kind: "error", reason: "read-failed" });
+  const inventory = new TailnetInventory(
+    source.access,
+    () => wall,
+    () => elapsed,
+  );
+  source.notify(alpha);
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(1);
+  wall -= 1;
+  elapsed += 1;
+  await inventory.refresh();
+  expect(source.read).toHaveBeenCalledTimes(1);
   inventory.dispose();
 });
 
@@ -181,7 +251,11 @@ it("SCR-50 marks inventory current only within the five-minute nonnegative age w
   let now = start;
   const source = fixture();
   source.read.mockResolvedValue({ kind: "success", selection: alpha, devices });
-  const inventory = new TailnetInventory(source.access, () => now);
+  const inventory = new TailnetInventory(
+    source.access,
+    () => now,
+    () => now,
+  );
   source.notify(alpha);
   await inventory.refresh();
   const mismatches: number[] = [];
@@ -313,7 +387,11 @@ it("SCR-50 never exposes any provider failure code in inventory display state", 
 it("SCR-50 removes retained counts when the service makes inventory unavailable", async () => {
   let now = 1_734_379_200_000;
   const source = fixture();
-  const inventory = new TailnetInventory(source.access, () => now);
+  const inventory = new TailnetInventory(
+    source.access,
+    () => now,
+    () => now,
+  );
   source.notify(alpha);
   source.read.mockResolvedValueOnce({ kind: "success", selection: alpha, devices });
   await inventory.refresh();
