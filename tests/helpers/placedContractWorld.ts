@@ -179,6 +179,13 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     if (actor?.kind !== "device" || !isWorkInvokeChannel(channel))
       throw new Error(`Rejected ${channel}`);
     const [request] = parseInvokeRequest(channel, rawArgs);
+    // A computer's resource-reporting permission, acknowledged once its work session is attached,
+    // as the real home's dispatcher does; an unacknowledged notice makes the helper reconnect.
+    if (channel === "inf:work:resource-reporting") {
+      if (!devices.workSession(actor.deviceId))
+        throw new Error("The work session is not attached yet.");
+      return { ok: true };
+    }
     return placed.answer(actor.deviceId, channel, request);
   }) as CoreDispatch;
   const port = await claimedPort();

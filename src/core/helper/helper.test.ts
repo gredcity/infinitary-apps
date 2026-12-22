@@ -74,6 +74,9 @@ const standIn = (async (channel) => {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: [...HOME_CAPABILITIES],
     };
+  // The real home acknowledges a computer's resource-reporting permission (src/core/dispatcher.ts);
+  // a refused one makes the helper reconnect, which these tests count as dials.
+  if (channel === "inf:work:resource-reporting") return { ok: true };
   throw new Error(`Rejected ${channel}`);
 }) as CoreDispatch;
 
