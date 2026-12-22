@@ -351,6 +351,8 @@
   "devicesSourceTooOld": "{device} đang chạy phiên bản Infinitary quá cũ để biên dịch mã của máy tính này.",
   "devicesSourceTooOldNext": "Hãy cài đặt bản phát hành Infinitary mới nhất ở đó, sau đó chọn Khớp lại.",
   "devicesSourceWentBack": "{device} đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.",
+  "devicesSshForwardFailed": "Không thể chuyển tiếp kết nối của Infinitary qua {address}.",
+  "devicesSshForwardRetrying": "Máy tính này thử lại khi thức dậy và sau mỗi vài phút.",
   "devicesTakesNoWork": "{device} không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.",
   "devicesTerminalControlOnly": "Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên {here}, và không nhận công việc.",
   "devicesTerminalJoinedControlOnly": "Đã tham gia. {here} không nhận công việc cho {home}.",

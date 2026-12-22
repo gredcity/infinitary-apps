@@ -363,6 +363,8 @@
   "devicesSourceTooOld": "{device} tiene un Infinitary demasiado antiguo para compilar el código de este ordenador.",
   "devicesSourceTooOldNext": "Instala allí la versión más reciente de Infinitary y vuelve a elegir Igualar.",
   "devicesSourceWentBack": "{device} volvió a la copia que usaba antes, porque su compilación del código de este ordenador no llegó a tiempo a este ordenador.",
+  "devicesSshForwardFailed": "No se pudo reenviar la conexión de Infinitary a través de {address}.",
+  "devicesSshForwardRetrying": "Este ordenador vuelve a intentarlo al activarse y cada pocos minutos.",
   "devicesTakesNoWork": "{device} no acepta trabajo. Activa Puede aceptar trabajo para él en Configuración → Dispositivos.",
   "devicesTerminalControlOnly": "Puede controlar a tu primer oficial desde Infinitary abierto en {here} y no acepta trabajo.",
   "devicesTerminalJoinedControlOnly": "Se unió. {here} no acepta trabajo para {home}.",

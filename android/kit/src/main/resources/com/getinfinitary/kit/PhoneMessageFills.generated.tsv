@@ -1866,6 +1866,8 @@ devicesSourceSeenLine	device
 devicesSourceTooOld	device	
 devicesSourceTooOldNext		
 devicesSourceWentBack	device	
+devicesSshForwardFailed	address	
+devicesSshForwardRetrying		
 devicesTakesNoWork	device	
 devicesTerminalControlOnly	here	
 devicesTerminalJoinedControlOnly	here,home	

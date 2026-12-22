@@ -2170,6 +2170,8 @@
     <string name="devicesSourceTooOld">%1$s a un Infinitary trop ancien pour compiler le code de cet ordinateur.</string>
     <string name="devicesSourceTooOldNext">Installez la dernière version d’Infinitary là-bas, puis choisissez à nouveau Aligner.</string>
     <string name="devicesSourceWentBack">%1$s est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.</string>
+    <string name="devicesSshForwardFailed">Impossible de transférer la connexion d’Infinitary via %1$s.</string>
+    <string name="devicesSshForwardRetrying">Cet ordinateur réessaie à son réveil et toutes les quelques minutes.</string>
     <string name="devicesTakesNoWork">%1$s ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.</string>
     <string name="devicesTerminalControlOnly">Il peut contrôler votre second depuis Infinitary ouvert sur %1$s, et ne prend aucun travail.</string>
     <string name="devicesTerminalJoinedControlOnly">Rejoint. %1$s ne prend aucun travail pour %2$s.</string>

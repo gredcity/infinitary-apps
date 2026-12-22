@@ -1792,6 +1792,8 @@
 "devicesSourceTooOld" = "%1$@ の Infinitary は古すぎて、このコンピュータのコードをビルドできません。";
 "devicesSourceTooOldNext" = "そちらに最新の Infinitary リリースをインストールしてから、もう一度「合わせる」を選んでください。";
 "devicesSourceWentBack" = "%1$@ は以前のコピーに戻りました。このコンピュータのコードからのビルドが時間内にこのコンピュータに届かなかったためです。";
+"devicesSshForwardFailed" = "Infinitaryの接続を%1$@経由で転送できませんでした。";
+"devicesSshForwardRetrying" = "このコンピュータはスリープ解除時と数分ごとに再試行します。";
 "devicesTakesNoWork" = "%1$@ は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。";
 "devicesTerminalControlOnly" = "%1$@ で開いた Infinitary から一等航海士を操作でき、作業は引き受けません。";
 "devicesTerminalJoinedControlOnly" = "参加しました。%1$@ は %2$@ の作業を引き受けません。";

@@ -1792,6 +1792,8 @@
 "devicesSourceTooOld" = "%1$@ hat ein zu altes Infinitary, um den Code dieses Computers zu bauen.";
 "devicesSourceTooOldNext" = "Installiere dort das neueste Infinitary-Release und wähle dann erneut Angleichen.";
 "devicesSourceWentBack" = "%1$@ ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.";
+"devicesSshForwardFailed" = "Die Verbindung von Infinitary über %1$@ konnte nicht weitergeleitet werden.";
+"devicesSshForwardRetrying" = "Dieser Computer versucht es beim Aufwachen und alle paar Minuten erneut.";
 "devicesTakesNoWork" = "%1$@ übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.";
 "devicesTerminalControlOnly" = "Er kann deinen ersten Offizier über das auf %1$@ geöffnete Infinitary steuern und übernimmt keine Arbeit.";
 "devicesTerminalJoinedControlOnly" = "Beigetreten. %1$@ übernimmt keine Arbeit für %2$@.";

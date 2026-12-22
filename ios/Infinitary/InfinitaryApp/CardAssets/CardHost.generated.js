@@ -64735,6 +64735,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} went back to the copy it ran before, because its build of this computer's code did not reach this computer in time.`;
   }
+  function devicesSshForwardFailed(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تمرير اتصال Infinitary عبر ${address}.`;
+      case "de":
+        return `Die Verbindung von Infinitary über ${address} konnte nicht weitergeleitet werden.`;
+      case "es":
+        return `No se pudo reenviar la conexión de Infinitary a través de ${address}.`;
+      case "fr":
+        return `Impossible de transférer la connexion d’Infinitary via ${address}.`;
+      case "ja":
+        return `Infinitaryの接続を${address}経由で転送できませんでした。`;
+      case "ko":
+        return `Infinitary 연결을 ${address}을 통해 전달하지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível encaminhar a conexão do Infinitary por ${address}.`;
+      case "ru":
+        return `Не удалось перенаправить соединение Infinitary через ${address}.`;
+      case "vi":
+        return `Không thể chuyển tiếp kết nối của Infinitary qua ${address}.`;
+      case "zh-Hans":
+        return `无法通过 ${address} 转发 Infinitary 的连接。`;
+      case "zh-Hant":
+        return `無法透過 ${address} 轉發 Infinitary 的連線。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ƒöŕŵáŕð Îñƒîñîţáŕý'š çöññéçţîöñ ţĥŕöûĝĥ ${address}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not forward Infinitary's connection through ‬${address}‮.‬`;
+    }
+    return `Could not forward Infinitary's connection through ${address}.`;
+  }
+  function devicesSshForwardRetrying() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعيد هذا الكمبيوتر المحاولة عند الاستيقاظ وكل بضع دقائق.`;
+      case "de":
+        return `Dieser Computer versucht es beim Aufwachen und alle paar Minuten erneut.`;
+      case "es":
+        return `Este ordenador vuelve a intentarlo al activarse y cada pocos minutos.`;
+      case "fr":
+        return `Cet ordinateur réessaie à son réveil et toutes les quelques minutes.`;
+      case "ja":
+        return `このコンピュータはスリープ解除時と数分ごとに再試行します。`;
+      case "ko":
+        return `이 컴퓨터는 깨어날 때와 몇 분마다 다시 시도합니다.`;
+      case "pt-BR":
+        return `Este computador tenta novamente ao despertar e a cada poucos minutos.`;
+      case "ru":
+        return `Этот компьютер повторит попытку после пробуждения и через каждые несколько минут.`;
+      case "vi":
+        return `Máy tính này thử lại khi thức dậy và sau mỗi vài phút.`;
+      case "zh-Hans":
+        return `此电脑会在唤醒时和每隔几分钟重试。`;
+      case "zh-Hant":
+        return `此電腦會在喚醒時和每隔幾分鐘重試。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ţŕîéš áĝáîñ ŵĥéñ îţ ŵáķéš áñð éṽéŕý ƒéŵ ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer tries again when it wakes and every few minutes.‬`;
+    }
+    return `This computer tries again when it wakes and every few minutes.`;
+  }
   function devicesTakesNoWork(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -219130,6 +219193,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesSourceTooOld,
     devicesSourceTooOldNext,
     devicesSourceWentBack,
+    devicesSshForwardFailed,
+    devicesSshForwardRetrying,
     devicesTakesNoWork,
     devicesTerminalControlOnly,
     devicesTerminalJoinedControlOnly,
@@ -225391,6 +225456,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesSourceTooOld": ["device"],
     "devicesSourceTooOldNext": [],
     "devicesSourceWentBack": ["device"],
+    "devicesSshForwardFailed": ["address"],
+    "devicesSshForwardRetrying": [],
     "devicesTakesNoWork": ["device"],
     "devicesTerminalControlOnly": ["here"],
     "devicesTerminalJoinedControlOnly": ["here", "home"],

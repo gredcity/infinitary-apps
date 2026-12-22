@@ -1872,6 +1872,8 @@ object PhoneMessages {
     fun `devicesSourceTooOld`(`device`: String): String = PhoneWords.format("devicesSourceTooOld", listOf(`device`))
     fun `devicesSourceTooOldNext`(): String = PhoneWords.format("devicesSourceTooOldNext", listOf())
     fun `devicesSourceWentBack`(`device`: String): String = PhoneWords.format("devicesSourceWentBack", listOf(`device`))
+    fun `devicesSshForwardFailed`(`address`: String): String = PhoneWords.format("devicesSshForwardFailed", listOf(`address`))
+    fun `devicesSshForwardRetrying`(): String = PhoneWords.format("devicesSshForwardRetrying", listOf())
     fun `devicesTakesNoWork`(`device`: String): String = PhoneWords.format("devicesTakesNoWork", listOf(`device`))
     fun `devicesTerminalControlOnly`(`here`: String): String = PhoneWords.format("devicesTerminalControlOnly", listOf(`here`))
     fun `devicesTerminalJoinedControlOnly`(`here`: String, `home`: String): String = PhoneWords.format("devicesTerminalJoinedControlOnly", listOf(`here`, `home`))

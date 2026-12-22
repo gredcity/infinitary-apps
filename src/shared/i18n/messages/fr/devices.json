@@ -363,6 +363,8 @@
   "devicesSourceTooOld": "{device} a un Infinitary trop ancien pour compiler le code de cet ordinateur.",
   "devicesSourceTooOldNext": "Installez la dernière version d’Infinitary là-bas, puis choisissez à nouveau Aligner.",
   "devicesSourceWentBack": "{device} est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.",
+  "devicesSshForwardFailed": "Impossible de transférer la connexion d’Infinitary via {address}.",
+  "devicesSshForwardRetrying": "Cet ordinateur réessaie à son réveil et toutes les quelques minutes.",
   "devicesTakesNoWork": "{device} ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.",
   "devicesTerminalControlOnly": "Il peut contrôler votre second depuis Infinitary ouvert sur {here}, et ne prend aucun travail.",
   "devicesTerminalJoinedControlOnly": "Rejoint. {here} ne prend aucun travail pour {home}.",

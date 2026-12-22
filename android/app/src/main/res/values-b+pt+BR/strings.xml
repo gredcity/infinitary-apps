@@ -2170,6 +2170,8 @@
     <string name="devicesSourceTooOld">%1$s tem um Infinitary antigo demais para fazer o build do código deste computador.</string>
     <string name="devicesSourceTooOldNext">Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.</string>
     <string name="devicesSourceWentBack">%1$s voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.</string>
+    <string name="devicesSshForwardFailed">Não foi possível encaminhar a conexão do Infinitary por %1$s.</string>
+    <string name="devicesSshForwardRetrying">Este computador tenta novamente ao despertar e a cada poucos minutos.</string>
     <string name="devicesTakesNoWork">%1$s não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.</string>
     <string name="devicesTerminalControlOnly">Ele pode controlar seu imediato pelo Infinitary aberto em %1$s e não aceita trabalho.</string>
     <string name="devicesTerminalJoinedControlOnly">Entrou. %1$s não aceita trabalho para %2$s.</string>
