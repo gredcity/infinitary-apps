@@ -8,7 +8,7 @@ import {
   RESOURCE_DEMAND_RENEW_MS,
   RESOURCE_MAX_AGE_MS,
 } from "@shared/resources";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { SectionLabel } from "./settingRows";
 import { TailnetInventoryPanel } from "./TailnetInventoryPanel";
@@ -40,9 +40,13 @@ export function DeviceResources({
   const [homeResource, setHomeResource] = useState<HomeResource>();
   const [homePermission, setHomePermission] = useState<{ available: boolean; enabled: boolean }>();
   const [permissionRefresh, setPermissionRefresh] = useState(0);
+  const homeEpoch = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a completed local permission change must reread both authority sources.
   useEffect(() => {
     let current = true;
+    const epoch = homeEpoch.current;
+    const isCurrent = () => current && homeEpoch.current === epoch;
+    setHomeResource(undefined);
     let generation = 0;
     let permissionEpoch = 0;
     let allowed = false;
@@ -53,13 +57,13 @@ export function DeviceResources({
       setHomeResource(undefined);
     };
     const read = () => {
-      if (!allowed) return;
+      if (!isCurrent() || !allowed) return;
       const requested = ++generation;
       const started = Date.now();
       void window.infinitary.devices
         .homeResource()
         .then((value) => {
-          if (!current || generation !== requested) return;
+          if (!isCurrent() || generation !== requested) return;
           const elapsed = Date.now() - started;
           const age = value.reading.status === "fresh" ? value.reading.ageMs : 0;
           const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
@@ -75,23 +79,24 @@ export function DeviceResources({
           }, remaining);
         })
         .catch(() => {
-          if (current && generation === requested) clearHomeResource();
+          if (isCurrent() && generation === requested) clearHomeResource();
         });
     };
     const readPermission = () => {
+      if (!isCurrent()) return;
       const requested = ++permissionEpoch;
       void window.infinitary.homeResourcePermission
         .status()
         .then((value) => {
-          if (current && permissionEpoch === requested) setHomePermission(value);
+          if (isCurrent() && permissionEpoch === requested) setHomePermission(value);
         })
         .catch(() => {
-          if (current && permissionEpoch === requested) setHomePermission(undefined);
+          if (isCurrent() && permissionEpoch === requested) setHomePermission(undefined);
         });
       void window.infinitary.devices
         .homeResourcePermission()
         .then((enabled) => {
-          if (!current || permissionEpoch !== requested) return;
+          if (!isCurrent() || permissionEpoch !== requested) return;
           allowed = enabled;
           if (enabled) read();
           else {
@@ -100,13 +105,14 @@ export function DeviceResources({
           }
         })
         .catch(() => {
-          if (current && permissionEpoch === requested) {
+          if (isCurrent() && permissionEpoch === requested) {
             allowed = false;
             clearHomeResource();
           }
         });
     };
     const offPermission = window.infinitary.devices.onHomeResourcePermission((enabled) => {
+      if (!isCurrent()) return;
       permissionEpoch++;
       generation++;
       allowed = enabled;
@@ -115,6 +121,7 @@ export function DeviceResources({
       readPermission();
     });
     const offFirstMates = window.infinitary.devices.onFirstMates(() => {
+      if (!isCurrent()) return;
       generation++;
       allowed = false;
       clearHomeResource();
@@ -208,6 +215,8 @@ export function DeviceResources({
           <Button
             variant="secondary"
             onClick={() => {
+              homeEpoch.current++;
+              setHomeResource(undefined);
               void window.infinitary.homeResourcePermission
                 .set(!homePermission.enabled)
                 .catch(() => false)
