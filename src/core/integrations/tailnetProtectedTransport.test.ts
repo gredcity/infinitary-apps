@@ -977,7 +977,11 @@ describe("the approved dedicated Tailscale inventory client", () => {
       copy,
     );
     const provider = createTailnetProvider(transport, () => now, store);
-    const inventory = new TailnetInventory(provider.inventory, () => now, () => now);
+    const inventory = new TailnetInventory(
+      provider.inventory,
+      () => now,
+      () => now,
+    );
     const selectedWhileSaved: boolean[] = [];
     const stopSelection = provider.inventory.subscribe((selection) => {
       if (selection) selectedWhileSaved.push(store.read()?.enabled === true);
