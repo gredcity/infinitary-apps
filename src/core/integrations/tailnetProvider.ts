@@ -76,8 +76,11 @@ export function createTailnetProvider(
     return true;
   };
   const removeRecord = async (record: TailnetClientRecord | null): Promise<boolean> => {
-    if (record?.cleanupRef && !(await transport.forgetReference(record.cleanupRef))) return false;
-    if (record && !(await transport.forgetReference(record.keyRef))) return false;
+    const loaded = transport.reference();
+    const references = new Set([record?.cleanupRef, record?.keyRef]);
+    for (const ref of references) {
+      if (ref && ref !== loaded && !(await transport.forgetReference(ref))) return false;
+    }
     if (!(await transport.removeClient())) return false;
     try {
       store.remove();

@@ -182,6 +182,62 @@ describe("an app service's hidden keeps", () => {
     expect(store.read()).toBeUndefined();
     expect(await valueAt(dir, custody, ref)).toBeUndefined();
   });
+  it("SCR-50 removes a loaded inventory client once despite unrelated damaged custody", async () => {
+    const { app, dir, custody } = await services();
+    const ref = await app.keepHidden({
+      label: "Inventory client",
+      value: Buffer.from(FIRST),
+      consumer: "tailscale-inventory-client",
+    });
+    if (!ref) throw new Error("The synthetic inventory key was not saved");
+    const home = await openSecretHome(dir, custody);
+    if (typeof home === "string") throw new Error(home);
+    const values = join(home.dir, "values");
+    const before = await readdir(values);
+    await app.keepHidden({
+      label: "Unrelated account",
+      value: Buffer.from(SECOND),
+      consumer: "web-search",
+    });
+    const added = (await readdir(values)).filter((file) => !before.includes(file));
+    if (added.length !== 1 || !added[0]) throw new Error("The unrelated entry is missing");
+    await writeFile(join(values, added[0]), "invalid record");
+    const store = new TailnetClientStore(scratchDir("tailnet-remove-"));
+    store.write({
+      version: 1,
+      stage: "ready",
+      clientId: "synthetic-client",
+      keyRef: ref,
+      apiTailnetId: null,
+      enabled: false,
+    });
+    const keys: IntegrationKeys = {
+      shown: () => true,
+      reference: (label) => app.reference(label),
+      keepHidden: (input) => app.keepHidden(input),
+      programKeys: () => app.programKeys(),
+      forgetHidden: (key, owner) => app.forgetHidden(key, owner),
+      forgetProgramKey: (key) => app.forgetProgramKey(key),
+      registerBroker: () => {},
+      use: async () => ({ state: "unavailable" }),
+    };
+    const transport = new TailnetProtectedTransport(
+      keys,
+      async () => {
+        throw new Error("Unexpected request");
+      },
+      { label: "Synthetic", operation: "Synthetic", result: "Synthetic", reason: "Synthetic" },
+    );
+    expect(transport.restoreClient("synthetic-client", ref)).toBe(true);
+    const provider = createTailnetProvider(transport, () => 0, store);
+    expect(await provider.remove()).toBe(true);
+    expect(provider.status()).toEqual({ configured: false, enabled: false });
+    expect(store.read()).toBeUndefined();
+    expect(transport.reference()).toBeNull();
+    expect(await valueAt(dir, custody, ref)).toBeUndefined();
+    expect(await readdir(values)).toEqual(added);
+  });
+
   it("SCR-50 retries cleanup after synthetic custody is locked", async () => {
     const { app, dir, custody } = await services();
     const ref = await app.keepHidden({
