@@ -1003,6 +1003,7 @@ describe("the approved dedicated Tailscale inventory client", () => {
       expect(lists).toBe(2);
       expect(inventory.state()).toEqual({
         status: "current",
+        namespace: "T1234CNTRL",
         total: 1,
         online: 1,
         unknown: 0,
