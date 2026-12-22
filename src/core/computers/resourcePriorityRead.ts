@@ -1,4 +1,6 @@
-import { loadPriority, loadSnapshotSchema } from "@shared/load";
+import { loadSnapshotSchema } from "@shared/load";
+import { runPriorityCounts } from "@shared/resourceDashboard";
+import type { PrivateResourcePriorities } from "@shared/resources";
 import type { ResourceReporting } from "./resourceReporting";
 
 type Session = { current(): boolean; guard?(check: () => boolean): void };
@@ -8,7 +10,7 @@ export function readResourcePriorities(
   reporting: Pick<ResourceReporting, "state">,
   session: Session,
   read: () => unknown,
-): [number, number, number, number] | null {
+): PrivateResourcePriorities | null {
   const before = reporting.state();
   if (!before.enabled || !session.current()) return null;
   const current = () => {
@@ -19,12 +21,7 @@ export function readResourcePriorities(
   try {
     const parsed = loadSnapshotSchema.safeParse(read());
     if (!parsed.success || !current()) return null;
-    const counts: [number, number, number, number] = [0, 0, 0, 0];
-    for (const run of parsed.data.runs) {
-      const priority = loadPriority(run.priority);
-      counts[priority] = (counts[priority] ?? 0) + 1;
-    }
-    return counts;
+    return runPriorityCounts(parsed.data.runs);
   } catch {
     return null;
   }

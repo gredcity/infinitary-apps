@@ -1,5 +1,5 @@
 import { loadPriority } from "./load";
-import type { ComputerResourcesView } from "./resources";
+import type { ComputerResourcesView, PrivateResourcePriorities } from "./resources";
 
 type ComputerResource = ComputerResourcesView["computers"][number];
 
@@ -25,8 +25,15 @@ export function resourceDashboardReading(computer: ComputerResource) {
 
 export function resourceDashboardPriorities(load: ComputerResource["load"]) {
   if (load?.status !== "fresh") return undefined;
-  const counts = { running: [0, 0, 0, 0], waiting: [0, 0, 0, 0] };
-  for (const run of load.runs) {
+  return runPriorityCounts(load.runs);
+}
+
+/** Declared runs counted by state and priority; the home and a work computer count the same way. */
+export function runPriorityCounts(
+  runs: readonly { state: "running" | "waiting"; priority?: number }[],
+): PrivateResourcePriorities {
+  const counts: PrivateResourcePriorities = { running: [0, 0, 0, 0], waiting: [0, 0, 0, 0] };
+  for (const run of runs) {
     const values = counts[run.state];
     const priority = loadPriority(run.priority);
     values[priority] = (values[priority] ?? 0) + 1;

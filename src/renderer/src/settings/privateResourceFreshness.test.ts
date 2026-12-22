@@ -25,7 +25,7 @@ it("SCR-50 withholds each private fact at the ten-second boundary, including tim
         memoryTotalBytes: 16_000_000_000,
       },
       reportAgeMs: 0,
-      priorities: [1, 0, 0, 1],
+      priorities: { running: [1, 0, 0, 0], waiting: [0, 0, 0, 1] },
       prioritiesAgeMs: 0,
     },
   ];

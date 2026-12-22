@@ -276,7 +276,10 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
       enabled: true,
       reportAgeMs: 0,
       prioritiesAgeMs: 0,
-      priorities: [1, 0, 0, 1] as [number, number, number, number],
+      priorities: {
+        running: [1, 0, 0, 0] as [number, number, number, number],
+        waiting: [0, 0, 0, 1] as [number, number, number, number],
+      },
       report: {
         status: "sampled" as const,
         sampleMs: 250,
@@ -299,7 +302,12 @@ test("SCR-50 removes a work computer's reading as soon as reporting is withdrawn
       />,
     );
     await expect.poll(() => mount.textContent).toContain("37.5% CPU");
-    expect(mount.textContent).toContain("Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 1");
+    expect(mount.textContent).toContain(
+      "Running · Priority: Urgent: 1 · High: 0 · Normal: 0 · Low: 0",
+    );
+    expect(mount.textContent).toContain(
+      "Waiting · Priority: Urgent: 0 · High: 0 · Normal: 0 · Low: 1",
+    );
     const withdrawn = [
       { deviceId: "workstation", enabled: false, report: { status: "unavailable" as const } },
     ];
@@ -327,7 +335,10 @@ test("SCR-50 expires work priorities and capacity while the next read stalls", a
           physicalGroup: 1,
           reportAgeMs: 6_000,
           prioritiesAgeMs: 8_500,
-          priorities: [1, 0, 0, 1] as [number, number, number, number],
+          priorities: {
+            running: [1, 0, 0, 0] as [number, number, number, number],
+            waiting: [0, 0, 0, 1] as [number, number, number, number],
+          },
           report: {
             status: "sampled" as const,
             sampleMs: 250,

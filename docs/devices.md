@@ -2132,6 +2132,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Home resource reporting is separately enabled from the home computer's own window, including when the home runs in a separate background process; it starts off on each core restart and covers its measurement, declared holds and physical-system grouping.
   Withdrawing it tells compatible views to clear the reading and invalidates an in-flight reading or identity; older views without the permission-change contract receive no private home reading.
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
+  Like the home's, a work computer's priority counts keep running holds and waiting holds apart, each counted as urgent, high, normal and low.
   A work session acknowledges its permission only after the home applies it; failed notices close that session and repeated failures back off, while an incompatible work link stays connected without reporting.
   Private home and work readings use separate aggregate samplers without process, disk or file-change-service collection and do not drive scheduling observations.
   On Windows their memory probe skips the process table and omits the WSL working-set detail; the public sampler keeps its existing accounting.

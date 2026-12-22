@@ -11,7 +11,7 @@ const sampled = {
   memoryTotalBytes: 16 * 1024 ** 3,
   memoryUsedBytes: 6 * 1024 ** 3,
 } as const;
-const counts = [2, 1, 0, 0] as const;
+const counts = { running: [2, 0, 0, 0], waiting: [0, 1, 0, 0] };
 const session = {
   generation: Symbol("work-session"),
   changes: ["private-resource-reporting", "private-resource-priorities"],

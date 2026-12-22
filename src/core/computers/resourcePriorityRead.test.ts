@@ -4,7 +4,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { readResourcePriorities } from "./resourcePriorityRead";
 import { ResourceReporting } from "./resourceReporting";
 
-it("SCR-50 counts declared run priorities only for the current reporting grant and session", () => {
+it("SCR-50 counts running and waiting run priorities apart, only for the current reporting grant and session", () => {
   const reporting = new ResourceReporting(
     join(scratchDir("priority-read-"), "permission.json"),
     () => ({
@@ -43,7 +43,10 @@ it("SCR-50 counts declared run priorities only for the current reporting grant a
   ];
   expect(readResourcePriorities(reporting, session, () => ({ runs }))).toBeNull();
   reporting.set(true);
-  expect(readResourcePriorities(reporting, session, () => ({ runs }))).toEqual([1, 0, 0, 1]);
+  expect(readResourcePriorities(reporting, session, () => ({ runs }))).toEqual({
+    running: [1, 0, 0, 0],
+    waiting: [0, 0, 0, 1],
+  });
   current = false;
   expect(guard?.()).toBe(false);
   expect(readResourcePriorities(reporting, session, () => ({ runs }))).toBeNull();

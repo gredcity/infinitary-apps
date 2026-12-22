@@ -88,7 +88,10 @@ it("SCR-50 clears private work priority counts on withdrawal and rejects an old 
       [grant.deviceId, PRIVATE_RESOURCE_PRIORITIES_ORDER, [], { binding: session?.generation }],
     ]);
     expect(receivedOrders).toEqual([{ channel: PRIVATE_RESOURCE_PRIORITIES_ORDER, args: [] }]);
-    expect(reports.view()[0]?.priorities).toEqual([1, 0, 0, 1]);
+    expect(reports.view()[0]?.priorities).toEqual({
+      running: [1, 0, 0, 0],
+      waiting: [0, 0, 0, 1],
+    });
     hold = true;
     const pending = reports.refreshPriorities(grant.deviceId);
     await receipt;

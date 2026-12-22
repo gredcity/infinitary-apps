@@ -258,6 +258,8 @@ export function DeviceResources({
     ]
       .map((label, priority) => `${label}: ${formatNumber(counts[priority] ?? 0)}`)
       .join(" · ");
+  const stateLabel = (state: "running" | "waiting") =>
+    state === "running" ? m.crewSummaryRunning() : m.cardLastPartWaiting();
   const homeName = computers.find((computer) => computer.id === "")?.name;
   const localReading = homeResource
     ? resourceDashboardReading({ computerId: null, label: "", ...homeResource })
@@ -349,8 +351,8 @@ export function DeviceResources({
         (["running", "waiting"] as const).map((state) => (
           <p key={state}>
             {homeName ? `${homeName} · ` : null}
-            {state === "running" ? m.crewSummaryRunning() : m.cardLastPartWaiting()} ·{" "}
-            {m.uiTaskFactsPriority()}: {priorities(localReading.priorities?.[state] ?? [])}
+            {stateLabel(state)} · {m.uiTaskFactsPriority()}:{" "}
+            {priorities(localReading.priorities?.[state] ?? [])}
           </p>
         ))}
       <TailnetInventoryPanel />
@@ -400,11 +402,13 @@ export function DeviceResources({
                                 total: amount(report.memoryTotalBytes / 1_000_000_000),
                               })
                           : m.resourceDashboardUnavailable()}
-                    {privateReport?.priorities && (
-                      <div>
-                        {m.uiTaskFactsPriority()}: {priorities(privateReport.priorities)}
-                      </div>
-                    )}
+                    {privateReport?.priorities &&
+                      (["running", "waiting"] as const).map((state) => (
+                        <div key={state}>
+                          {stateLabel(state)} · {m.uiTaskFactsPriority()}:{" "}
+                          {priorities(privateReport.priorities?.[state] ?? [])}
+                        </div>
+                      ))}
                   </li>
                 );
               })}

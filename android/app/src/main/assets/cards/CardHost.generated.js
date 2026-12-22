@@ -248839,16 +248839,19 @@ ${startersHtml()}`;
       memoryUsedBytes: bytes.optional()
     }).strict()
   ]);
-  const privateResourcePrioritiesSchema = tuple([
-    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-  ]);
+  const priorityCount = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const priorityCountsSchema = tuple([priorityCount, priorityCount, priorityCount, priorityCount]);
+  const privateResourcePrioritiesSchema = strictObject({
+    running: priorityCountsSchema,
+    waiting: priorityCountsSchema
+  });
   array(
     strictObject({
       deviceId: string().min(1).max(128),
       report: privateResourceReportSchema,
+      reportAgeMs: number().nonnegative().optional(),
+      prioritiesAgeMs: number().nonnegative().optional(),
+      authorityRevision: number().int().nonnegative().optional(),
       enabled: boolean().optional(),
       physicalGroup: number().int().positive().optional(),
       sameAsHome: boolean().optional(),

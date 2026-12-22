@@ -33,12 +33,15 @@ export const privateResourceReportSchema = z.discriminatedUnion("status", [
     })
     .strict(),
 ]);
-export const privateResourcePrioritiesSchema = z.tuple([
-  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-  z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-]);
+const priorityCount = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+/** Urgent, high, normal and low counts, in that order. */
+const priorityCountsSchema = z.tuple([priorityCount, priorityCount, priorityCount, priorityCount]);
+/** A work computer's declared runs counted by priority, running holds apart from waiting ones. */
+export const privateResourcePrioritiesSchema = z.strictObject({
+  running: priorityCountsSchema,
+  waiting: priorityCountsSchema,
+});
+export type PrivateResourcePriorities = z.infer<typeof privateResourcePrioritiesSchema>;
 export const privateResourceReportsSchema = z.array(
   z.strictObject({
     deviceId: z.string().min(1).max(128),
