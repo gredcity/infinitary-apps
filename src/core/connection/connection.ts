@@ -46,10 +46,8 @@ import {
 import { type FmEvent, isStreamedEvent } from "@shared/events";
 import { HOME_MOVE_START_HERE, HOME_MOVED_LIVE } from "@shared/homeMove";
 import {
-  CORE_INVOKE_CHANNELS,
   type CoreInvokeChannel,
   invokeContract,
-  isViewInvokeChannel,
   isWorkInvokeChannel,
   PERSON_HERE_CHANNELS,
   PROTOCOL_VERSION,
@@ -67,11 +65,9 @@ import {
 import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
-import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
-import type { CoreActor } from "../dispatcher";
 import type { LoopbackEnds } from "../placed/loopbackCaller";
 import { LocalYesRefusal } from "../policy/localYes";
 import { isLoopback, listenAddresses, listenOn } from "./addresses";
@@ -101,6 +97,26 @@ import {
   withoutFileKinds,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
+import {
+  askerOf,
+  asksLightBoard,
+  CORE_CHANNELS,
+  DeviceOutOfReachError,
+  DRAFTS_CHANNEL,
+  HOME_RESOURCE_PERMISSION,
+  LOCAL_DEVICE,
+  PRIVATE_REPORTING,
+  PRIVATE_RESOURCE_SELECTION,
+  READINGS_CHANNEL,
+  RELOAD_READ_SET,
+  RELOAD_READS,
+  terminalReadsOf,
+  terminalStepPush,
+  WHOLE_LIST_READS,
+} from "./connectionClientPolicy";
+
+export { DeviceOutOfReachError, LOCAL_CLIENT, RELOAD_READS } from "./connectionClientPolicy";
+
 import type { Client, Run } from "./connectionState";
 import type {
   ConnectionOptions,
@@ -134,30 +150,14 @@ import { reposFor } from "./projectFileCompatibility";
 import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
-import {
-  carriesTerminalStep,
-  TERMINAL_STEP,
-  type TerminalStepReads,
-  terminalStepFor,
-} from "./terminalStepCompatibility";
+import { terminalStepFor } from "./terminalStepCompatibility";
 import { webSearchServicesFor } from "./webSearchServicesCompatibility";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
 const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
+const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
 /** A device hears its removal as a frame and closes itself (`removal-notice.md`). */
 const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
-// Older views cannot read Secrets; phones approve uses without opening its Settings page.
-const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
-const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
-const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
-const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
-  "inf:secrets:shown",
-  "inf:secrets:view",
-  "inf:secrets:entry",
-  "inf:secrets:action",
-  "inf:secrets:history",
-]);
-
 /** The name on the local door's own certificate. */
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
@@ -189,150 +189,10 @@ export type {
 } from "./connectionTypes";
 export type { HomeSource } from "./homeSource";
 
-/** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
-const READINGS_CHANNEL = "inf:computers:resources";
-const PRIVATE_REPORTING = contractChange("private-resource-reporting");
-const PRIVATE_RESOURCE_SELECTION = contractChange("private-resource-selection");
-const HOME_RESOURCE_PERMISSION = contractChange("home-resource-permission");
-
-/**
- * The push a card's draft rides (`CARD_DRAFTS_CHANGE`): a window reads every
- * draft again at each welcome, so a change it missed while dropped is never
- * replayed, and a stream of picks and words never pushes a dropped view's
- * place out of the journal.
- */
-const DRAFTS_CHANNEL = "inf:cards:draft";
-
-/**
- * Who a client the local door admitted is (docs/connection.md, "The local
- * door"): no device on the list, never told to pairing, always a view.
- */
-export const LOCAL_CLIENT = "local";
-const LOCAL_DEVICE: PairedDevice = { id: LOCAL_CLIENT, kind: "view" };
-
 /** Each local door connection's two loopback ports, which name the program at its other end. */
 const doorEnds = new WeakMap<object, LoopbackEnds>();
 // i18n-exempt: an error for a program, never shown.
 const CREW_AT_DOOR_UNREAD = "Infinitary could not tell which program asked, so nothing changed.";
-
-/**
- * The computers a window stands in front of, for Run in Terminal
- * (docs/required-actions.md, "A step that runs in your terminal"): the
- * home's own window and a view on the home's Mac stand in front of the home;
- * a paired window, of its own computer. A phone stands in front of none.
- */
-function terminalReadsOf(client: {
-  device: PairedDevice;
-  changes: readonly string[] | undefined;
-  phone?: boolean;
-}): TerminalStepReads {
-  const local = client.device === LOCAL_DEVICE;
-  const here = client.phone
-    ? []
-    : local || client.device.onThisMac
-      ? [TERMINAL_HOME_ID, ...(local ? [] : [client.device.id])]
-      : [client.device.id];
-  return { reads: local || listsChange(client.changes, TERMINAL_STEP), here };
-}
-
-/** A pushed frame with its terminal steps as this window reads them. */
-function terminalStepPush(text: string, reads: TerminalStepReads): string {
-  if (!carriesTerminalStep(text)) return text;
-  const frame = JSON.parse(text);
-  return JSON.stringify({ ...frame, payload: terminalStepFor(frame.payload, reads) });
-}
-
-/**
- * What a connection in each role may ask (docs/devices.md): a view the
- * channels whose reach is `views`, as the captain at another Mac, naming the
- * device so a phone's own usage events go under its own ID; a computer's work
- * the channels whose reach is `work`, as itself, about a conversation it
- * holds for this home (src/shared/work.ts).
- */
-function askerOf(
-  device: PairedDevice,
-  role: DeviceRole,
-  channel: CoreInvokeChannel,
-  changes: readonly string[] | undefined,
-  version: string,
-  phone: boolean,
-): CoreActor | null {
-  if (
-    channel === "inf:secrets:paired-copy" &&
-    (role !== "view" ||
-      device === LOCAL_DEVICE ||
-      phone ||
-      !listsChange(changes, PAIRED_SECRET_COPY))
-  )
-    return null;
-  // A client of the local door asks as the window on this computer always
-  // has: everything but the work requests, as the captain himself.
-  if (role === "view" && device === LOCAL_DEVICE)
-    return isWorkInvokeChannel(channel) ? null : { kind: "captain" };
-  if (
-    role === "view" &&
-    SECRETS_PAGE.has(channel) &&
-    (phone || !listsChange(changes, SECRETS_FROM_A_VIEW))
-  )
-    return null;
-  if (role === "view")
-    return isViewInvokeChannel(channel)
-      ? {
-          kind: "captain",
-          view: device.id,
-          viewVersion: version,
-          ...(changes ? { viewChanges: changes } : {}),
-        }
-      : null;
-  return isWorkInvokeChannel(channel) ? { kind: "device", deviceId: device.id } : null;
-}
-
-/**
- * A request the home could not put to a computer that runs work: it is not
- * connected, takes no work, or its connection went before it answered.
- * Nothing says whether it did the work, so the home asks again under the
- * same order id once it is back (src/shared/work.ts). A caller that knows
- * which computer it was names it (`deviceId`), so a start that lost it
- * waits for that computer (docs/helper.md, "Waiting").
- */
-export class DeviceOutOfReachError extends Error {
-  readonly deviceId: string | undefined;
-  constructor(
-    message = "That computer is out of reach, so nothing was sent.",
-    options: { deviceId?: string; cause?: unknown } = {},
-  ) {
-    super(message, options.cause === undefined ? undefined : { cause: options.cause });
-    this.name = "DeviceOutOfReachError";
-    this.deviceId = options.deviceId;
-  }
-}
-
-const CORE_CHANNELS = new Set<string>(CORE_INVOKE_CHANNELS);
-
-/**
- * What a view reads first on a reload (docs/connection.md, "Catching up"):
- * the card list, Activity, the whole board, the last reply, the conversation's
- * state and the computers in reach. A computer's window reads more besides.
- */
-export const RELOAD_READS = [
-  "inf:cards:list",
-  "inf:feed:recent",
-  "inf:tasks:board",
-  "inf:conversation:last-turn",
-  "inf:conversation:state",
-  "inf:computers:presence",
-] as const satisfies CoreInvokeChannel[];
-const RELOAD_READ_SET: ReadonlySet<string> = new Set(RELOAD_READS);
-
-/** The read of a reload whose answer a whole list's push is, as it would be read now. */
-const WHOLE_LIST_READS: Partial<Record<string, (typeof RELOAD_READS)[number]>> = {
-  "inf:cards": "inf:cards:list",
-  "inf:tasks": "inf:tasks:board",
-};
-
-/** Whether a board read asks for it without its closed rows, as a phone's reload does (`tasks.board` in src/shared/reads.ts). */
-const asksLightBoard = (args: unknown): boolean =>
-  Array.isArray(args) && (args[0] as { closed?: unknown } | null)?.closed === false;
 
 /**
  * The home's side of the connection (docs/connection.md): the core's
