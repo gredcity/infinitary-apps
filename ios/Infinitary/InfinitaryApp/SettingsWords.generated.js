@@ -22441,7 +22441,37 @@ ${events}` : prompt;
   const RESOURCE_MAX_AGE_MS = 1e4;
   const DISK_ORDER = "inf:computer:disk";
   const RESOURCE_ORDER = "inf:computer:resources";
+  const PRIVATE_RESOURCE_ORDER = "inf:computer:private-resources";
+  const PRIVATE_RESOURCE_IDENTITY_ORDER = "inf:computer:private-resource-identity";
+  const PRIVATE_RESOURCE_PRIORITIES_ORDER = "inf:computer:private-resource-priorities";
   const bytes = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const privateResourceReportSchema = discriminatedUnion("status", [
+    object({ status: literal("unavailable") }).strict(),
+    object({
+      status: literal("sampled"),
+      sampleMs: number().min(RESOURCE_SAMPLE_MS).max(RESOURCE_MAX_SAMPLE_MS),
+      logicalCpus: number().int().positive().max(65536),
+      idleFraction: number().min(0).max(1),
+      memoryTotalBytes: bytes.positive(),
+      memoryUsedBytes: bytes.optional()
+    }).strict()
+  ]);
+  const privateResourcePrioritiesSchema = tuple([
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+  ]);
+  array(
+    strictObject({
+      deviceId: string().min(1).max(128),
+      report: privateResourceReportSchema,
+      enabled: boolean().optional(),
+      physicalGroup: number().int().positive().optional(),
+      sameAsHome: boolean().optional(),
+      priorities: privateResourcePrioritiesSchema.optional()
+    })
+  );
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);
   const resourceMemorySchema = object({
     totalBytes: bytes.positive(),
@@ -22566,6 +22596,23 @@ ${events}` : prompt;
       ])
     })
   ]);
+  const homeResourceReadingSchema = discriminatedUnion("status", [
+    computerResourceReadingSchema.options[0].extend({
+      observation: sampledResourceObservationSchema.pick({
+        epoch: true,
+        sequence: true,
+        status: true,
+        sampleMs: true,
+        cpu: true,
+        memory: true
+      }).extend({ memory: resourceMemorySchema.omit({ wslMachine: true }) })
+    }),
+    computerResourceReadingSchema.options[1]
+  ]);
+  object({
+    reading: homeResourceReadingSchema,
+    load: computerLoadReadingSchema.optional()
+  });
   object({
     computers: array(
       object({
@@ -22593,6 +22640,17 @@ ${events}` : prompt;
     },
     [FSEVENTSD_AUTO_OFF_ORDER]: {
       request: tuple([])
+    },
+    [PRIVATE_RESOURCE_ORDER]: {
+      request: tuple([])
+    },
+    [PRIVATE_RESOURCE_PRIORITIES_ORDER]: {
+      request: tuple([]),
+      response: privateResourcePrioritiesSchema.nullable()
+    },
+    [PRIVATE_RESOURCE_IDENTITY_ORDER]: {
+      request: tuple([]),
+      response: string().regex(/^[a-f0-9]{64}$/).nullable()
     },
     [RESOURCE_ORDER]: {
       // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).

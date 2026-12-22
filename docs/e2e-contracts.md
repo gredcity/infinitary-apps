@@ -4,7 +4,8 @@ The isolated desktop host binds `HostCapabilities.keychain` to `absentKeychain` 
 No journey can discover the real Claude item through service-only fallback, whatever its `USER`; `electronKeychain.test.ts` exercises both lookup forms and refuses any attempted child launch.
 Native Keychain proof instead names a disposable store explicitly in `claudeKeychainAccess.integration.test.ts`.
 
-The browser and Electron launchers set `INFINITARY_RESOURCE_IDENTITY_FIXTURE=none`, so the resource identity path does not read the runner's physical-system identity. An isolated scenario can supply a synthetic 64-character identity instead; packaged apps ignore this stand-in.
+The browser and Electron launchers set `INFINITARY_RESOURCE_IDENTITY_FIXTURE=none`, so the resource identity path does not read the runner's physical-system identity.
+An isolated scenario can supply a synthetic 64-character identity instead; packaged apps ignore this stand-in.
 
 ## Truthful fixtures
 

@@ -595,7 +595,8 @@ A replacement under an existing reference checks its owner, program marker and e
 `prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when the adapter declares `signIn` and every secret it names is a hidden, non-program entry whose sealed owner matches the adapter's ID.
 The journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
 A sign-in adapter naming even one hidden sign-in with another or unknown owner gets `unavailable` before any decision, read permission or delivery.
-An earlier integration entry with no owner remains readable as metadata but cannot authorize a sign-in. After a refused renewal, Google and MCP check complete protected metadata and distinguish an unverified saved entry from locked or unreadable Secrets; they offer the appropriate setup or sign-in again without claiming the old entry.
+An earlier integration entry with no owner remains readable as metadata but cannot authorize a sign-in.
+After a refused renewal, Google and MCP check complete protected metadata and distinguish an unverified saved entry from locked or unreadable Secrets; they offer the appropriate setup or sign-in again without claiming the old entry.
 A Google client file kept again gets a fresh owned reference even when its client ID is unchanged.
 A new MCP connection keeps fresh sign-in references; signing in again can reuse its app secret, so an ownerless app secret requires removing and setting up that connection again.
 The ownerless entries remain in Secrets rather than being claimed or forgotten by either service.

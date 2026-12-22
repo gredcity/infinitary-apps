@@ -76741,6 +76741,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open Google Cloud`;
   }
+  function integrationsGoogleSavedClientUnverified() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر التحقق من عميل Google المحفوظ. أعد إعداد العميل وسجّل الدخول مجددًا في الإعدادات ← عمليات التكامل.`;
+      case "de":
+        return `Der gespeicherte Google-Client kann nicht überprüft werden. Richten Sie den Client ein und melden Sie sich unter Einstellungen → Integrationen erneut an.`;
+      case "es":
+        return `No se puede verificar el cliente de Google guardado. Configura el cliente e inicia sesión de nuevo en Ajustes → Integraciones.`;
+      case "fr":
+        return `Le client Google enregistré ne peut pas être vérifié. Configurez le client et reconnectez-vous dans Réglages → Intégrations.`;
+      case "ja":
+        return `保存された Google クライアントを確認できません。設定 → 連携でクライアントを設定し、再度サインインしてください。`;
+      case "ko":
+        return `저장된 Google 클라이언트를 확인할 수 없습니다. 설정 → 연동에서 클라이언트를 설정하고 다시 로그인하세요.`;
+      case "pt-BR":
+        return `Não foi possível verificar o cliente do Google salvo. Configure o cliente e entre novamente em Ajustes → Integrações.`;
+      case "ru":
+        return `Не удалось проверить сохранённый клиент Google. Настройте клиент и войдите снова в Настройки → Интеграции.`;
+      case "vi":
+        return `Không thể xác minh ứng dụng khách Google đã lưu. Hãy thiết lập ứng dụng khách và đăng nhập lại trong Cài đặt → Tích hợp.`;
+      case "zh-Hans":
+        return `无法验证已保存的 Google 客户端。请在设置 → 集成中设置客户端并重新登录。`;
+      case "zh-Hant":
+        return `無法驗證已儲存的 Google 用戶端。請在設定 → 整合中設定用戶端並重新登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé’š šáṽéð çļîéñţ çáññöţ ƀé ṽéŕîƒîéð. Šéţ ûþ ţĥé çļîéñţ áñð šîĝñ îñ áĝáîñ îñ Šéţţîñĝš → Îñţéĝŕáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google’s saved client cannot be verified. Set up the client and sign in again in Settings → Integrations.‬`;
+    }
+    return `Google’s saved client cannot be verified. Set up the client and sign in again in Settings → Integrations.`;
+  }
+  function integrationsGoogleSavedSignInUnverified() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر التحقق من تسجيل الدخول المحفوظ في Google. سجّل الدخول مجددًا في الإعدادات ← عمليات التكامل.`;
+      case "de":
+        return `Die gespeicherte Google-Anmeldung kann nicht überprüft werden. Melden Sie sich unter Einstellungen → Integrationen erneut an.`;
+      case "es":
+        return `No se puede verificar el inicio de sesión de Google guardado. Inicia sesión de nuevo en Ajustes → Integraciones.`;
+      case "fr":
+        return `La connexion Google enregistrée ne peut pas être vérifiée. Reconnectez-vous dans Réglages → Intégrations.`;
+      case "ja":
+        return `保存された Google のサインインを確認できません。設定 → 連携で再度サインインしてください。`;
+      case "ko":
+        return `저장된 Google 로그인을 확인할 수 없습니다. 설정 → 연동에서 다시 로그인하세요.`;
+      case "pt-BR":
+        return `Não foi possível verificar o acesso do Google salvo. Entre novamente em Ajustes → Integrações.`;
+      case "ru":
+        return `Не удалось проверить сохранённый вход в Google. Войдите снова в Настройки → Интеграции.`;
+      case "vi":
+        return `Không thể xác minh đăng nhập Google đã lưu. Hãy đăng nhập lại trong Cài đặt → Tích hợp.`;
+      case "zh-Hans":
+        return `无法验证已保存的 Google 登录信息。请在设置 → 集成中重新登录。`;
+      case "zh-Hant":
+        return `無法驗證已儲存的 Google 登入資訊。請在設定 → 整合中重新登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé’š šáṽéð šîĝñ-îñ çáññöţ ƀé ṽéŕîƒîéð. Šîĝñ îñ áĝáîñ îñ Šéţţîñĝš → Îñţéĝŕáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google’s saved sign-in cannot be verified. Sign in again in Settings → Integrations.‬`;
+    }
+    return `Google’s saved sign-in cannot be verified. Sign in again in Settings → Integrations.`;
+  }
   function integrationsGoogleServiceCalendar() {
     switch (currentLanguage()) {
       case "ar":
@@ -79606,6 +79668,102 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮What it runs can be at most ‬${max}‮ characters long.‬`;
     }
     return `What it runs can be at most ${max} characters long.`;
+  }
+  function integrationsMcpSavedAppUnverified(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر التحقق من تطبيق تسجيل الدخول المحفوظ لـ ${name}. أزل الاتصال وأعد إعداده في الإعدادات ← عمليات التكامل.`;
+      case "de":
+        return `Die gespeicherte Anmelde-App von ${name} kann nicht überprüft werden. Entfernen Sie die Verbindung und richten Sie sie unter Einstellungen → Integrationen erneut ein.`;
+      case "es":
+        return `No se puede verificar la aplicación de inicio de sesión guardada de ${name}. Elimina la conexión y configúrala de nuevo en Ajustes → Integraciones.`;
+      case "fr":
+        return `L’application de connexion enregistrée de ${name} ne peut pas être vérifiée. Supprimez la connexion et configurez-la à nouveau dans Réglages → Intégrations.`;
+      case "ja":
+        return `${name} の保存されたサインインアプリを確認できません。設定 → 連携で接続を削除し、再設定してください。`;
+      case "ko":
+        return `${name}의 저장된 로그인 앱을 확인할 수 없습니다. 설정 → 연동에서 연결을 삭제하고 다시 설정하세요.`;
+      case "pt-BR":
+        return `Não foi possível verificar o aplicativo de acesso salvo de ${name}. Remova e configure a conexão novamente em Ajustes → Integrações.`;
+      case "ru":
+        return `Не удалось проверить сохранённое приложение для входа в ${name}. Удалите соединение и настройте его снова в Настройки → Интеграции.`;
+      case "vi":
+        return `Không thể xác minh ứng dụng đăng nhập đã lưu của ${name}. Hãy xóa và thiết lập lại kết nối trong Cài đặt → Tích hợp.`;
+      case "zh-Hans":
+        return `无法验证 ${name} 已保存的登录应用。请在设置 → 集成中移除并重新设置连接。`;
+      case "zh-Hant":
+        return `無法驗證 ${name} 已儲存的登入應用程式。請在設定 → 整合中移除並重新設定連線。`;
+      case "en-XA":
+        return `[${name}’š šáṽéð šîĝñ-îñ áþþ çáññöţ ƀé ṽéŕîƒîéð. Ŕéɱöṽé áñð šéţ ûþ ţĥé çöññéçţîöñ áĝáîñ îñ Šéţţîñĝš → Îñţéĝŕáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮’s saved sign-in app cannot be verified. Remove and set up the connection again in Settings → Integrations.‬`;
+    }
+    return `${name}’s saved sign-in app cannot be verified. Remove and set up the connection again in Settings → Integrations.`;
+  }
+  function integrationsMcpSavedSignInUnverified(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر التحقق من تسجيل الدخول المحفوظ لـ ${name}. أعد إعداده في الإعدادات ← عمليات التكامل.`;
+      case "de":
+        return `Die gespeicherte Anmeldung von ${name} kann nicht überprüft werden. Richten Sie die Anmeldung unter Einstellungen → Integrationen erneut ein.`;
+      case "es":
+        return `No se puede verificar el inicio de sesión guardado de ${name}. Configúralo de nuevo en Ajustes → Integraciones.`;
+      case "fr":
+        return `La connexion enregistrée de ${name} ne peut pas être vérifiée. Configurez-la à nouveau dans Réglages → Intégrations.`;
+      case "ja":
+        return `${name} の保存されたサインインを確認できません。設定 → 連携でサインインを再設定してください。`;
+      case "ko":
+        return `${name}의 저장된 로그인을 확인할 수 없습니다. 설정 → 연동에서 로그인을 다시 설정하세요.`;
+      case "pt-BR":
+        return `Não foi possível verificar o acesso salvo de ${name}. Configure o acesso novamente em Ajustes → Integrações.`;
+      case "ru":
+        return `Не удалось проверить сохранённый вход в ${name}. Настройте вход снова в Настройки → Интеграции.`;
+      case "vi":
+        return `Không thể xác minh đăng nhập đã lưu của ${name}. Hãy thiết lập lại đăng nhập trong Cài đặt → Tích hợp.`;
+      case "zh-Hans":
+        return `无法验证 ${name} 已保存的登录信息。请在设置 → 集成中重新设置登录。`;
+      case "zh-Hant":
+        return `無法驗證 ${name} 已儲存的登入資訊。請在設定 → 整合中重新設定登入。`;
+      case "en-XA":
+        return `[${name}’š šáṽéð šîĝñ-îñ çáññöţ ƀé ṽéŕîƒîéð. Šéţ ûþ îţš šîĝñ-îñ áĝáîñ îñ Šéţţîñĝš → Îñţéĝŕáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮’s saved sign-in cannot be verified. Set up its sign-in again in Settings → Integrations.‬`;
+    }
+    return `${name}’s saved sign-in cannot be verified. Set up its sign-in again in Settings → Integrations.`;
+  }
+  function integrationsMcpSecretsUnavailable(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${name} تجديد تسجيل الدخول: Secrets مقفل أو لا يمكن فتحه. افتحه في الإعدادات ← Secrets.`;
+      case "de":
+        return `${name} konnte die Anmeldung nicht erneuern: Secrets ist gesperrt oder kann nicht geöffnet werden. Entsperren Sie es unter Einstellungen → Secrets.`;
+      case "es":
+        return `${name} no pudo renovar su inicio de sesión: Secrets está bloqueado o no se puede abrir. Desbloquéalo en Ajustes → Secrets.`;
+      case "fr":
+        return `${name} n’a pas pu renouveler sa connexion : Secrets est verrouillé ou ne peut pas s’ouvrir. Déverrouillez-le dans Réglages → Secrets.`;
+      case "ja":
+        return `${name} のサインインを更新できませんでした。Secrets がロックされているか、開けません。設定 → Secrets でロックを解除してください。`;
+      case "ko":
+        return `${name}의 로그인을 갱신할 수 없습니다. Secrets가 잠겼거나 열 수 없습니다. 설정 → Secrets에서 잠금을 해제하세요.`;
+      case "pt-BR":
+        return `${name} não conseguiu renovar o acesso: o Secrets está bloqueado ou não pode ser aberto. Desbloqueie-o em Ajustes → Secrets.`;
+      case "ru":
+        return `Не удалось обновить вход в ${name}: Secrets заблокирован или не открывается. Разблокируйте его в Настройки → Secrets.`;
+      case "vi":
+        return `${name} không thể gia hạn đăng nhập: Secrets bị khóa hoặc không thể mở. Hãy mở khóa trong Cài đặt → Secrets.`;
+      case "zh-Hans":
+        return `${name} 无法续期登录：Secrets 已锁定或无法打开。请在设置 → Secrets 中解锁。`;
+      case "zh-Hant":
+        return `${name} 無法更新登入：Secrets 已鎖定或無法開啟。請在設定 → Secrets 中解鎖。`;
+      case "en-XA":
+        return `[${name} çöûļð ñöţ ŕéñéŵ îţš šîĝñ-îñ: Šéçŕéţš îš ļöçķéð öŕ çáññöţ öþéñ. Ûñļöçķ îţ îñ Šéţţîñĝš → Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ could not renew its sign-in: Secrets is locked or cannot open. Unlock it in Settings → Secrets.‬`;
+    }
+    return `${name} could not renew its sign-in: Secrets is locked or cannot open. Unlock it in Settings → Secrets.`;
   }
   function integrationsMcpSignInOperation(input2) {
     const name = input2.name;
@@ -107985,6 +108143,664 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing was reset.‬`;
     }
     return `Nothing was reset.`;
+  }
+  function resourceDashboardHolds(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحجوزات المعلنة: ${count}`;
+      case "de":
+        return `Deklarierte Reservierungen: ${count}`;
+      case "es":
+        return `Reservas declaradas: ${count}`;
+      case "fr":
+        return `Réservations déclarées : ${count}`;
+      case "ja":
+        return `申告された予約: ${count}`;
+      case "ko":
+        return `선언된 예약: ${count}`;
+      case "pt-BR":
+        return `Reservas declaradas: ${count}`;
+      case "ru":
+        return `Объявленные резервы: ${count}`;
+      case "vi":
+        return `Khoản giữ đã khai báo: ${count}`;
+      case "zh-Hans":
+        return `声明的预留：${count}`;
+      case "zh-Hant":
+        return `宣告的保留：${count}`;
+      case "en-XA":
+        return `[Ðéçļáŕéð ĥöļðš: ${count} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Declared holds: ‬${count}`;
+    }
+    return `Declared holds: ${count}`;
+  }
+  function resourceDashboardHoldsStale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحجوزات المعلنة غير متاحة أو قديمة`;
+      case "de":
+        return `Deklarierte Reservierungen nicht verfügbar oder veraltet`;
+      case "es":
+        return `Reservas declaradas no disponibles o desactualizadas`;
+      case "fr":
+        return `Réservations déclarées indisponibles ou périmées`;
+      case "ja":
+        return `申告された予約は利用できないか古くなっています`;
+      case "ko":
+        return `선언된 예약을 사용할 수 없거나 오래되었습니다`;
+      case "pt-BR":
+        return `Reservas declaradas indisponíveis ou desatualizadas`;
+      case "ru":
+        return `Объявленные резервы недоступны или устарели`;
+      case "vi":
+        return `Khoản giữ đã khai báo không có sẵn hoặc đã cũ`;
+      case "zh-Hans":
+        return `声明的预留不可用或已过期`;
+      case "zh-Hant":
+        return `宣告的保留無法使用或已過期`;
+      case "en-XA":
+        return `[Ðéçļáŕéð ĥöļðš ûñáṽáîļáƀļé öŕ šţáļé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Declared holds unavailable or stale‬`;
+    }
+    return `Declared holds unavailable or stale`;
+  }
+  function resourceDashboardHomePermission() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير موارد الكمبيوتر الرئيسي`;
+      case "de":
+        return `Ressourcenfreigabe des Heimcomputers`;
+      case "es":
+        return `Informes de recursos del equipo principal`;
+      case "fr":
+        return `Rapport de ressources de l’ordinateur principal`;
+      case "ja":
+        return `ホームコンピューターのリソース報告`;
+      case "ko":
+        return `홈 컴퓨터 리소스 보고`;
+      case "pt-BR":
+        return `Relatórios de recursos do computador principal`;
+      case "ru":
+        return `Отчёты о ресурсах основного компьютера`;
+      case "vi":
+        return `Báo cáo tài nguyên máy tính chính`;
+      case "zh-Hans":
+        return `主电脑资源报告`;
+      case "zh-Hant":
+        return `主電腦資源報告`;
+      case "en-XA":
+        return `[Ĥöɱé ŕéšöûŕçé ŕéþöŕţîñĝ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Home resource reporting‬`;
+    }
+    return `Home resource reporting`;
+  }
+  function resourceDashboardHomePermissionExplanation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة استخدام موارد هذا الكمبيوتر وتجميعه حسب النظام الفعلي مع طرق العرض المتصلة. يُوقف هذا عند إعادة تشغيل التطبيق.`;
+      case "de":
+        return `Ressourcennutzung und Zuordnung zum physischen System dieses Computers mit verbundenen Ansichten teilen. Beim Neustart der App wird dies ausgeschaltet.`;
+      case "es":
+        return `Compartir el uso de recursos y la agrupación por sistema físico de este equipo con las vistas conectadas. Se desactiva al reiniciar la aplicación.`;
+      case "fr":
+        return `Partager l’utilisation des ressources et le regroupement par système physique de cet ordinateur avec les vues connectées. Cette option se désactive au redémarrage de l’application.`;
+      case "ja":
+        return `このコンピューターのリソース使用状況と物理システムのグループ分けを接続中の画面と共有します。アプリの再起動時にオフになります。`;
+      case "ko":
+        return `이 컴퓨터의 리소스 사용량과 물리 시스템 그룹을 연결된 화면과 공유합니다. 앱을 다시 시작하면 꺼집니다.`;
+      case "pt-BR":
+        return `Compartilhe o uso de recursos e o agrupamento por sistema físico deste computador com as visualizações conectadas. Isso é desativado ao reiniciar o aplicativo.`;
+      case "ru":
+        return `Делитесь использованием ресурсов и группировкой по физическому устройству этого компьютера с подключёнными экранами. При перезапуске приложения функция отключается.`;
+      case "vi":
+        return `Chia sẻ mức sử dụng tài nguyên và nhóm theo hệ thống vật lý của máy tính này với các màn hình được kết nối. Tính năng sẽ tắt khi ứng dụng khởi động lại.`;
+      case "zh-Hans":
+        return `与已连接的视图共享此电脑的资源使用情况和物理系统分组。应用重启时会关闭此功能。`;
+      case "zh-Hant":
+        return `與已連線的檢視畫面分享此電腦的資源使用情況和實體系統分組。應用程式重新啟動時會關閉此功能。`;
+      case "en-XA":
+        return `[Šĥáŕé ţĥîš çöɱþûţéŕ’š ŕéšöûŕçé ûšé áñð þĥýšîçáļ-šýšţéɱ ĝŕöûþîñĝ ŵîţĥ çöññéçţéð ṽîéŵš. Ţĥîš ţûŕñš öƒƒ ŵĥéñ ţĥé áþþ ŕéšţáŕţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Share this computer’s resource use and physical-system grouping with connected views. This turns off when the app restarts.‬`;
+    }
+    return `Share this computer’s resource use and physical-system grouping with connected views. This turns off when the app restarts.`;
+  }
+  function resourceDashboardInventoryError() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة قائمة Tailscale.`;
+      case "de":
+        return `Das Tailscale-Inventar konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer el inventario de Tailscale.`;
+      case "fr":
+        return `Impossible de lire l’inventaire Tailscale.`;
+      case "ja":
+        return `Tailscale の一覧を読み取れませんでした。`;
+      case "ko":
+        return `Tailscale 목록을 읽을 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível ler o inventário do Tailscale.`;
+      case "ru":
+        return `Не удалось прочитать список Tailscale.`;
+      case "vi":
+        return `Không thể đọc danh sách Tailscale.`;
+      case "zh-Hans":
+        return `无法读取 Tailscale 清单。`;
+      case "zh-Hant":
+        return `無法讀取 Tailscale 清單。`;
+      case "en-XA":
+        return `[Ţáîļšçáļé îñṽéñţöŕý çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale inventory could not be read.‬`;
+    }
+    return `Tailscale inventory could not be read.`;
+  }
+  function resourceDashboardInventoryStale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة Tailscale غير محدّثة.`;
+      case "de":
+        return `Das Tailscale-Inventar ist nicht mehr aktuell.`;
+      case "es":
+        return `El inventario de Tailscale no está actualizado.`;
+      case "fr":
+        return `L’inventaire Tailscale n’est plus à jour.`;
+      case "ja":
+        return `Tailscale の一覧は最新ではありません。`;
+      case "ko":
+        return `Tailscale 목록이 최신 상태가 아닙니다.`;
+      case "pt-BR":
+        return `O inventário do Tailscale está desatualizado.`;
+      case "ru":
+        return `Список Tailscale устарел.`;
+      case "vi":
+        return `Danh sách Tailscale đã cũ.`;
+      case "zh-Hans":
+        return `Tailscale 清单已过期。`;
+      case "zh-Hant":
+        return `Tailscale 清單已過期。`;
+      case "en-XA":
+        return `[Ţáîļšçáļé îñṽéñţöŕý îš öûţ öƒ ðáţé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale inventory is out of date.‬`;
+    }
+    return `Tailscale inventory is out of date.`;
+  }
+  function resourceDashboardInventoryUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالة بعض اتصالات Tailscale غير معروفة.`;
+      case "de":
+        return `Einige Tailscale-Verbindungszustände sind unbekannt.`;
+      case "es":
+        return `Se desconoce el estado de algunas conexiones de Tailscale.`;
+      case "fr":
+        return `L’état de certaines connexions Tailscale est inconnu.`;
+      case "ja":
+        return `一部の Tailscale 接続状態は不明です。`;
+      case "ko":
+        return `일부 Tailscale 연결 상태를 알 수 없습니다.`;
+      case "pt-BR":
+        return `Alguns estados de conexão do Tailscale são desconhecidos.`;
+      case "ru":
+        return `Состояние некоторых подключений Tailscale неизвестно.`;
+      case "vi":
+        return `Không rõ trạng thái của một số kết nối Tailscale.`;
+      case "zh-Hans":
+        return `部分 Tailscale 连接状态未知。`;
+      case "zh-Hant":
+        return `部分 Tailscale 連線狀態未知。`;
+      case "en-XA":
+        return `[Šöɱé Ţáîļšçáļé çöññéçţîöñ šţáţéš áŕé ûñķñöŵñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Some Tailscale connection states are unknown.‬`;
+    }
+    return `Some Tailscale connection states are unknown.`;
+  }
+  function resourceDashboardKnownCapacity(input2) {
+    const cpu = input2.cpu;
+    const memory = input2.memory;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سعة الأجهزة المعروفة التي ترسل التقارير: ${cpu} معالج منطقي · ${memory} غيغابايت ذاكرة`;
+      case "de":
+        return `Bekannte Kapazität meldender Computer: ${cpu} logische CPUs · ${memory} GB Arbeitsspeicher`;
+      case "es":
+        return `Capacidad conocida de equipos que informan: ${cpu} CPU lógicas · ${memory} GB de memoria`;
+      case "fr":
+        return `Capacité connue des ordinateurs qui transmettent : ${cpu} processeurs logiques · ${memory} Go de mémoire`;
+      case "ja":
+        return `報告中のコンピュータの既知の容量: 論理 CPU ${cpu} 個 · メモリ ${memory} GB`;
+      case "ko":
+        return `보고 중인 컴퓨터의 확인된 용량: 논리 CPU ${cpu}개 · 메모리 ${memory}GB`;
+      case "pt-BR":
+        return `Capacidade conhecida dos computadores que informam: ${cpu} CPUs lógicas · ${memory} GB de memória`;
+      case "ru":
+        return `Известная ёмкость отчитывающихся компьютеров: логических ЦП — ${cpu} · памяти — ${memory} ГБ`;
+      case "vi":
+        return `Dung lượng đã biết của máy tính đang báo cáo: ${cpu} CPU logic · ${memory} GB bộ nhớ`;
+      case "zh-Hans":
+        return `正在报告的电脑的已知容量：${cpu} 个逻辑 CPU · ${memory} GB 内存`;
+      case "zh-Hant":
+        return `正在回報的電腦的已知容量：${cpu} 個邏輯 CPU · ${memory} GB 記憶體`;
+      case "en-XA":
+        return `[Ķñöŵñ ŕéþöŕţîñĝ çáþáçîţý: ${cpu} ļöĝîçáļ ÇÞÛš · ${memory} ĜƁ ɱéɱöŕý ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Known reporting capacity: ‬${cpu}‮ logical CPUs · ‬${memory}‮ GB memory‬`;
+    }
+    return `Known reporting capacity: ${cpu} logical CPUs · ${memory} GB memory`;
+  }
+  function resourceDashboardMeasured(input2) {
+    const cpu = input2.cpu;
+    const memory = input2.memory;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المقاس: المعالج ${cpu}٪ · الذاكرة ${memory} / ${total} غيغابايت`;
+      case "de":
+        return `Gemessen: ${cpu} % CPU · ${memory} / ${total} GB Speicher`;
+      case "es":
+        return `Medido: ${cpu} % de CPU · ${memory} / ${total} GB de memoria`;
+      case "fr":
+        return `Mesuré : ${cpu} % CPU · ${memory} / ${total} Go de mémoire`;
+      case "ja":
+        return `測定値: CPU ${cpu}% · メモリ ${memory} / ${total} GB`;
+      case "ko":
+        return `측정값: CPU ${cpu}% · 메모리 ${memory} / ${total} GB`;
+      case "pt-BR":
+        return `Medido: ${cpu}% de CPU · ${memory} / ${total} GB de memória`;
+      case "ru":
+        return `Измерено: ЦП ${cpu}% · память ${memory} / ${total} ГБ`;
+      case "vi":
+        return `Đo được: ${cpu}% CPU · ${memory} / ${total} GB bộ nhớ`;
+      case "zh-Hans":
+        return `实测：CPU ${cpu}% · 内存 ${memory} / ${total} GB`;
+      case "zh-Hant":
+        return `實測：CPU ${cpu}% · 記憶體 ${memory} / ${total} GB`;
+      case "en-XA":
+        return `[Ṁéášûŕéð: ${cpu}% ÇÞÛ · ${memory} / ${total} ĜƁ ɱéɱöŕý ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Measured: ‬${cpu}‮% CPU · ‬${memory}‮ / ‬${total}‮ GB memory‬`;
+    }
+    return `Measured: ${cpu}% CPU · ${memory} / ${total} GB memory`;
+  }
+  function resourceDashboardMemoryUnknown(input2) {
+    const cpu = input2.cpu;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المقاس: المعالج ${cpu}٪ · الذاكرة غير متاحة`;
+      case "de":
+        return `Gemessen: ${cpu} % CPU · Speicher nicht verfügbar`;
+      case "es":
+        return `Medido: ${cpu} % de CPU · memoria no disponible`;
+      case "fr":
+        return `Mesuré : ${cpu} % CPU · mémoire indisponible`;
+      case "ja":
+        return `測定値: CPU ${cpu}% · メモリを利用できません`;
+      case "ko":
+        return `측정값: CPU ${cpu}% · 메모리를 사용할 수 없음`;
+      case "pt-BR":
+        return `Medido: ${cpu}% de CPU · memória indisponível`;
+      case "ru":
+        return `Измерено: ЦП ${cpu}% · данные памяти недоступны`;
+      case "vi":
+        return `Đo được: ${cpu}% CPU · không có số đo bộ nhớ`;
+      case "zh-Hans":
+        return `实测：CPU ${cpu}% · 内存不可用`;
+      case "zh-Hant":
+        return `實測：CPU ${cpu}% · 記憶體無法使用`;
+      case "en-XA":
+        return `[Ṁéášûŕéð: ${cpu}% ÇÞÛ · ɱéɱöŕý ûñáṽáîļáƀļé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Measured: ‬${cpu}‮% CPU · memory unavailable‬`;
+    }
+    return `Measured: ${cpu}% CPU · memory unavailable`;
+  }
+  function resourceDashboardNoMatches() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد أجهزة كمبيوتر مطابقة.`;
+      case "de":
+        return `Keine passenden Computer.`;
+      case "es":
+        return `No hay computadoras coincidentes.`;
+      case "fr":
+        return `Aucun ordinateur correspondant.`;
+      case "ja":
+        return `一致するコンピュータはありません。`;
+      case "ko":
+        return `일치하는 컴퓨터가 없습니다.`;
+      case "pt-BR":
+        return `Nenhum computador correspondente.`;
+      case "ru":
+        return `Подходящих компьютеров нет.`;
+      case "vi":
+        return `Không có máy tính phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的电脑。`;
+      case "zh-Hant":
+        return `沒有相符的電腦。`;
+      case "en-XA":
+        return `[Ñö ɱáţçĥîñĝ çöɱþûţéŕš. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No matching computers.‬`;
+    }
+    return `No matching computers.`;
+  }
+  function resourceDashboardPartial() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يظهر كمبيوتر نائب القبطان وأجهزة الكمبيوتر المقترنة. تغطية الشبكة والسعة الإجمالية غير مكتملتين.`;
+      case "de":
+        return `Der Computer des ersten Offiziers und gekoppelte Computer werden angezeigt. Netzwerkabdeckung und Gesamtkapazität sind unvollständig.`;
+      case "es":
+        return `Se muestran la computadora del primer oficial y las computadoras vinculadas. La cobertura de red y la capacidad total están incompletas.`;
+      case "fr":
+        return `L’ordinateur du second et les ordinateurs jumelés sont affichés. La couverture réseau et la capacité totale sont incomplètes.`;
+      case "ja":
+        return `一等航海士のコンピュータとペアリング済みのコンピュータを表示しています。ネットワークの範囲と合計容量は不完全です。`;
+      case "ko":
+        return `일등항해사의 컴퓨터와 페어링된 컴퓨터가 표시됩니다. 네트워크 범위와 전체 용량은 불완전합니다.`;
+      case "pt-BR":
+        return `O computador do imediato e os computadores pareados são mostrados. A cobertura da rede e a capacidade total estão incompletas.`;
+      case "ru":
+        return `Показаны компьютер старпома и сопряжённые компьютеры. Охват сети и общая ёмкость неполны.`;
+      case "vi":
+        return `Hiển thị máy tính của thuyền phó và các máy tính đã ghép nối. Phạm vi mạng và tổng dung lượng chưa đầy đủ.`;
+      case "zh-Hans":
+        return `显示大副的电脑和已配对的电脑。网络覆盖范围和总容量不完整。`;
+      case "zh-Hant":
+        return `顯示大副的電腦和已配對的電腦。網路涵蓋範圍和總容量不完整。`;
+      case "en-XA":
+        return `[Ţĥé ƒîŕšţ ɱáţé’š çöɱþûţéŕ áñð þáîŕéð çöɱþûţéŕš áŕé šĥöŵñ. Ñéţŵöŕķ çöṽéŕáĝé áñð çöɱƀîñéð çáþáçîţý áŕé îñçöɱþļéţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.‬`;
+    }
+    return `The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.`;
+  }
+  function resourceDashboardSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابحث عن أجهزة الكمبيوتر`;
+      case "de":
+        return `Computer suchen`;
+      case "es":
+        return `Buscar computadoras`;
+      case "fr":
+        return `Rechercher des ordinateurs`;
+      case "ja":
+        return `コンピュータを検索`;
+      case "ko":
+        return `컴퓨터 검색`;
+      case "pt-BR":
+        return `Buscar computadores`;
+      case "ru":
+        return `Поиск компьютеров`;
+      case "vi":
+        return `Tìm máy tính`;
+      case "zh-Hans":
+        return `搜索电脑`;
+      case "zh-Hant":
+        return `搜尋電腦`;
+      case "en-XA":
+        return `[Šéáŕçĥ çöɱþûţéŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Search computers‬`;
+    }
+    return `Search computers`;
+  }
+  function resourceDashboardTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموارد`;
+      case "de":
+        return `Ressourcen`;
+      case "es":
+        return `Recursos`;
+      case "fr":
+        return `Ressources`;
+      case "ja":
+        return `リソース`;
+      case "ko":
+        return `리소스`;
+      case "pt-BR":
+        return `Recursos`;
+      case "ru":
+        return `Ресурсы`;
+      case "vi":
+        return `Tài nguyên`;
+      case "zh-Hans":
+        return `资源`;
+      case "zh-Hant":
+        return `資源`;
+      case "en-XA":
+        return `[Ŕéšöûŕçéš ~~~]`;
+      case "ar-XB":
+        return `‮Resources‬`;
+    }
+    return `Resources`;
+  }
+  function resourceDashboardUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القراءة غير متاحة`;
+      case "de":
+        return `Messung nicht verfügbar`;
+      case "es":
+        return `Medición no disponible`;
+      case "fr":
+        return `Mesure indisponible`;
+      case "ja":
+        return `測定値を利用できません`;
+      case "ko":
+        return `측정값을 사용할 수 없음`;
+      case "pt-BR":
+        return `Medição indisponível`;
+      case "ru":
+        return `Данные недоступны`;
+      case "vi":
+        return `Không có số đo`;
+      case "zh-Hans":
+        return `读数不可用`;
+      case "zh-Hant":
+        return `讀數無法使用`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ûñáṽáîļáƀļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading unavailable‬`;
+    }
+    return `Reading unavailable`;
+  }
+  function resourceReportingChangeFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تغيير تقارير الموارد.`;
+      case "de":
+        return `Die Freigabe der Ressourcenberichte konnte nicht geändert werden.`;
+      case "es":
+        return `No se pudo cambiar el permiso de informes de recursos.`;
+      case "fr":
+        return `L’autorisation des rapports de ressources n’a pas pu être modifiée.`;
+      case "ja":
+        return `リソース報告を変更できませんでした。`;
+      case "ko":
+        return `리소스 보고를 변경할 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível alterar os relatórios de recursos.`;
+      case "ru":
+        return `Не удалось изменить отчёты о ресурсах.`;
+      case "vi":
+        return `Không thể thay đổi báo cáo tài nguyên.`;
+      case "zh-Hans":
+        return `无法更改资源报告权限。`;
+      case "zh-Hant":
+        return `無法更改資源報告權限。`;
+      case "en-XA":
+        return `[Ŕéšöûŕçé ŕéþöŕţîñĝ çöûļð ñöţ ƀé çĥáñĝéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resource reporting could not be changed.‬`;
+    }
+    return `Resource reporting could not be changed.`;
+  }
+  function resourceReportingCliUsage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `  resources on|off|status  تغيير إذن تقارير موارد هذا الكمبيوتر أو قراءته`;
+      case "de":
+        return `  resources on|off|status  Freigabe der Ressourcenberichte dieses Computers ändern oder lesen`;
+      case "es":
+        return `  resources on|off|status  cambiar o consultar el permiso de informes de recursos de este equipo`;
+      case "fr":
+        return `  resources on|off|status  modifier ou lire l’autorisation des rapports de ressources de cet ordinateur`;
+      case "ja":
+        return `  resources on|off|status  このコンピュータのリソース報告権限を変更または確認`;
+      case "ko":
+        return `  resources on|off|status  이 컴퓨터의 리소스 보고 권한 변경 또는 확인`;
+      case "pt-BR":
+        return `  resources on|off|status  alterar ou consultar a permissão de relatórios de recursos deste computador`;
+      case "ru":
+        return `  resources on|off|status  изменить или проверить разрешение на отчёты о ресурсах этого компьютера`;
+      case "vi":
+        return `  resources on|off|status  thay đổi hoặc xem quyền báo cáo tài nguyên của máy tính này`;
+      case "zh-Hans":
+        return `  resources on|off|status  更改或查看此计算机的资源报告权限`;
+      case "zh-Hant":
+        return `  resources on|off|status  更改或查看此電腦的資源報告權限`;
+      case "en-XA":
+        return `[  ŕéšöûŕçéš öñ|öƒƒ|šţáţûš  çĥáñĝé öŕ ŕéáð ţĥîš çöɱþûţéŕ’š ŕéšöûŕçé ŕéþöŕţîñĝ þéŕɱîššîöñ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮  resources on|off|status  change or read this computer’s resource reporting permission‬`;
+    }
+    return `  resources on|off|status  change or read this computer’s resource reporting permission`;
+  }
+  function resourceReportingNoRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابدأ العمل على هذا الكمبيوتر قبل تغيير إذن الإبلاغ عن الموارد.`;
+      case "de":
+        return `Starte die Arbeit auf diesem Computer, bevor du die Berechtigung zur Ressourcenmeldung änderst.`;
+      case "es":
+        return `Inicia el trabajo en este ordenador antes de cambiar el permiso para informar de los recursos.`;
+      case "fr":
+        return `Démarrez le travail sur cet ordinateur avant de modifier l’autorisation de communiquer les ressources.`;
+      case "ja":
+        return `リソース報告の許可を変更する前に、このコンピュータで作業を開始してください。`;
+      case "ko":
+        return `리소스 보고 권한을 변경하기 전에 이 컴퓨터에서 작업을 시작하세요.`;
+      case "pt-BR":
+        return `Inicie o trabalho neste computador antes de alterar a permissão para informar recursos.`;
+      case "ru":
+        return `Запустите работу на этом компьютере, прежде чем менять разрешение на передачу сведений о ресурсах.`;
+      case "vi":
+        return `Hãy bắt đầu công việc trên máy tính này trước khi thay đổi quyền báo cáo tài nguyên.`;
+      case "zh-Hans":
+        return `请先在此电脑上启动工作，再更改资源报告权限。`;
+      case "zh-Hant":
+        return `請先在此電腦上啟動工作，再變更資源報告權限。`;
+      case "en-XA":
+        return `[Šţáŕţ ŵöŕķ öñ ţĥîš çöɱþûţéŕ ƀéƒöŕé çĥáñĝîñĝ ŕéšöûŕçé ŕéþöŕţîñĝ þéŕɱîššîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start work on this computer before changing resource reporting permission.‬`;
+    }
+    return `Start work on this computer before changing resource reporting permission.`;
+  }
+  function resourceReportingPermissionOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذن الإبلاغ عن الموارد متوقف لهذا الكمبيوتر.`;
+      case "de":
+        return `Die Berechtigung zur Ressourcenmeldung ist für diesen Computer deaktiviert.`;
+      case "es":
+        return `El permiso para informar de los recursos está desactivado en este ordenador.`;
+      case "fr":
+        return `L’autorisation de communiquer les ressources est désactivée pour cet ordinateur.`;
+      case "ja":
+        return `このコンピュータのリソース報告の許可はオフです。`;
+      case "ko":
+        return `이 컴퓨터의 리소스 보고 권한이 꺼져 있습니다.`;
+      case "pt-BR":
+        return `A permissão para informar recursos está desativada neste computador.`;
+      case "ru":
+        return `Разрешение на передачу сведений о ресурсах выключено на этом компьютере.`;
+      case "vi":
+        return `Quyền báo cáo tài nguyên đã tắt trên máy tính này.`;
+      case "zh-Hans":
+        return `此电脑的资源报告权限已关闭。`;
+      case "zh-Hant":
+        return `此電腦的資源報告權限已關閉。`;
+      case "en-XA":
+        return `[Ŕéšöûŕçé ŕéþöŕţîñĝ þéŕɱîššîöñ îš öƒƒ ƒöŕ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resource reporting permission is off for this computer.‬`;
+    }
+    return `Resource reporting permission is off for this computer.`;
+  }
+  function resourceReportingPermissionOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذن الإبلاغ عن الموارد مفعّل لهذا الكمبيوتر.`;
+      case "de":
+        return `Die Berechtigung zur Ressourcenmeldung ist für diesen Computer aktiviert.`;
+      case "es":
+        return `El permiso para informar de los recursos está activado en este ordenador.`;
+      case "fr":
+        return `L’autorisation de communiquer les ressources est activée pour cet ordinateur.`;
+      case "ja":
+        return `このコンピュータのリソース報告の許可はオンです。`;
+      case "ko":
+        return `이 컴퓨터의 리소스 보고 권한이 켜져 있습니다.`;
+      case "pt-BR":
+        return `A permissão para informar recursos está ativada neste computador.`;
+      case "ru":
+        return `Разрешение на передачу сведений о ресурсах включено на этом компьютере.`;
+      case "vi":
+        return `Quyền báo cáo tài nguyên đã bật trên máy tính này.`;
+      case "zh-Hans":
+        return `此电脑的资源报告权限已开启。`;
+      case "zh-Hant":
+        return `此電腦的資源報告權限已開啟。`;
+      case "en-XA":
+        return `[Ŕéšöûŕçé ŕéþöŕţîñĝ þéŕɱîššîöñ îš öñ ƒöŕ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resource reporting permission is on for this computer.‬`;
+    }
+    return `Resource reporting permission is on for this computer.`;
+  }
+  function resourceReportingUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير الموارد غير متاحة على هذا الكمبيوتر.`;
+      case "de":
+        return `Ressourcenberichte sind auf diesem Computer nicht verfügbar.`;
+      case "es":
+        return `Los informes de recursos no están disponibles en este equipo.`;
+      case "fr":
+        return `Les rapports de ressources ne sont pas disponibles sur cet ordinateur.`;
+      case "ja":
+        return `このコンピュータではリソース報告を利用できません。`;
+      case "ko":
+        return `이 컴퓨터에서 리소스 보고를 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `Os relatórios de recursos não estão disponíveis neste computador.`;
+      case "ru":
+        return `Отчёты о ресурсах на этом компьютере недоступны.`;
+      case "vi":
+        return `Báo cáo tài nguyên không khả dụng trên máy tính này.`;
+      case "zh-Hans":
+        return `此计算机无法使用资源报告。`;
+      case "zh-Hant":
+        return `此電腦無法使用資源報告。`;
+      case "en-XA":
+        return `[Ŕéšöûŕçé ŕéþöŕţîñĝ îš ñöţ áṽáîļáƀļé öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resource reporting is not available on this computer.‬`;
+    }
+    return `Resource reporting is not available on this computer.`;
   }
   function restartNotCarriedOn(input2) {
     const reason = input2.reason;
@@ -201296,6 +202112,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open Windows Settings`;
   }
+  function sourceRunCopyKept(input2) {
+    const copy = input2.copy;
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `[مجلد البيانات] حُفظت نسخة من بياناتك قبل التشغيل من المصدر في ${copy}. للعودة، أغلق Infinitary واستعد الملفات إلى ${folder}. لا تتضمن هذه النسخة الأسرار؛ استخدم نسخة استرداد متوافقة للأسرار قبل العودة.`;
+      case "de":
+        return `[Datenordner] Eine Kopie Ihrer Daten vor diesem Start aus dem Quellcode wurde in ${copy} gespeichert. Zum Zurückgehen beenden Sie Infinitary und stellen die Dateien in ${folder} wieder her. Diese Kopie enthält keine Secrets. Verwenden Sie vor dem Zurückgehen eine kompatible Secrets-Wiederherstellungssicherung.`;
+      case "es":
+        return `[carpeta de datos] Se guardó una copia de tus datos antes de esta ejecución desde el código fuente en ${copy}. Para volver atrás, cierra Infinitary y restaura sus archivos en ${folder}. Esta copia no incluye Secretos; usa una copia de recuperación de Secretos compatible antes de volver atrás.`;
+      case "fr":
+        return `[dossier de données] Une copie de vos données avant cette exécution depuis le code source a été enregistrée dans ${copy}. Pour revenir en arrière, quittez Infinitary et restaurez ses fichiers dans ${folder}. Cette copie ne contient pas les Secrets ; utilisez une sauvegarde de récupération des Secrets compatible avant de revenir en arrière.`;
+      case "ja":
+        return `[データフォルダー] ソースからの実行前のデータのコピーを ${copy} に保存しました。元に戻すには、Infinitary を終了し、ファイルを ${folder} に復元してください。このコピーにシークレットは含まれません。元に戻す前に、互換性のあるシークレットの復旧バックアップを使用してください。`;
+      case "ko":
+        return `[데이터 폴더] 소스 실행 전 데이터 사본을 ${copy}에 저장했습니다. 이전 상태로 돌아가려면 Infinitary를 종료하고 파일을 ${folder}에 복원하세요. 이 사본에는 비밀이 포함되지 않습니다. 돌아가기 전에 호환되는 비밀 복구 백업을 사용하세요.`;
+      case "pt-BR":
+        return `[pasta de dados] Uma cópia dos seus dados antes desta execução pelo código-fonte foi salva em ${copy}. Para voltar, feche o Infinitary e restaure os arquivos em ${folder}. Esta cópia não inclui Segredos; use um backup de recuperação de Segredos compatível antes de voltar.`;
+      case "ru":
+        return `[папка данных] Копия данных до запуска из исходного кода сохранена в ${copy}. Чтобы вернуться, закройте Infinitary и восстановите файлы в ${folder}. Эта копия не содержит секреты; перед возвратом используйте совместимую резервную копию секретов.`;
+      case "vi":
+        return `[thư mục dữ liệu] Đã lưu bản sao dữ liệu trước lần chạy từ mã nguồn này tại ${copy}. Để quay lại, hãy thoát Infinitary và khôi phục các tệp vào ${folder}. Bản sao này không chứa Bí mật; hãy dùng bản sao lưu khôi phục Bí mật tương thích trước khi quay lại.`;
+      case "zh-Hans":
+        return `[数据文件夹] 已将从源代码运行前的数据副本保存到 ${copy}。要回退，请退出 Infinitary 并将文件恢复到 ${folder}。此副本不包含密钥；回退前请使用兼容的密钥恢复备份。`;
+      case "zh-Hant":
+        return `[資料夾] 已將從原始碼執行前的資料副本儲存至 ${copy}。若要回復，請結束 Infinitary 並將檔案還原至 ${folder}。此副本不包含密鑰；回復前請使用相容的密鑰復原備份。`;
+      case "en-XA":
+        return `[[ðáţá ƒöļðéŕ] Šáṽéð á çöþý öƒ ýöûŕ ŕéçöŕð ƀéƒöŕé ţĥîš šöûŕçé ŕûñ îñ ${copy}. Ţö ĝö ƀáçķ, ǫûîţ Îñƒîñîţáŕý áñð ŕéšţöŕé îţš ƒîļéš ţö ${folder}. Ţĥîš çöþý ðöéš ñöţ îñçļûðé Šéçŕéţš; ûšé á çöɱþáţîƀļé Šéçŕéţš ŕéçöṽéŕý ƀáçķûþ ƀéƒöŕé ĝöîñĝ ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮[data folder] Saved a copy of your record before this source run in ‬${copy}‮. To go back, quit Infinitary and restore its files to ‬${folder}‮. This copy does not include Secrets; use a compatible Secrets recovery backup before going back.‬`;
+    }
+    return `[data folder] Saved a copy of your record before this source run in ${copy}. To go back, quit Infinitary and restore its files to ${folder}. This copy does not include Secrets; use a compatible Secrets recovery backup before going back.`;
+  }
   function starAskButton() {
     switch (currentLanguage()) {
       case "ar":
@@ -201388,6 +202237,972 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.‬`;
     }
     return `Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.`;
+  }
+  function tailnetClientId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف العميل`;
+      case "de":
+        return `Client-ID`;
+      case "es":
+        return `ID del cliente`;
+      case "fr":
+        return `Identifiant du client`;
+      case "ja":
+        return `クライアント ID`;
+      case "ko":
+        return `클라이언트 ID`;
+      case "pt-BR":
+        return `ID do cliente`;
+      case "ru":
+        return `ID клиента`;
+      case "vi":
+        return `ID ứng dụng`;
+      case "zh-Hans":
+        return `客户端 ID`;
+      case "zh-Hant":
+        return `用戶端 ID`;
+      case "en-XA":
+        return `[Çļîéñţ ÎÐ ~~~]`;
+      case "ar-XB":
+        return `‮Client ID‬`;
+    }
+    return `Client ID`;
+  }
+  function tailnetClientSecret() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سر العميل`;
+      case "de":
+        return `Client-Geheimnis`;
+      case "es":
+        return `Secreto del cliente`;
+      case "fr":
+        return `Secret du client`;
+      case "ja":
+        return `クライアントシークレット`;
+      case "ko":
+        return `클라이언트 비밀`;
+      case "pt-BR":
+        return `Segredo do cliente`;
+      case "ru":
+        return `Секрет клиента`;
+      case "vi":
+        return `Mật mã ứng dụng`;
+      case "zh-Hans":
+        return `客户端密钥`;
+      case "zh-Hant":
+        return `用戶端密鑰`;
+      case "en-XA":
+        return `[Çļîéñţ šéçŕéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Client secret‬`;
+    }
+    return `Client secret`;
+  }
+  function tailnetConfirmConfigure() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظ عميل قائمة Tailscale المخصص.`;
+      case "de":
+        return `Den dedizierten Tailscale-Bestandsclient speichern.`;
+      case "es":
+        return `Guardar el cliente dedicado de inventario de Tailscale.`;
+      case "fr":
+        return `Enregistrer le client dédié à l’inventaire Tailscale.`;
+      case "ja":
+        return `専用の Tailscale インベントリクライアントを保存します。`;
+      case "ko":
+        return `전용 Tailscale 인벤토리 클라이언트를 저장합니다.`;
+      case "pt-BR":
+        return `Salvar o cliente dedicado de inventário do Tailscale.`;
+      case "ru":
+        return `Сохранить отдельный клиент инвентаря Tailscale.`;
+      case "vi":
+        return `Lưu ứng dụng danh sách Tailscale dành riêng.`;
+      case "zh-Hans":
+        return `保存专用 Tailscale 清单客户端。`;
+      case "zh-Hant":
+        return `儲存專用 Tailscale 清單用戶端。`;
+      case "en-XA":
+        return `[Šáṽé ţĥé ðéðîçáţéð Ţáîļšçáļé îñṽéñţöŕý çļîéñţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save the dedicated Tailscale inventory client.‬`;
+    }
+    return `Save the dedicated Tailscale inventory client.`;
+  }
+  function tailnetConfirmDisable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف قائمة Tailscale.`;
+      case "de":
+        return `Den Tailscale-Bestand ausschalten.`;
+      case "es":
+        return `Desactivar el inventario de Tailscale.`;
+      case "fr":
+        return `Désactiver l’inventaire Tailscale.`;
+      case "ja":
+        return `Tailscale インベントリをオフにします。`;
+      case "ko":
+        return `Tailscale 인벤토리를 끕니다.`;
+      case "pt-BR":
+        return `Desativar o inventário do Tailscale.`;
+      case "ru":
+        return `Отключить инвентарь Tailscale.`;
+      case "vi":
+        return `Tắt danh sách Tailscale.`;
+      case "zh-Hans":
+        return `关闭 Tailscale 清单。`;
+      case "zh-Hant":
+        return `關閉 Tailscale 清單。`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ Ţáîļšçáļé îñṽéñţöŕý. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off Tailscale inventory.‬`;
+    }
+    return `Turn off Tailscale inventory.`;
+  }
+  function tailnetConfirmEnable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسمح بقراءة قائمة شبكة Tailscale المحددة فقط.`;
+      case "de":
+        return `Schreibgeschützten Bestand für das ausgewählte Tailscale-Netzwerk erlauben.`;
+      case "es":
+        return `Permitir el inventario de solo lectura de la red Tailscale seleccionada.`;
+      case "fr":
+        return `Autoriser l’inventaire en lecture seule du réseau Tailscale sélectionné.`;
+      case "ja":
+        return `選択した Tailscale ネットワークの読み取り専用インベントリを許可します。`;
+      case "ko":
+        return `선택한 Tailscale 네트워크의 읽기 전용 인벤토리를 허용합니다.`;
+      case "pt-BR":
+        return `Permitir o inventário somente leitura da rede Tailscale selecionada.`;
+      case "ru":
+        return `Разрешить чтение инвентаря выбранной сети Tailscale.`;
+      case "vi":
+        return `Cho phép đọc danh sách của mạng Tailscale đã chọn.`;
+      case "zh-Hans":
+        return `允许只读所选 Tailscale 网络的清单。`;
+      case "zh-Hant":
+        return `允許唯讀所選 Tailscale 網路的清單。`;
+      case "en-XA":
+        return `[Åļļöŵ ŕéáð-öñļý îñṽéñţöŕý ƒöŕ ţĥé šéļéçţéð Ţáîļšçáļé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow read-only inventory for the selected Tailscale network.‬`;
+    }
+    return `Allow read-only inventory for the selected Tailscale network.`;
+  }
+  function tailnetConfirmRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أزل عميل قائمة Tailscale.`;
+      case "de":
+        return `Den Tailscale-Bestandsclient entfernen.`;
+      case "es":
+        return `Eliminar el cliente de inventario de Tailscale.`;
+      case "fr":
+        return `Supprimer le client d’inventaire Tailscale.`;
+      case "ja":
+        return `Tailscale インベントリクライアントを削除します。`;
+      case "ko":
+        return `Tailscale 인벤토리 클라이언트를 제거합니다.`;
+      case "pt-BR":
+        return `Remover o cliente de inventário do Tailscale.`;
+      case "ru":
+        return `Удалить клиент инвентаря Tailscale.`;
+      case "vi":
+        return `Xóa ứng dụng danh sách Tailscale.`;
+      case "zh-Hans":
+        return `移除 Tailscale 清单客户端。`;
+      case "zh-Hant":
+        return `移除 Tailscale 清單用戶端。`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ţĥé Ţáîļšçáļé îñṽéñţöŕý çļîéñţ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove the Tailscale inventory client.‬`;
+    }
+    return `Remove the Tailscale inventory client.`;
+  }
+  function tailnetControlCount(input2) {
+    const count = input2.count;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} من أصل ${total} متصلون بخدمة التحكم في Tailscale`;
+      case "de":
+        return `${count} von ${total} mit der Tailscale-Steuerung verbunden`;
+      case "es":
+        return `${count} de ${total} conectados al control de Tailscale`;
+      case "fr":
+        return `${count} sur ${total} connectés au contrôle Tailscale`;
+      case "ja":
+        return `${total} 台中 ${count} 台が Tailscale コントロールに接続`;
+      case "ko":
+        return `${total}개 중 ${count}개가 Tailscale 제어에 연결됨`;
+      case "pt-BR":
+        return `${count} de ${total} conectados ao controle do Tailscale`;
+      case "ru":
+        return `Подключено к управлению Tailscale: ${count} из ${total}`;
+      case "vi":
+        return `${count} trong ${total} thiết bị được kết nối với bộ điều khiển Tailscale`;
+      case "zh-Hans":
+        return `${total} 台中有 ${count} 台连接到 Tailscale 控制服务`;
+      case "zh-Hant":
+        return `${total} 台中有 ${count} 台連線至 Tailscale 控制服務`;
+      case "en-XA":
+        return `[${count} öƒ ${total} çöññéçţéð ţö Ţáîļšçáļé çöñţŕöļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${count}‮ of ‬${total}‮ connected to Tailscale control‬`;
+    }
+    return `${count} of ${total} connected to Tailscale control`;
+  }
+  function tailnetDedicated() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يملك هذا العميل المخصص devices:core:read فقط`;
+      case "de":
+        return `Dieser dedizierte Client hat nur devices:core:read`;
+      case "es":
+        return `Este cliente dedicado solo tiene devices:core:read`;
+      case "fr":
+        return `Ce client dédié possède uniquement devices:core:read`;
+      case "ja":
+        return `この専用クライアントには devices:core:read のみがあります`;
+      case "ko":
+        return `이 전용 클라이언트에는 devices:core:read만 있습니다`;
+      case "pt-BR":
+        return `Este cliente dedicado tem apenas devices:core:read`;
+      case "ru":
+        return `У этого отдельного клиента только devices:core:read`;
+      case "vi":
+        return `Ứng dụng dành riêng này chỉ có devices:core:read`;
+      case "zh-Hans":
+        return `此专用客户端仅具有 devices:core:read`;
+      case "zh-Hant":
+        return `此專用用戶端僅具有 devices:core:read`;
+      case "en-XA":
+        return `[Ţĥîš ðéðîçáţéð çļîéñţ ĥáš öñļý ðéṽîçéš:çöŕé:ŕéáð ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This dedicated client has only devices:core:read‬`;
+    }
+    return `This dedicated client has only devices:core:read`;
+  }
+  function tailnetDisable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف القائمة`;
+      case "de":
+        return `Bestand ausschalten`;
+      case "es":
+        return `Desactivar inventario`;
+      case "fr":
+        return `Désactiver l’inventaire`;
+      case "ja":
+        return `インベントリをオフにする`;
+      case "ko":
+        return `인벤토리 끄기`;
+      case "pt-BR":
+        return `Desativar inventário`;
+      case "ru":
+        return `Отключить инвентарь`;
+      case "vi":
+        return `Tắt danh sách`;
+      case "zh-Hans":
+        return `关闭清单`;
+      case "zh-Hant":
+        return `關閉清單`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ îñṽéñţöŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off inventory‬`;
+    }
+    return `Turn off inventory`;
+  }
+  function tailnetEnable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل القائمة`;
+      case "de":
+        return `Bestand aktivieren`;
+      case "es":
+        return `Activar inventario`;
+      case "fr":
+        return `Activer l’inventaire`;
+      case "ja":
+        return `インベントリを有効にする`;
+      case "ko":
+        return `인벤토리 사용`;
+      case "pt-BR":
+        return `Ativar inventário`;
+      case "ru":
+        return `Включить инвентарь`;
+      case "vi":
+        return `Bật danh sách`;
+      case "zh-Hans":
+        return `启用清单`;
+      case "zh-Hant":
+        return `啟用清單`;
+      case "en-XA":
+        return `[Éñáƀļé îñṽéñţöŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Enable inventory‬`;
+    }
+    return `Enable inventory`;
+  }
+  function tailnetLastSeen(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر ظهور: ${time2}`;
+      case "de":
+        return `Zuletzt gesehen: ${time2}`;
+      case "es":
+        return `Última vez visto: ${time2}`;
+      case "fr":
+        return `Dernière activité : ${time2}`;
+      case "ja":
+        return `最終確認: ${time2}`;
+      case "ko":
+        return `마지막 확인: ${time2}`;
+      case "pt-BR":
+        return `Visto pela última vez: ${time2}`;
+      case "ru":
+        return `Последний раз замечен: ${time2}`;
+      case "vi":
+        return `Lần cuối được thấy: ${time2}`;
+      case "zh-Hans":
+        return `上次出现：${time2}`;
+      case "zh-Hant":
+        return `上次出現：${time2}`;
+      case "en-XA":
+        return `[Ļášţ šééñ: ${time2} ~~~~]`;
+      case "ar-XB":
+        return `‮Last seen: ‬${time2}`;
+    }
+    return `Last seen: ${time2}`;
+  }
+  function tailnetLastSeenUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وقت آخر ظهور غير متاح`;
+      case "de":
+        return `Zuletzt gesehen nicht verfügbar`;
+      case "es":
+        return `Última conexión no disponible`;
+      case "fr":
+        return `Dernière activité indisponible`;
+      case "ja":
+        return `最終確認は利用できません`;
+      case "ko":
+        return `마지막 확인을 사용할 수 없음`;
+      case "pt-BR":
+        return `Última vez visto indisponível`;
+      case "ru":
+        return `Время последнего появления недоступно`;
+      case "vi":
+        return `Không có thời điểm được thấy gần nhất`;
+      case "zh-Hans":
+        return `上次出现时间不可用`;
+      case "zh-Hant":
+        return `上次出現時間無法取得`;
+      case "en-XA":
+        return `[Ļášţ šééñ ûñáṽáîļáƀļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Last seen unavailable‬`;
+    }
+    return `Last seen unavailable`;
+  }
+  function tailnetLastSuccess(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر قائمة ناجحة: ${time2}`;
+      case "de":
+        return `Letzter erfolgreicher Bestand: ${time2}`;
+      case "es":
+        return `Último inventario correcto: ${time2}`;
+      case "fr":
+        return `Dernier inventaire réussi : ${time2}`;
+      case "ja":
+        return `最後に成功したインベントリ: ${time2}`;
+      case "ko":
+        return `마지막 성공 인벤토리: ${time2}`;
+      case "pt-BR":
+        return `Último inventário bem-sucedido: ${time2}`;
+      case "ru":
+        return `Последний успешный инвентарь: ${time2}`;
+      case "vi":
+        return `Danh sách thành công gần nhất: ${time2}`;
+      case "zh-Hans":
+        return `上次成功读取清单：${time2}`;
+      case "zh-Hant":
+        return `上次成功讀取清單：${time2}`;
+      case "en-XA":
+        return `[Ļášţ šûççéššƒûļ îñṽéñţöŕý: ${time2} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Last successful inventory: ‬${time2}`;
+    }
+    return `Last successful inventory: ${time2}`;
+  }
+  function tailnetNetworkDevices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجهزة شبكة Tailscale`;
+      case "de":
+        return `Geräte im Tailscale-Netzwerk`;
+      case "es":
+        return `Dispositivos de la red Tailscale`;
+      case "fr":
+        return `Appareils du réseau Tailscale`;
+      case "ja":
+        return `Tailscale ネットワークの端末`;
+      case "ko":
+        return `Tailscale 네트워크 기기`;
+      case "pt-BR":
+        return `Dispositivos da rede Tailscale`;
+      case "ru":
+        return `Устройства сети Tailscale`;
+      case "vi":
+        return `Thiết bị mạng Tailscale`;
+      case "zh-Hans":
+        return `Tailscale 网络设备`;
+      case "zh-Hant":
+        return `Tailscale 網路裝置`;
+      case "en-XA":
+        return `[Ţáîļšçáļé ñéţŵöŕķ ðéṽîçéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale network devices‬`;
+    }
+    return `Tailscale network devices`;
+  }
+  function tailnetNetworkId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف Tailnet للواجهة`;
+      case "de":
+        return `API-Tailnet-ID`;
+      case "es":
+        return `ID de Tailnet de API`;
+      case "fr":
+        return `Identifiant API Tailnet`;
+      case "ja":
+        return `API Tailnet ID`;
+      case "ko":
+        return `API Tailnet ID`;
+      case "pt-BR":
+        return `ID de Tailnet da API`;
+      case "ru":
+        return `API Tailnet ID`;
+      case "vi":
+        return `ID Tailnet của API`;
+      case "zh-Hans":
+        return `API Tailnet ID`;
+      case "zh-Hant":
+        return `API Tailnet ID`;
+      case "en-XA":
+        return `[ÅÞÎ Ţáîļñéţ ÎÐ ~~~~~]`;
+      case "ar-XB":
+        return `‮API Tailnet ID‬`;
+    }
+    return `API Tailnet ID`;
+  }
+  function tailnetOffline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير متصل بخدمة التحكم في Tailscale`;
+      case "de":
+        return `Nicht mit der Tailscale-Steuerung verbunden`;
+      case "es":
+        return `No conectado al control de Tailscale`;
+      case "fr":
+        return `Non connecté au contrôle Tailscale`;
+      case "ja":
+        return `Tailscale コントロールに未接続`;
+      case "ko":
+        return `Tailscale 제어에 연결되지 않음`;
+      case "pt-BR":
+        return `Não conectado ao controle do Tailscale`;
+      case "ru":
+        return `Не подключён к управлению Tailscale`;
+      case "vi":
+        return `Chưa kết nối với bộ điều khiển Tailscale`;
+      case "zh-Hans":
+        return `未连接到 Tailscale 控制服务`;
+      case "zh-Hant":
+        return `未連線至 Tailscale 控制服務`;
+      case "en-XA":
+        return `[Ñöţ çöññéçţéð ţö Ţáîļšçáļé çöñţŕöļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not connected to Tailscale control‬`;
+    }
+    return `Not connected to Tailscale control`;
+  }
+  function tailnetOnline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متصل بخدمة التحكم في Tailscale`;
+      case "de":
+        return `Mit der Tailscale-Steuerung verbunden`;
+      case "es":
+        return `Conectado al control de Tailscale`;
+      case "fr":
+        return `Connecté au contrôle Tailscale`;
+      case "ja":
+        return `Tailscale コントロールに接続中`;
+      case "ko":
+        return `Tailscale 제어에 연결됨`;
+      case "pt-BR":
+        return `Conectado ao controle do Tailscale`;
+      case "ru":
+        return `Подключён к управлению Tailscale`;
+      case "vi":
+        return `Đã kết nối với bộ điều khiển Tailscale`;
+      case "zh-Hans":
+        return `已连接到 Tailscale 控制服务`;
+      case "zh-Hant":
+        return `已連線至 Tailscale 控制服務`;
+      case "en-XA":
+        return `[Çöññéçţéð ţö Ţáîļšçáļé çöñţŕöļ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connected to Tailscale control‬`;
+    }
+    return `Connected to Tailscale control`;
+  }
+  function tailnetRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة العميل`;
+      case "de":
+        return `Client entfernen`;
+      case "es":
+        return `Eliminar cliente`;
+      case "fr":
+        return `Supprimer le client`;
+      case "ja":
+        return `クライアントを削除`;
+      case "ko":
+        return `클라이언트 제거`;
+      case "pt-BR":
+        return `Remover cliente`;
+      case "ru":
+        return `Удалить клиент`;
+      case "vi":
+        return `Xóa ứng dụng`;
+      case "zh-Hans":
+        return `移除客户端`;
+      case "zh-Hant":
+        return `移除用戶端`;
+      case "en-XA":
+        return `[Ŕéɱöṽé çļîéñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Remove client‬`;
+    }
+    return `Remove client`;
+  }
+  function tailnetRestart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتطلب القائمة إذناً جديداً بعد إعادة التشغيل.`;
+      case "de":
+        return `Nach einem Neustart ist eine erneute Zustimmung erforderlich.`;
+      case "es":
+        return `El inventario requiere una nueva autorización tras reiniciar.`;
+      case "fr":
+        return `Une nouvelle autorisation est requise après un redémarrage.`;
+      case "ja":
+        return `再起動後は再度許可が必要です。`;
+      case "ko":
+        return `다시 시작한 후 다시 허용해야 합니다.`;
+      case "pt-BR":
+        return `O inventário exige nova autorização após reiniciar.`;
+      case "ru":
+        return `После перезапуска требуется новое согласие.`;
+      case "vi":
+        return `Cần cho phép lại sau khi khởi động lại.`;
+      case "zh-Hans":
+        return `重新启动后需要再次授权。`;
+      case "zh-Hant":
+        return `重新啟動後需要再次授權。`;
+      case "en-XA":
+        return `[Îñṽéñţöŕý ŕéǫûîŕéš á ñéŵ öþţ-îñ áƒţéŕ ŕéšţáŕţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Inventory requires a new opt-in after restart.‬`;
+    }
+    return `Inventory requires a new opt-in after restart.`;
+  }
+  function tailnetSaveClient() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ العميل`;
+      case "de":
+        return `Client speichern`;
+      case "es":
+        return `Guardar cliente`;
+      case "fr":
+        return `Enregistrer le client`;
+      case "ja":
+        return `クライアントを保存`;
+      case "ko":
+        return `클라이언트 저장`;
+      case "pt-BR":
+        return `Salvar cliente`;
+      case "ru":
+        return `Сохранить клиент`;
+      case "vi":
+        return `Lưu ứng dụng`;
+      case "zh-Hans":
+        return `保存客户端`;
+      case "zh-Hant":
+        return `儲存用戶端`;
+      case "en-XA":
+        return `[Šáṽé çļîéñţ ~~~~]`;
+      case "ar-XB":
+        return `‮Save client‬`;
+    }
+    return `Save client`;
+  }
+  function tailnetSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث عن أجهزة الشبكة`;
+      case "de":
+        return `Netzwerkgeräte suchen`;
+      case "es":
+        return `Buscar dispositivos de la red`;
+      case "fr":
+        return `Rechercher des appareils réseau`;
+      case "ja":
+        return `ネットワーク端末を検索`;
+      case "ko":
+        return `네트워크 기기 검색`;
+      case "pt-BR":
+        return `Buscar dispositivos da rede`;
+      case "ru":
+        return `Поиск устройств сети`;
+      case "vi":
+        return `Tìm thiết bị mạng`;
+      case "zh-Hans":
+        return `搜索网络设备`;
+      case "zh-Hant":
+        return `搜尋網路裝置`;
+      case "en-XA":
+        return `[Šéáŕçĥ ñéţŵöŕķ ðéṽîçéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search network devices‬`;
+    }
+    return `Search network devices`;
+  }
+  function tailnetSecretLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة أجهزة Tailscale`;
+      case "de":
+        return `Tailscale-Bestand`;
+      case "es":
+        return `Inventario de Tailscale`;
+      case "fr":
+        return `Inventaire Tailscale`;
+      case "ja":
+        return `Tailscale インベントリ`;
+      case "ko":
+        return `Tailscale 인벤토리`;
+      case "pt-BR":
+        return `Inventário do Tailscale`;
+      case "ru":
+        return `Инвентарь Tailscale`;
+      case "vi":
+        return `Danh sách Tailscale`;
+      case "zh-Hans":
+        return `Tailscale 设备清单`;
+      case "zh-Hant":
+        return `Tailscale 裝置清單`;
+      case "en-XA":
+        return `[Ţáîļšçáļé îñṽéñţöŕý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale inventory‬`;
+    }
+    return `Tailscale inventory`;
+  }
+  function tailnetSecretOperation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبادل عميل القائمة للقراءة فقط`;
+      case "de":
+        return `Schreibgeschützten Bestandsclient austauschen`;
+      case "es":
+        return `Intercambiar el cliente de inventario de solo lectura`;
+      case "fr":
+        return `Échanger le client d’inventaire en lecture seule`;
+      case "ja":
+        return `読み取り専用インベントリクライアントを交換`;
+      case "ko":
+        return `읽기 전용 인벤토리 클라이언트 교환`;
+      case "pt-BR":
+        return `Trocar o cliente de inventário somente leitura`;
+      case "ru":
+        return `Обменять клиент инвентаря только для чтения`;
+      case "vi":
+        return `Trao đổi ứng dụng danh sách chỉ đọc`;
+      case "zh-Hans":
+        return `交换只读清单客户端`;
+      case "zh-Hant":
+        return `交換唯讀清單用戶端`;
+      case "en-XA":
+        return `[Éẋçĥáñĝé ţĥé ŕéáð-öñļý îñṽéñţöŕý çļîéñţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Exchange the read-only inventory client‬`;
+    }
+    return `Exchange the read-only inventory client`;
+  }
+  function tailnetSecretReason() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم عميل Tailscale المخصص لقراءة الشبكة المحددة.`;
+      case "de":
+        return `Den dedizierten Tailscale-Client verwenden, um das ausgewählte Netzwerk zu lesen.`;
+      case "es":
+        return `Usar el cliente dedicado de Tailscale para leer la red seleccionada.`;
+      case "fr":
+        return `Utiliser le client Tailscale dédié pour lire le réseau sélectionné.`;
+      case "ja":
+        return `専用の Tailscale クライアントで選択したネットワークを読み取ります。`;
+      case "ko":
+        return `전용 Tailscale 클라이언트로 선택한 네트워크를 읽습니다.`;
+      case "pt-BR":
+        return `Usar o cliente dedicado do Tailscale para ler a rede selecionada.`;
+      case "ru":
+        return `Использовать отдельный клиент Tailscale для чтения выбранной сети.`;
+      case "vi":
+        return `Dùng ứng dụng Tailscale dành riêng để đọc mạng đã chọn.`;
+      case "zh-Hans":
+        return `使用专用 Tailscale 客户端读取所选网络。`;
+      case "zh-Hant":
+        return `使用專用 Tailscale 用戶端讀取選取的網路。`;
+      case "en-XA":
+        return `[Ûšé ţĥé ðéðîçáţéð Ţáîļšçáļé çļîéñţ ţö ŕéáð ţĥé šéļéçţéð ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use the dedicated Tailscale client to read the selected network.‬`;
+    }
+    return `Use the dedicated Tailscale client to read the selected network.`;
+  }
+  function tailnetSecretResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفويض القائمة`;
+      case "de":
+        return `Bestandsberechtigung`;
+      case "es":
+        return `Autorización del inventario`;
+      case "fr":
+        return `Autorisation de l’inventaire`;
+      case "ja":
+        return `インベントリの認可`;
+      case "ko":
+        return `인벤토리 권한`;
+      case "pt-BR":
+        return `Autorização do inventário`;
+      case "ru":
+        return `Разрешение инвентаря`;
+      case "vi":
+        return `Quyền truy cập danh sách`;
+      case "zh-Hans":
+        return `清单授权`;
+      case "zh-Hant":
+        return `清單授權`;
+      case "en-XA":
+        return `[Îñṽéñţöŕý áûţĥöŕîžáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Inventory authorization‬`;
+    }
+    return `Inventory authorization`;
+  }
+  function tailnetSelectedNetwork(input2) {
+    const network = input2.network;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الشبكة المحددة: ${network}`;
+      case "de":
+        return `Ausgewähltes Netzwerk: ${network}`;
+      case "es":
+        return `Red seleccionada: ${network}`;
+      case "fr":
+        return `Réseau sélectionné : ${network}`;
+      case "ja":
+        return `選択したネットワーク: ${network}`;
+      case "ko":
+        return `선택한 네트워크: ${network}`;
+      case "pt-BR":
+        return `Rede selecionada: ${network}`;
+      case "ru":
+        return `Выбранная сеть: ${network}`;
+      case "vi":
+        return `Mạng đã chọn: ${network}`;
+      case "zh-Hans":
+        return `所选网络：${network}`;
+      case "zh-Hant":
+        return `所選網路：${network}`;
+      case "en-XA":
+        return `[Šéļéçţéð ñéţŵöŕķ: ${network} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Selected network: ‬${network}`;
+    }
+    return `Selected network: ${network}`;
+  }
+  function tailnetSetupFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر إكمال التغيير. تحقق من العميل والإذن وتأكيد النظام.`;
+      case "de":
+        return `Die Änderung konnte nicht abgeschlossen werden. Prüfe Client, Berechtigung und Systembestätigung.`;
+      case "es":
+        return `No se pudo completar el cambio. Revisa el cliente, el permiso y la confirmación del sistema.`;
+      case "fr":
+        return `La modification a échoué. Vérifiez le client, l’autorisation et la confirmation système.`;
+      case "ja":
+        return `変更を完了できませんでした。クライアント、権限、システムの確認を確認してください。`;
+      case "ko":
+        return `변경을 완료하지 못했습니다. 클라이언트, 권한 및 시스템 확인을 확인하세요.`;
+      case "pt-BR":
+        return `Não foi possível concluir a alteração. Confira o cliente, a permissão e a confirmação do sistema.`;
+      case "ru":
+        return `Не удалось выполнить изменение. Проверьте клиент, разрешение и подтверждение системы.`;
+      case "vi":
+        return `Không thể hoàn tất thay đổi. Kiểm tra ứng dụng, quyền và xác nhận hệ thống.`;
+      case "zh-Hans":
+        return `无法完成更改。请检查客户端、权限和系统确认。`;
+      case "zh-Hant":
+        return `無法完成變更。請檢查用戶端、權限和系統確認。`;
+      case "en-XA":
+        return `[Ţĥé çĥáñĝé çöûļð ñöţ ƀé çöɱþļéţéð. Çĥéçķ ţĥé çļîéñţ, þéŕɱîššîöñ, áñð šýšţéɱ çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The change could not be completed. Check the client, permission, and system confirmation.‬`;
+    }
+    return `The change could not be completed. Check the client, permission, and system confirmation.`;
+  }
+  function tailnetSetupHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم عميلاً مخصصاً بصلاحية devices:core:read فقط. لا تمنح القائمة حق الوصول إلى الأجهزة أو تقاريرها.`;
+      case "de":
+        return `Verwende einen dedizierten Client nur mit devices:core:read. Der Bestand gewährt keinen Berichts- oder Gerätezugriff.`;
+      case "es":
+        return `Usa un cliente dedicado solo con devices:core:read. El inventario no concede acceso ni informes de dispositivos.`;
+      case "fr":
+        return `Utilisez un client dédié avec uniquement devices:core:read. L’inventaire ne donne aucun accès aux appareils ni à leurs rapports.`;
+      case "ja":
+        return `devices:core:read のみを持つ専用クライアントを使用します。インベントリは端末へのアクセスや報告を許可しません。`;
+      case "ko":
+        return `devices:core:read만 있는 전용 클라이언트를 사용하세요. 인벤토리는 기기 접근이나 보고 권한을 부여하지 않습니다.`;
+      case "pt-BR":
+        return `Use um cliente dedicado apenas com devices:core:read. O inventário não concede acesso ou relatórios dos dispositivos.`;
+      case "ru":
+        return `Используйте отдельный клиент только с devices:core:read. Инвентарь не даёт доступа к устройствам или их отчётам.`;
+      case "vi":
+        return `Dùng ứng dụng dành riêng chỉ có devices:core:read. Danh sách không cấp quyền truy cập hay báo cáo thiết bị.`;
+      case "zh-Hans":
+        return `使用仅具有 devices:core:read 的专用客户端。清单不会授予设备访问或报告权限。`;
+      case "zh-Hant":
+        return `使用僅具有 devices:core:read 的專用用戶端。清單不會授予裝置存取或報告權限。`;
+      case "en-XA":
+        return `[Ûšé á ðéðîçáţéð çļîéñţ ŵîţĥ öñļý ðéṽîçéš:çöŕé:ŕéáð. Îñṽéñţöŕý ðöéš ñöţ ĝŕáñţ ŕéþöŕţîñĝ öŕ áççéšš ţö ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use a dedicated client with only devices:core:read. Inventory does not grant reporting or access to devices.‬`;
+    }
+    return `Use a dedicated client with only devices:core:read. Inventory does not grant reporting or access to devices.`;
+  }
+  function tailnetSetupTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة أجهزة Tailscale`;
+      case "de":
+        return `Tailscale-Bestand`;
+      case "es":
+        return `Inventario de Tailscale`;
+      case "fr":
+        return `Inventaire Tailscale`;
+      case "ja":
+        return `Tailscale インベントリ`;
+      case "ko":
+        return `Tailscale 인벤토리`;
+      case "pt-BR":
+        return `Inventário do Tailscale`;
+      case "ru":
+        return `Инвентарь Tailscale`;
+      case "vi":
+        return `Danh sách Tailscale`;
+      case "zh-Hans":
+        return `Tailscale 清单`;
+      case "zh-Hant":
+        return `Tailscale 清單`;
+      case "en-XA":
+        return `[Ţáîļšçáļé îñṽéñţöŕý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale inventory‬`;
+    }
+    return `Tailscale inventory`;
+  }
+  function tailnetUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالة الاتصال غير معروفة`;
+      case "de":
+        return `Verbindung unbekannt`;
+      case "es":
+        return `Conexión desconocida`;
+      case "fr":
+        return `Connexion inconnue`;
+      case "ja":
+        return `接続は不明`;
+      case "ko":
+        return `연결 상태 알 수 없음`;
+      case "pt-BR":
+        return `Conexão desconhecida`;
+      case "ru":
+        return `Подключение неизвестно`;
+      case "vi":
+        return `Không rõ kết nối`;
+      case "zh-Hans":
+        return `连接状态未知`;
+      case "zh-Hant":
+        return `連線狀態未知`;
+      case "en-XA":
+        return `[Çöññéçţîöñ ûñķñöŵñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Connection unknown‬`;
+    }
+    return `Connection unknown`;
+  }
+  function tailnetUnmatched() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يطابق حاسوباً مقترناً`;
+      case "de":
+        return `Keinem gekoppelten Computer zugeordnet`;
+      case "es":
+        return `Sin asociar a una computadora vinculada`;
+      case "fr":
+        return `Non associé à un ordinateur jumelé`;
+      case "ja":
+        return `ペアリング済みコンピューターとの一致なし`;
+      case "ko":
+        return `페어링된 컴퓨터와 일치하지 않음`;
+      case "pt-BR":
+        return `Não associado a um computador pareado`;
+      case "ru":
+        return `Не сопоставлено с сопряжённым компьютером`;
+      case "vi":
+        return `Chưa khớp với máy tính đã ghép nối`;
+      case "zh-Hans":
+        return `未与已配对电脑匹配`;
+      case "zh-Hant":
+        return `未與已配對電腦配對`;
+      case "en-XA":
+        return `[Ñöţ ɱáţçĥéð ţö á þáîŕéð çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not matched to a paired computer‬`;
+    }
+    return `Not matched to a paired computer`;
   }
   function taskBacklogCrewStopped(input2) {
     const until = input2.until;
@@ -219549,6 +221364,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleExchangeResult,
     integrationsGoogleNotOnYet,
     integrationsGoogleOpenCloud,
+    integrationsGoogleSavedClientUnverified,
+    integrationsGoogleSavedSignInUnverified,
     integrationsGoogleServiceCalendar,
     integrationsGoogleServiceDocs,
     integrationsGoogleServiceDrive,
@@ -219633,6 +221450,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpRevokeResult,
     integrationsMcpRunsHint,
     integrationsMcpRunsTooLong,
+    integrationsMcpSavedAppUnverified,
+    integrationsMcpSavedSignInUnverified,
+    integrationsMcpSecretsUnavailable,
     integrationsMcpSignInOperation,
     integrationsMcpSignInReason,
     integrationsMcpSignInResult,
@@ -220446,6 +222266,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resetRunEnded,
     resetScreenKeeps,
     resetScreenKept,
+    resourceDashboardHolds,
+    resourceDashboardHoldsStale,
+    resourceDashboardHomePermission,
+    resourceDashboardHomePermissionExplanation,
+    resourceDashboardInventoryError,
+    resourceDashboardInventoryStale,
+    resourceDashboardInventoryUnknown,
+    resourceDashboardKnownCapacity,
+    resourceDashboardMeasured,
+    resourceDashboardMemoryUnknown,
+    resourceDashboardNoMatches,
+    resourceDashboardPartial,
+    resourceDashboardSearch,
+    resourceDashboardTitle,
+    resourceDashboardUnavailable,
+    resourceReportingChangeFailed,
+    resourceReportingCliUsage,
+    resourceReportingNoRun,
+    resourceReportingPermissionOff,
+    resourceReportingPermissionOn,
+    resourceReportingUnavailable,
     restartNotCarriedOn,
     riskBehavior,
     riskBehaviorHigh,
@@ -223263,9 +225104,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellVoiceNotNow,
     shellVoiceOpenSettings,
     shellVoiceOpenWindowsSettings,
+    sourceRunCopyKept,
     starAskButton,
     starAskLabel,
     starAskWords,
+    tailnetClientId,
+    tailnetClientSecret,
+    tailnetConfirmConfigure,
+    tailnetConfirmDisable,
+    tailnetConfirmEnable,
+    tailnetConfirmRemove,
+    tailnetControlCount,
+    tailnetDedicated,
+    tailnetDisable,
+    tailnetEnable,
+    tailnetLastSeen,
+    tailnetLastSeenUnknown,
+    tailnetLastSuccess,
+    tailnetNetworkDevices,
+    tailnetNetworkId,
+    tailnetOffline,
+    tailnetOnline,
+    tailnetRemove,
+    tailnetRestart,
+    tailnetSaveClient,
+    tailnetSearch,
+    tailnetSecretLabel,
+    tailnetSecretOperation,
+    tailnetSecretReason,
+    tailnetSecretResult,
+    tailnetSelectedNetwork,
+    tailnetSetupFailed,
+    tailnetSetupHelp,
+    tailnetSetupTitle,
+    tailnetUnknown,
+    tailnetUnmatched,
     taskBacklogCrewStopped,
     taskBacklogReviewStopped,
     taskBacklogStartedOnReason,
@@ -225812,6 +227685,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleExchangeResult": [],
     "integrationsGoogleNotOnYet": ["count"],
     "integrationsGoogleOpenCloud": [],
+    "integrationsGoogleSavedClientUnverified": [],
+    "integrationsGoogleSavedSignInUnverified": [],
     "integrationsGoogleServiceCalendar": [],
     "integrationsGoogleServiceDocs": [],
     "integrationsGoogleServiceDrive": [],
@@ -225896,6 +227771,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpRevokeResult": [],
     "integrationsMcpRunsHint": [],
     "integrationsMcpRunsTooLong": ["max"],
+    "integrationsMcpSavedAppUnverified": ["name"],
+    "integrationsMcpSavedSignInUnverified": ["name"],
+    "integrationsMcpSecretsUnavailable": ["name"],
     "integrationsMcpSignInOperation": ["name"],
     "integrationsMcpSignInReason": ["name"],
     "integrationsMcpSignInResult": ["name"],
@@ -226709,6 +228587,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resetRunEnded": [],
     "resetScreenKeeps": [],
     "resetScreenKept": [],
+    "resourceDashboardHolds": ["count"],
+    "resourceDashboardHoldsStale": [],
+    "resourceDashboardHomePermission": [],
+    "resourceDashboardHomePermissionExplanation": [],
+    "resourceDashboardInventoryError": [],
+    "resourceDashboardInventoryStale": [],
+    "resourceDashboardInventoryUnknown": [],
+    "resourceDashboardKnownCapacity": ["cpu", "memory"],
+    "resourceDashboardMeasured": ["cpu", "memory", "total"],
+    "resourceDashboardMemoryUnknown": ["cpu"],
+    "resourceDashboardNoMatches": [],
+    "resourceDashboardPartial": [],
+    "resourceDashboardSearch": [],
+    "resourceDashboardTitle": [],
+    "resourceDashboardUnavailable": [],
+    "resourceReportingChangeFailed": [],
+    "resourceReportingCliUsage": [],
+    "resourceReportingNoRun": [],
+    "resourceReportingPermissionOff": [],
+    "resourceReportingPermissionOn": [],
+    "resourceReportingUnavailable": [],
     "restartNotCarriedOn": ["reason"],
     "riskBehavior": [],
     "riskBehaviorHigh": [],
@@ -229526,9 +231425,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellVoiceNotNow": [],
     "shellVoiceOpenSettings": [],
     "shellVoiceOpenWindowsSettings": [],
+    "sourceRunCopyKept": ["copy", "folder"],
     "starAskButton": [],
     "starAskLabel": [],
     "starAskWords": [],
+    "tailnetClientId": [],
+    "tailnetClientSecret": [],
+    "tailnetConfirmConfigure": [],
+    "tailnetConfirmDisable": [],
+    "tailnetConfirmEnable": [],
+    "tailnetConfirmRemove": [],
+    "tailnetControlCount": ["count", "total"],
+    "tailnetDedicated": [],
+    "tailnetDisable": [],
+    "tailnetEnable": [],
+    "tailnetLastSeen": ["time"],
+    "tailnetLastSeenUnknown": [],
+    "tailnetLastSuccess": ["time"],
+    "tailnetNetworkDevices": [],
+    "tailnetNetworkId": [],
+    "tailnetOffline": [],
+    "tailnetOnline": [],
+    "tailnetRemove": [],
+    "tailnetRestart": [],
+    "tailnetSaveClient": [],
+    "tailnetSearch": [],
+    "tailnetSecretLabel": [],
+    "tailnetSecretOperation": [],
+    "tailnetSecretReason": [],
+    "tailnetSecretResult": [],
+    "tailnetSelectedNetwork": ["network"],
+    "tailnetSetupFailed": [],
+    "tailnetSetupHelp": [],
+    "tailnetSetupTitle": [],
+    "tailnetUnknown": [],
+    "tailnetUnmatched": [],
     "taskBacklogCrewStopped": ["until", "why"],
     "taskBacklogReviewStopped": ["review", "until", "why"],
     "taskBacklogStartedOnReason": ["reason"],
@@ -246760,7 +248691,37 @@ ${startersHtml()}`;
   const RESOURCE_MAX_AGE_MS = 1e4;
   const DISK_ORDER = "inf:computer:disk";
   const RESOURCE_ORDER = "inf:computer:resources";
+  const PRIVATE_RESOURCE_ORDER = "inf:computer:private-resources";
+  const PRIVATE_RESOURCE_IDENTITY_ORDER = "inf:computer:private-resource-identity";
+  const PRIVATE_RESOURCE_PRIORITIES_ORDER = "inf:computer:private-resource-priorities";
   const bytes = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const privateResourceReportSchema = discriminatedUnion("status", [
+    object({ status: literal("unavailable") }).strict(),
+    object({
+      status: literal("sampled"),
+      sampleMs: number().min(RESOURCE_SAMPLE_MS).max(RESOURCE_MAX_SAMPLE_MS),
+      logicalCpus: number().int().positive().max(65536),
+      idleFraction: number().min(0).max(1),
+      memoryTotalBytes: bytes.positive(),
+      memoryUsedBytes: bytes.optional()
+    }).strict()
+  ]);
+  const privateResourcePrioritiesSchema = tuple([
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+  ]);
+  array(
+    strictObject({
+      deviceId: string().min(1).max(128),
+      report: privateResourceReportSchema,
+      enabled: boolean().optional(),
+      physicalGroup: number().int().positive().optional(),
+      sameAsHome: boolean().optional(),
+      priorities: privateResourcePrioritiesSchema.optional()
+    })
+  );
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);
   const resourceMemorySchema = object({
     totalBytes: bytes.positive(),
@@ -246885,6 +248846,23 @@ ${startersHtml()}`;
       ])
     })
   ]);
+  const homeResourceReadingSchema = discriminatedUnion("status", [
+    computerResourceReadingSchema.options[0].extend({
+      observation: sampledResourceObservationSchema.pick({
+        epoch: true,
+        sequence: true,
+        status: true,
+        sampleMs: true,
+        cpu: true,
+        memory: true
+      }).extend({ memory: resourceMemorySchema.omit({ wslMachine: true }) })
+    }),
+    computerResourceReadingSchema.options[1]
+  ]);
+  object({
+    reading: homeResourceReadingSchema,
+    load: computerLoadReadingSchema.optional()
+  });
   object({
     computers: array(
       object({
@@ -246913,6 +248891,17 @@ ${startersHtml()}`;
     },
     [FSEVENTSD_AUTO_OFF_ORDER]: {
       request: tuple([])
+    },
+    [PRIVATE_RESOURCE_ORDER]: {
+      request: tuple([])
+    },
+    [PRIVATE_RESOURCE_PRIORITIES_ORDER]: {
+      request: tuple([]),
+      response: privateResourcePrioritiesSchema.nullable()
+    },
+    [PRIVATE_RESOURCE_IDENTITY_ORDER]: {
+      request: tuple([]),
+      response: string().regex(/^[a-f0-9]{64}$/).nullable()
     },
     [RESOURCE_ORDER]: {
       // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).
@@ -251200,6 +253189,7 @@ ${startersHtml()}`;
     }),
     object({ verb: literal("end"), device: nameSchema.optional() }),
     object({ verb: literal("state") }),
+    object({ verb: literal("resource-reporting"), enabled: boolean().optional() }).strict(),
     /**
      * The home's update over Remote Login, to `to`, asks the yes here as its
      * order over the connection does; the run names the home and this
@@ -251212,6 +253202,7 @@ ${startersHtml()}`;
       ok: literal(true),
       state: localYesStateSchema,
       answered: number().int(),
+      resourceReporting: object({ enabled: boolean() }).strict().optional(),
       /** An update's wait or refusal (`update`); absent when it may run. */
       refusal: localYesRefusalSchema.optional()
     }),
