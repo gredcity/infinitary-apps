@@ -45,6 +45,7 @@ export const privateResourceReportsSchema = z.array(
     report: privateResourceReportSchema,
     reportAgeMs: z.number().nonnegative().optional(),
     prioritiesAgeMs: z.number().nonnegative().optional(),
+    authorityRevision: z.number().int().nonnegative().optional(),
     enabled: z.boolean().optional(),
     physicalGroup: z.number().int().positive().optional(),
     sameAsHome: z.boolean().optional(),

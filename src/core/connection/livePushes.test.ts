@@ -143,14 +143,25 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
   const at = await home();
   const grant = await at.join();
   const listing = await connectClient(await at.join(), {
-    changes: ["private-resource-reporting", "private-resource-report-ages"],
+    changes: [
+      "private-resource-reporting",
+      "private-resource-report-ages",
+      "private-resource-authority-revision",
+    ],
   });
   const older = await connectClient(await at.join(), { changes: [] });
   const withoutAges = await connectClient(await at.join(), {
     changes: ["private-resource-reporting"],
   });
-  const first = await connectClient(grant, {
+  const withoutRevision = await connectClient(await at.join(), {
     changes: ["private-resource-reporting", "private-resource-report-ages"],
+  });
+  const first = await connectClient(grant, {
+    changes: [
+      "private-resource-reporting",
+      "private-resource-report-ages",
+      "private-resource-authority-revision",
+    ],
   });
   changed(at.events);
   await first.push(() => true);
@@ -175,14 +186,20 @@ it("SCR-50 sends private resource updates live without replaying withdrawn readi
   await listing.push((push) => push.seq === cursor.seq + 1);
   await older.push((push) => push.seq === cursor.seq + 1);
   await withoutAges.push((push) => push.seq === cursor.seq + 1);
+  await withoutRevision.push((push) => push.seq === cursor.seq + 1);
   expect(withoutAges.lives).toEqual([]);
+  expect(withoutRevision.lives).toEqual([]);
   expect(listing.lives).toEqual([
     { channel: "inf:devices:private-resources", payload: report },
     { channel: "inf:devices:private-resources", payload: [] },
   ]);
   expect(older.lives).toEqual([]);
   const back = await connectClient(grant, {
-    changes: ["private-resource-reporting", "private-resource-report-ages"],
+    changes: [
+      "private-resource-reporting",
+      "private-resource-report-ages",
+      "private-resource-authority-revision",
+    ],
     cursor,
   });
   expect(back.welcome.catchUp).toBe("replay");

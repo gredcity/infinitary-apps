@@ -21,6 +21,7 @@ const IDENTITY_REFRESH_MS = 60_000;
 export class PrivateResourceReports {
   private readonly grants = new Map<string, Grant>();
   private authorityVersion = 0;
+  private grantVersion = 0;
   private readonly readings = new Map<
     string,
     { report: Report; at: number; expiry: ReturnType<typeof setTimeout> }
@@ -91,6 +92,7 @@ export class PrivateResourceReports {
 
   clear(deviceId: string): void {
     this.authorityVersion++;
+    this.grantVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
     this.grants.delete(deviceId);
@@ -104,6 +106,7 @@ export class PrivateResourceReports {
     const session = this.work.workSession(deviceId);
     if (!session) return false;
     this.authorityVersion++;
+    this.grantVersion++;
     this.identities.invalidate(deviceId);
     this.identityRuns.delete(deviceId);
     this.cancelPending(deviceId);
@@ -127,6 +130,7 @@ export class PrivateResourceReports {
     report: Report;
     reportAgeMs?: number;
     prioritiesAgeMs?: number;
+    authorityRevision: number;
     enabled: boolean;
     physicalGroup?: number;
     sameAsHome?: boolean;
@@ -145,6 +149,7 @@ export class PrivateResourceReports {
       return {
         deviceId,
         report,
+        authorityRevision: this.grantVersion,
         ...(report.status === "sampled" && reportAge >= 0 ? { reportAgeMs: reportAge } : {}),
         enabled: grant.enabled,
         ...(group ? { physicalGroup: group } : {}),
@@ -158,6 +163,7 @@ export class PrivateResourceReports {
 
   clearHomeIdentity(): void {
     this.authorityVersion++;
+    this.grantVersion++;
     this.identities.invalidate("");
     this.homeIdentityRun = undefined;
     this.notify();
@@ -166,6 +172,7 @@ export class PrivateResourceReports {
   async refreshHomeIdentity(read: () => Promise<string | null>): Promise<void> {
     await this.identities.refresh("", this.homeAllowed(), true, read);
     this.authorityVersion++;
+    this.grantVersion++;
     this.notifyUpdate();
   }
 
@@ -180,6 +187,7 @@ export class PrivateResourceReports {
       return current() ? identity : null;
     });
     this.authorityVersion++;
+    this.grantVersion++;
     this.notifyUpdate();
   }
 

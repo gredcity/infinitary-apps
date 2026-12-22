@@ -2138,7 +2138,8 @@ The tab after Usage, built to the agreed design in the design skill's `component
   The home ages measurements and priority counts from each request's start, withdraws them independently at the ten-second freshness limit, and treats a five-second unanswered request as unavailable without issuing duplicate requests on that session.
   Views share a two-second work refresh cadence and coalesced ordinary updates; a withdrawal or expired reading is announced immediately.
   Work reports carry separate measurement and priority ages; the Resources view adds the time since it requested the answer and independently expires each fact, even while a later request is pending.
-  A view that cannot expire these ages receives no private work reports, and a newer view withholds measurements and priorities when an older home omits their ages.
+  A view that cannot expire these ages or distinguish authority revisions receives no private work reports, and a newer view withholds measurements and priorities when an older home omits their ages.
+  Each view keeps at most one home read and one work read outstanding; ordinary work updates retain the current authority revision, while permission and session changes advance it and invalidate older answers.
   A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard uses verified groups to avoid counting the same physical capacity twice, not to infer Tailscale membership.
   When the home has no measurement, consistent verified work groups contribute once to partial capacity without requiring a home-identity comparison; an enabled home may still refresh its identity.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.

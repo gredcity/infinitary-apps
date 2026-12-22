@@ -205,7 +205,12 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     await firstDisable;
     expect(reports.get(grant.deviceId)).toEqual({ status: "unavailable" });
     expect(reports.view()).toEqual([
-      { deviceId: grant.deviceId, enabled: false, report: { status: "unavailable" } },
+      {
+        deviceId: grant.deviceId,
+        enabled: false,
+        authorityRevision: expect.any(Number),
+        report: { status: "unavailable" },
+      },
     ]);
     release();
     await pending;

@@ -35,7 +35,18 @@ it("SCR-50 does not send private reports to views without withdrawal and age sup
     expect(await withoutAges.invoke("inf:devices:private-resources", [])).toEqual([]);
     expect(reads).toBe(before);
     await withoutAges.close();
-    const current = await connect(["private-resource-reporting", "private-resource-report-ages"]);
+    const withoutRevision = await connect([
+      "private-resource-reporting",
+      "private-resource-report-ages",
+    ]);
+    expect(await withoutRevision.invoke("inf:devices:private-resources", [])).toEqual([]);
+    expect(reads).toBe(before);
+    await withoutRevision.close();
+    const current = await connect([
+      "private-resource-reporting",
+      "private-resource-report-ages",
+      "private-resource-authority-revision",
+    ]);
     expect(await current.invoke("inf:devices:private-resources", [])).toEqual(reports);
     expect(reads).toBe(before + 1);
     await current.close();

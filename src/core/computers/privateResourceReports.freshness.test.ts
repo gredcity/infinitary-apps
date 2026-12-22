@@ -90,6 +90,8 @@ it("SCR-50 shares two-second refreshes and reports withdrawal immediately", asyn
     reports.refreshAll();
     await vi.advanceTimersByTimeAsync(0);
     expect(ask).toHaveBeenCalledTimes(2);
+    const authority = reports.view()[0]?.authorityRevision;
+    expect(authority).toBeTypeOf("number");
     expect(changed).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1_000);
     reports.refreshAll();
@@ -98,8 +100,11 @@ it("SCR-50 shares two-second refreshes and reports withdrawal immediately", asyn
     expect(changed).toHaveBeenCalledTimes(1);
     reports.refreshAll();
     expect(ask).toHaveBeenCalledTimes(4);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reports.view()[0]?.authorityRevision).toBe(authority);
     changed.mockClear();
     reports.heard("work", false, "permission-2");
+    expect(reports.view()[0]?.authorityRevision).not.toBe(authority);
     expect(changed).toHaveBeenCalledTimes(1);
     expect(reports.view()[0]).toMatchObject({ enabled: false, report: { status: "unavailable" } });
     await vi.advanceTimersByTimeAsync(2_000);

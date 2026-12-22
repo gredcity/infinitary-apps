@@ -1,6 +1,6 @@
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { createRoot } from "react-dom/client";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DeviceResources } from "../../src/renderer/src/settings/DeviceResources";
 import { fakeBridge } from "./bridge";
@@ -49,6 +49,186 @@ test("SCR-50 refreshes private work reports while the resource view stays open",
     await expect.poll(() => requests).toBeGreaterThan(0);
     await expect.poll(() => requests, { timeout: 4_000 }).toBeGreaterThan(1);
   } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 accepts a slow work reading across ordinary updates without overlapping polls", async () => {
+  const sample = {
+    deviceId: "workstation",
+    authorityRevision: 3,
+    reportAgeMs: 0,
+    report: {
+      status: "sampled" as const,
+      sampleMs: 250,
+      logicalCpus: 8,
+      idleFraction: 0.625,
+      memoryTotalBytes: 16000000000,
+    },
+  };
+  let finish!: (value: (typeof sample)[]) => void;
+  const delayed = new Promise<(typeof sample)[]>((resolve) => {
+    finish = resolve;
+  });
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: false }),
+    "inf:devices:home-resource-permission": () => false,
+    "inf:devices:private-resources": () => (++requests === 1 ? [sample] : delayed),
+  });
+  const interval = vi.spyOn(window, "setInterval");
+  const now = Date.now.bind(Date);
+  let elapsed = 0;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + elapsed);
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("37.5% CPU");
+    const tick = interval.mock.calls.find(([, delay]) => delay === 2_000)?.[0];
+    if (typeof tick !== "function") throw new Error("Missing work refresh interval");
+    tick();
+    await expect.poll(() => requests).toBe(2);
+    tick();
+    tick();
+    bridge.push("inf:devices:private-resources", [sample]);
+    expect(requests).toBe(2);
+    elapsed = 2_100;
+    finish([{ ...sample, report: { ...sample.report, idleFraction: 0.5 } }]);
+    await expect.poll(() => mount.textContent).toContain("50% CPU");
+  } finally {
+    clock.mockRestore();
+    interval.mockRestore();
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 discards a slow work answer when permission changes", async () => {
+  const sample = {
+    deviceId: "workstation",
+    authorityRevision: 3,
+    reportAgeMs: 0,
+    enabled: true,
+    report: {
+      status: "sampled" as const,
+      sampleMs: 250,
+      logicalCpus: 8,
+      idleFraction: 0.625,
+      memoryTotalBytes: 16000000000,
+    },
+  };
+  let finish!: (value: (typeof sample)[]) => void;
+  const delayed = new Promise<(typeof sample)[]>((resolve) => {
+    finish = resolve;
+  });
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: false }),
+    "inf:devices:home-resource-permission": () => false,
+    "inf:devices:private-resources": () => (++requests === 1 ? [sample] : delayed),
+  });
+  const interval = vi.spyOn(window, "setInterval");
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(
+      <DeviceResources
+        computers={[{ id: "workstation", name: "Workstation", selectable: true }]}
+      />,
+    );
+    await expect.poll(() => mount.textContent).toContain("37.5% CPU");
+    const tick = interval.mock.calls.find(([, delay]) => delay === 2_000)?.[0];
+    if (typeof tick !== "function") throw new Error("Missing work refresh interval");
+    tick();
+    await expect.poll(() => requests).toBe(2);
+    const withdrawn = [
+      {
+        deviceId: "workstation",
+        authorityRevision: 4,
+        enabled: false,
+        report: { status: "unavailable" as const },
+      },
+    ];
+    let releaseWithdrawal!: (value: typeof withdrawn) => void;
+    const heldWithdrawal = new Promise<typeof withdrawn>((resolve) => {
+      releaseWithdrawal = resolve;
+    });
+    bridge.answer("inf:devices:private-resources", () => heldWithdrawal);
+    bridge.push("inf:devices:private-resources", withdrawn);
+    finish([sample]);
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    expect(mount.textContent).not.toContain("37.5% CPU");
+    releaseWithdrawal(withdrawn);
+    await expect
+      .poll(() => mount.textContent)
+      .toContain("Workstation · Resource reporting permission is off for this computer.");
+  } finally {
+    interval.mockRestore();
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("SCR-50 accepts a slow home reading without starting overlapping polls", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (home?.reading.status !== "fresh" || home.reading.observation.status !== "sampled")
+    throw new Error("Missing fresh home reading");
+  const reading = home.reading;
+  let finish!: (value: { reading: typeof reading }) => void;
+  const delayed = new Promise<{ reading: typeof reading }>((resolve) => {
+    finish = resolve;
+  });
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: true }),
+    "inf:devices:home-resource-permission": () => true,
+    "inf:devices:home-resource": () => (++requests === 1 ? { reading } : delayed),
+    "inf:devices:private-resources": [],
+  });
+  const interval = vi.spyOn(window, "setInterval");
+  const now = Date.now.bind(Date);
+  let elapsed = 0;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + elapsed);
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => mount.textContent).toContain("60% CPU");
+    const tick = interval.mock.calls.find(([, delay]) => delay === 5_000)?.[0];
+    if (typeof tick !== "function") throw new Error("Missing home refresh interval");
+    tick();
+    await expect.poll(() => requests).toBe(2);
+    tick();
+    tick();
+    expect(requests).toBe(2);
+    elapsed = 5_100;
+    finish({
+      reading: {
+        ...reading,
+        observation: {
+          ...reading.observation,
+          cpu: { ...reading.observation.cpu, idleFraction: 0.5 },
+        },
+      },
+    });
+    await expect.poll(() => mount.textContent).toContain("50% CPU");
+  } finally {
+    clock.mockRestore();
+    interval.mockRestore();
     root.unmount();
     mount.remove();
   }

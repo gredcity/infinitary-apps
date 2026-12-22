@@ -49,6 +49,8 @@ export function DeviceResources({
     const isCurrent = () => current && homeEpoch.current === epoch;
     setHomeResource(undefined);
     let generation = 0;
+    let pending = false;
+    let requestedAgain = false;
     let permissionEpoch = 0;
     let allowed = false;
     let expiry: ReturnType<typeof setTimeout> | undefined;
@@ -59,7 +61,12 @@ export function DeviceResources({
     };
     const read = () => {
       if (!isCurrent() || !allowed) return;
-      const requested = ++generation;
+      if (pending) {
+        requestedAgain = true;
+        return;
+      }
+      pending = true;
+      const requested = generation;
       const started = Date.now();
       void window.infinitary.devices
         .homeResource()
@@ -81,6 +88,13 @@ export function DeviceResources({
         })
         .catch(() => {
           if (isCurrent() && generation === requested) clearHomeResource();
+        })
+        .finally(() => {
+          pending = false;
+          if (requestedAgain) {
+            requestedAgain = false;
+            read();
+          }
         });
     };
     const readPermission = () => {
@@ -107,6 +121,7 @@ export function DeviceResources({
         })
         .catch(() => {
           if (isCurrent() && permissionEpoch === requested) {
+            generation++;
             allowed = false;
             clearHomeResource();
           }
@@ -144,7 +159,17 @@ export function DeviceResources({
     let current = true;
     let generation = 0;
     let displayed = 0;
+    let pending = false;
+    let requestedAgain = false;
+    let authority: number | undefined;
     let expiry: ReturnType<typeof setTimeout> | undefined;
+    const revisionOf = (reports: PrivateResourceReportsView) => {
+      const revision = reports[0]?.authorityRevision;
+      return revision !== undefined &&
+        reports.every((entry) => entry.authorityRevision === revision)
+        ? revision
+        : undefined;
+    };
     const clear = () => {
       displayed++;
       clearTimeout(expiry);
@@ -152,13 +177,20 @@ export function DeviceResources({
       setPrivateReports([]);
     };
     const refresh = () => {
-      const request = ++generation;
+      if (!current) return;
+      if (pending) {
+        requestedAgain = true;
+        return;
+      }
+      pending = true;
+      const request = generation;
       const wallStart = Date.now();
       const clockStart = performance.now();
       void window.infinitary.devices
         .privateResources()
         .then((reports) => {
           if (!current || generation !== request) return;
+          authority = revisionOf(reports);
           const version = ++displayed;
           clearTimeout(expiry);
           const update = () => {
@@ -175,15 +207,27 @@ export function DeviceResources({
         })
         .catch(() => {
           if (current && generation === request) clear();
+        })
+        .finally(() => {
+          pending = false;
+          if (requestedAgain) {
+            requestedAgain = false;
+            refresh();
+          }
         });
     };
-    const off = window.infinitary.devices.onPrivateResources(() => {
-      generation++;
-      clear();
+    const off = window.infinitary.devices.onPrivateResources((reports) => {
+      const revision = revisionOf(reports);
+      if (revision === undefined || revision !== authority) {
+        generation++;
+        authority = revision;
+        clear();
+      }
       refresh();
     });
     const offFirstMates = window.infinitary.devices.onFirstMates(() => {
       generation++;
+      authority = undefined;
       clear();
       refresh();
     });
