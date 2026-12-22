@@ -296,7 +296,7 @@ export type ConnectionOptions = {
    * Whether the program at the other end of a local door's connection is
    * the crew's (`loopbackCaller`): words that refuse it, or undefined for
    * the person's own. Asked before each of `PERSON_HERE_CHANNELS`; absent,
-   * nothing is refused.
+   * those checks are omitted except that changing home resource reporting is refused.
    */
   crewAtDoor?: (ends: LoopbackEnds) => Promise<string | undefined>;
   /**
