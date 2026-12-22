@@ -2134,7 +2134,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
   A private work reading uses a separate aggregate sampler without process, disk or file-change-service collection and does not drive the work computer's scheduling observations.
   A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard uses verified groups to avoid counting the same physical capacity twice, not to infer Tailscale membership.
-  When the home has no measurement, consistent verified work groups contribute once to partial capacity without reading the home's identity.
+  When the home has no measurement, consistent verified work groups contribute once to partial capacity without requiring a home-identity comparison; an enabled home may still refresh its identity.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.
   On the first mate's own computer, a separately confirmed dedicated client and API Tailnet ID can opt in to read-only Tailscale inventory (`devices:core:read`); saving the client alone does not start inventory.
   The inventory lists network devices separately from paired computers, without matching them by name or granting access or reporting rights. If saving withdrawal fails, runtime inventory access still stops and the saved client remains available for recovery.

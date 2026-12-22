@@ -731,10 +731,9 @@ export class ViewBackend {
       },
       onCaughtUp: (catchUp) => {
         // A return within the link's grace changes no state, so it is said here.
-        if (this.linkBackUntold) {
-          if (!this.background) options.broadcast("inf:devices:home-resource-permission", false);
-          this.changed();
-        }
+        if (this.linkBack > 0 && !this.background)
+          options.broadcast("inf:devices:home-resource-permission", false);
+        if (this.linkBackUntold) this.changed();
         this.giveAddress();
         this.taking?.heardAgain();
         // The first mate there forgot it with the last connection.
