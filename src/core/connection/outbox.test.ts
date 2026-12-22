@@ -98,6 +98,30 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it("SCR-50 advances a fitting private update and short answer before an earlier long reply", () => {
+    const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+    const blocker = "b".repeat(128);
+    const earlier = "e".repeat(256);
+    const current = "p".repeat(64);
+    const later = "later";
+    let reads = 0;
+    let drained: boolean | undefined;
+    out.send(blocker);
+    out.send(earlier, undefined, "result");
+    out.currentLive("private", () => {
+      reads++;
+      return current;
+    });
+    out.send(later, undefined, "result");
+    out.whenAnswered((answered) => {
+      drained = answered;
+    });
+    socket.answerAll();
+    expect(framesRead(socket, false)).toEqual([blocker, current, later, earlier]);
+    expect(reads).toBe(1);
+    expect(drained).toBe(true);
+  });
+
   it("SCR-50 keeps a growing private update behind an earlier long reply and ahead of later traffic", () => {
     const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
     const blocker = "b".repeat(128);

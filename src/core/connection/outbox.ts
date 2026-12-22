@@ -472,15 +472,10 @@ export class Outbox {
   private pump(): void {
     while (this.queue.length && this.unanswered < this.window) {
       if (this.ws.readyState !== WebSocket.OPEN) return;
+      this.promoteCurrentLive();
       const frame = this.queue[0] as Frame;
       if (!frame.begun && frame.currentLive) {
-        const data = Buffer.from(frame.currentLive.read(), "utf8");
-        for (const piece of frame.pieces) this.counted(piece, -1);
-        frame.pieces = this.piecesOf(data, false);
-        for (const piece of frame.pieces) this.counted(piece, 1);
-        frame.bytes = data.length;
-        frame.long = data.length > this.pieceSize();
-        delete frame.currentLive;
+        this.materializeCurrentLive(frame, Buffer.from(frame.currentLive.read(), "utf8"));
       }
       if (!frame.begun && frame.beforeWrite && !frame.beforeWrite()) {
         this.queue.shift();
@@ -528,6 +523,42 @@ export class Outbox {
     const awaitedUnmarked = this.awaited.some((wait) => wait.end > this.marked);
     if ((this.queue.length || ended || awaitedUnmarked) && this.written > this.marked) this.mark();
     this.release();
+  }
+
+  private materializeCurrentLive(frame: Frame, data: Buffer): void {
+    for (const piece of frame.pieces) this.counted(piece, -1);
+    frame.pieces = this.piecesOf(data, false);
+    for (const piece of frame.pieces) this.counted(piece, 1);
+    frame.bytes = data.length;
+    frame.long = data.length > this.pieceSize();
+    delete frame.currentLive;
+  }
+
+  private promoteCurrentLive(): void {
+    let at = 0;
+    while (at < this.queue.length) {
+      const frame = this.queue[at] as Frame;
+      if (frame.begun || frame.about !== "result" || !frame.long) break;
+      at++;
+    }
+    if (at === 0) return;
+    const current = this.queue[at];
+    if (!current?.currentLive || current.begun) return;
+    const data = Buffer.from(current.currentLive.read(), "utf8");
+    const earlier = this.queue.slice(0, at);
+    if (earlier.some((frame) => frame.passed + data.length > frame.bytes)) return;
+    this.queue.splice(at, 1);
+    for (const frame of earlier) frame.passed += data.length;
+    this.materializeCurrentLive(current, data);
+    this.queue.unshift(current);
+    let following = at + 1;
+    while (following < this.queue.length) {
+      const frame = this.queue[following] as Frame;
+      if (frame.begun || frame.about !== "result" || frame.long) break;
+      this.queue.splice(following, 1);
+      this.place(frame);
+      following++;
+    }
   }
 
   /**
