@@ -5,6 +5,7 @@ import { ResourceReporting } from "../../src/core/computers/resourceReporting";
 import { readResourceReporting } from "../../src/core/computers/resourceReportingRead";
 import { claimLink, dialHome } from "../../src/core/devices/dial";
 import { HomeLink } from "../../src/core/devices/homeLink";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
@@ -63,8 +64,8 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
     link.start();
     await connected;
     await openDevices(app.page);
-    const resources = app.page.getByRole("region", { name: "Resources" });
-    await expect(resources).toContainText("Running as Builder");
+    const resources = app.page.locator("[data-devices]").getByRole("region", { name: "Resources" });
+    await expect(resources).toContainText(m.placeRunningAs({ user: "Builder" }));
     await expect(resources).not.toContainText("37.5% CPU");
     reporting.set(true);
     await expect(resources).toContainText("37.5% CPU");

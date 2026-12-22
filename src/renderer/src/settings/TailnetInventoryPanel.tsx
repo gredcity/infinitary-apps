@@ -2,7 +2,7 @@ import type { TailnetSetupInput } from "@shared/channels/ownWindow";
 import { formatDateTime, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { InvokeResponse } from "@shared/ipc";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
 
 type Inventory = InvokeResponse<"inf:tailnet:inventory">;
@@ -10,6 +10,7 @@ type Status = InvokeResponse<"inf:tailnet:setup-status">;
 const empty: Inventory = { status: "unavailable", devices: [] };
 
 export function TailnetInventoryPanel() {
+  const id = useId();
   const [status, setStatus] = useState<Status>({
     available: false,
     configured: false,
@@ -92,18 +93,20 @@ export function TailnetInventoryPanel() {
                 void run({ kind: "configure", clientId, secret: value, dedicated: true });
               }}
             >
-              <label>
+              <label htmlFor={`${id}-client`}>
                 {m.tailnetClientId()}
                 <Input
+                  id={`${id}-client`}
                   value={clientId}
                   onChange={(event) => setClientId(event.currentTarget.value)}
                   required
                   autoComplete="off"
                 />
               </label>
-              <label>
+              <label htmlFor={`${id}-secret`}>
                 {m.tailnetClientSecret()}
                 <Input
+                  id={`${id}-secret`}
                   type="password"
                   value={secret}
                   onChange={(event) => setSecret(event.currentTarget.value)}
@@ -131,9 +134,10 @@ export function TailnetInventoryPanel() {
                 void run({ kind: "enable", network });
               }}
             >
-              <label>
+              <label htmlFor={`${id}-network`}>
                 {m.tailnetNetworkId()}
                 <Input
+                  id={`${id}-network`}
                   value={network}
                   onChange={(event) => setNetwork(event.currentTarget.value)}
                   required
