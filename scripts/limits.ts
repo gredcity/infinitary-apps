@@ -1346,7 +1346,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
 export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/computers/tailnetInventory.ts": {
     MAX_BACKOFF_MS:
-      "failed inventory reads retry at most hourly; a successful read or a new selection resets the backoff",
+      "failed inventory reads retry after delays doubling from five minutes to a one-hour cap; a successful read or a new selection resets the backoff",
   },
   "src/core/accounts/credentialHealth.ts": {
     CREDENTIAL_RENEW_MAX_ATTEMPTS: "proactive renewal stops; a vendor rejection or a remedy still renews",

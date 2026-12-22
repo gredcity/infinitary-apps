@@ -518,7 +518,7 @@ export class Outbox {
       const frame = this.queue[at] as Frame;
       if (frame.begun || frame.about !== "result" || !frame.long) break;
       if (frame.beforeWrite && !frame.beforeWrite()) {
-        if (at === 0) return;
+        if (at === 0) return { earlier: [], refused: true };
         refused = true;
         break;
       }

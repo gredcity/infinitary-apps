@@ -98,6 +98,21 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it.each([false, true])("SCR-50 refuses a leading long result once, parts %s", (parts) => {
+    const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+    out.parts = parts;
+    const blocker = "b".repeat(128);
+    let refusals = 0;
+    out.send(blocker);
+    out.send("r".repeat(4205), undefined, "result", () => {
+      refusals++;
+      return false;
+    });
+    socket.answerAll();
+    expect(refusals).toBe(1);
+    expect(framesRead(socket, parts)).toEqual([blocker]);
+  });
+
   it.each([false, true])(
     "SCR-50 excludes refused frames from the reply allowance, parts %s",
     (parts) => {
