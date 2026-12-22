@@ -213,6 +213,8 @@ export function follow(
     retryMs?: number[];
     pingMs?: number;
     onInvoke?: HomeLinkOptions["onInvoke"];
+    onLive?: HomeLinkOptions["onLive"];
+    onCaughtUp?: HomeLinkOptions["onCaughtUp"];
     /** The spelling of channel names it writes, as a device that moved to Infinitary writes its own. */
     speaks?: Spelling;
     /** The contract version its hello advertises, independent of named additions. */
@@ -309,11 +311,15 @@ export function follow(
       replays.push(replayed);
       numbered.push({ seq: reading });
     },
-    onLive: (channel, payload) => lives.push({ channel, payload }),
+    onLive: (channel, payload) => {
+      lives.push({ channel, payload });
+      options.onLive?.(channel, payload);
+    },
     onWelcoming: (_catchUp, missed) => welcomes.push({ missed, contact: link.state().contact }),
     onCaughtUp: (catchUp) => {
       catchUps.push(catchUp);
       numbered.push({ seq: reading, welcome: catchUp });
+      options.onCaughtUp?.(catchUp);
     },
     onDropped: () => drops.push(catchUps.length),
     onReplayed: () => replayed.push(pushes.length),

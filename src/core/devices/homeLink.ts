@@ -498,6 +498,10 @@ export class HomeLink {
     return this.open ? { welcome: this.welcomes, run: localDoorRunOf(this.open) } : null;
   }
 
+  reconnect(welcome: number): void {
+    if (this.open && this.welcomes === welcome) this.open.terminate();
+  }
+
   private stopOnAbort: (() => void) | undefined;
 
   /** Starts dialing; it keeps dialing until it is closed or the home removes the device. */

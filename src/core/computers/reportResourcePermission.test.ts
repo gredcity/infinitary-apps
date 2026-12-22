@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { contractChange } from "../connection/contractChanges";
 import type { HomeLinkState } from "../devices/homeLink";
@@ -33,8 +33,11 @@ it("SCR-50 sends one withdrawal when authority changes during a notice", () => {
   };
   const notice = reportResourcePermission(reporting, {
     state: () => state,
+    connection: () => ({ welcome: 1, run: null }),
+    reconnect: () => {},
     invoke: async (channel, args) => {
       notices.push({ channel, args });
+      return { ok: true };
     },
   });
   reporting.set(true);
@@ -45,4 +48,59 @@ it("SCR-50 sends one withdrawal when authority changes during a notice", () => {
     },
   ]);
   notice.stop();
+});
+
+it("SCR-50 disconnects on an unacknowledged notice and sends only the latest permission after welcome", async () => {
+  vi.useFakeTimers();
+  try {
+    const authority = {
+      homePin: "home-public-key",
+      deviceId: "work-computer",
+      localPin: "worker-public-key",
+      joinedAt: 1734379200000,
+      homeNumber: 1,
+    };
+    const reporting = new ResourceReporting(
+      join(scratchDir("report-notice-"), "reporting.json"),
+      () => authority,
+    );
+    let welcome = 1;
+    const sent: boolean[] = [];
+    const reconnects: number[] = [];
+    const state: HomeLinkState = {
+      contact: "in-reach",
+      access: null,
+      homeVersion: null,
+      homeChanges: [contractChange("private-resource-reporting")],
+      name: null,
+      takesWork: null,
+      onHomeMac: null,
+      heardAt: null,
+      removed: false,
+    };
+    const notice = reportResourcePermission(reporting, {
+      state: () => state,
+      connection: () => ({ welcome, run: null }),
+      reconnect: (current) => {
+        reconnects.push(current);
+      },
+      invoke: async (_channel, args) => {
+        const [permission] = args as [{ enabled: boolean }];
+        sent.push(permission.enabled);
+        return new Promise(() => {});
+      },
+    });
+    reporting.set(true);
+    reporting.set(false);
+    expect(sent).toEqual([true]);
+    expect(reconnects).toEqual([1]);
+    welcome = 2;
+    notice.reached();
+    expect(sent).toEqual([true, false]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(reconnects).toEqual([1, 2]);
+    notice.stop();
+  } finally {
+    vi.useRealTimers();
+  }
 });

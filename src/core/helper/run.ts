@@ -25,6 +25,7 @@ import {
   PRIVATE_RESOURCE_IDENTITY_ORDER,
   PRIVATE_RESOURCE_ORDER,
   PRIVATE_RESOURCE_PRIORITIES_ORDER,
+  PRIVATE_RESOURCE_SELECTION_LIVE,
   RESOURCE_ORDER,
   resourceOrders,
 } from "@shared/resources";
@@ -883,6 +884,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onPush: () => {},
     onLive: (channel) => {
       if (channel === HOME_GOODBYE_LIVE) homeSlept = true;
+      if (channel === PRIVATE_RESOURCE_SELECTION_LIVE) reportingNotice.reached();
     },
     // Each welcome, the home may have restarted - within the link's grace,
     // with no change of contact here - so what it has not kept goes again,

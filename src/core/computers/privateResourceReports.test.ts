@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -30,6 +31,32 @@ it("SCR-50 rejects a permission notice from a replaced work session", async () =
       { enabled: false, revision: "a2649034-35e5-4a26-9ebe-8b5f906e6871" },
     ]);
     expect(notices).toEqual([false]);
+  } finally {
+    first.link.close();
+    second.link.close();
+  }
+});
+
+it("SCR-50 tells the surviving work session to reconcile permission when it is selected again", async () => {
+  const at = await home();
+  const grant = await at.joinWork();
+  const first = follow(grant, { changes: ["private-resource-selection"] });
+  const second = follow(grant, { changes: ["private-resource-selection"] });
+  const selected = (link: typeof first) =>
+    link.lives.filter((entry) => entry.channel === PRIVATE_RESOURCE_SELECTION_LIVE).length;
+  first.link.start();
+  try {
+    await first.until(() => selected(first) === 1);
+    second.link.start();
+    await second.until(() => selected(second) === 1);
+    second.link.close();
+    await first.until(() => selected(first) === 2);
+    expect(
+      first.lives.filter((entry) => entry.channel === PRIVATE_RESOURCE_SELECTION_LIVE),
+    ).toEqual([
+      { channel: PRIVATE_RESOURCE_SELECTION_LIVE, payload: null },
+      { channel: PRIVATE_RESOURCE_SELECTION_LIVE, payload: null },
+    ]);
   } finally {
     first.link.close();
     second.link.close();
@@ -87,7 +114,13 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
+  let notice: ReturnType<typeof reportResourcePermission> | undefined;
   const { link, until } = follow(grant, {
+    changes: ["private-resource-reporting", "private-resource-selection"],
+    onCaughtUp: () => notice?.reached(),
+    onLive: (channel) => {
+      if (channel === PRIVATE_RESOURCE_SELECTION_LIVE) notice?.reached();
+    },
     onInvoke: (_channel, _args, session) =>
       readResourceReporting(reporting, session, async () => {
         if (hold) {
@@ -124,7 +157,7 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     },
   };
   reports = new PrivateResourceReports(currentWork, () => now);
-  const notice = reportResourcePermission(reporting, link);
+  notice = reportResourcePermission(reporting, link);
   link.start();
   try {
     await until(() => link.state().contact === "in-reach");
@@ -184,7 +217,7 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
   } finally {
     release();
     deliver();
-    notice.stop();
+    notice?.stop();
     reports.dispose();
     link.close();
     detach();

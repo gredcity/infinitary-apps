@@ -45,6 +45,7 @@ import {
 } from "@shared/devices";
 import { type FmEvent, isStreamedEvent } from "@shared/events";
 import { HOME_MOVE_START_HERE, HOME_MOVED_LIVE } from "@shared/homeMove";
+import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import {
   CORE_INVOKE_CHANNELS,
   type CoreInvokeChannel,
@@ -191,6 +192,7 @@ export type { HomeSource } from "./homeSource";
 /** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
 const READINGS_CHANNEL = "inf:computers:resources";
 const PRIVATE_REPORTING = contractChange("private-resource-reporting");
+const PRIVATE_RESOURCE_SELECTION = contractChange("private-resource-selection");
 const HOME_RESOURCE_PERMISSION = contractChange("home-resource-permission");
 
 /**
@@ -489,6 +491,19 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // i18n-exempt: Diagnostic for developers, not a person-facing message.
         onProblem(`a work session listener failed: ${(error as Error).message}`);
       }
+    }
+    if (session && listsChange(session.changes, PRIVATE_RESOURCE_SELECTION)) {
+      const chosen = session.client;
+      chosen.out.send(
+        JSON.stringify({
+          t: "live",
+          channel: channelIn(PRIVATE_RESOURCE_SELECTION_LIVE, chosen.spelling),
+          payload: null,
+        }),
+        undefined,
+        "live",
+        () => sessions.get(deviceId) === session && !chosen.closing,
+      );
     }
   };
   const currentSession = (deviceId: string) => {

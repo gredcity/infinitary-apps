@@ -14,6 +14,7 @@ export const RESOURCE_READ_TIMEOUT_MS = 5_000;
 export const RESOURCE_OBSERVATIONS_SINCE = "6.3.0";
 export const DISK_ORDER = "inf:computer:disk";
 export const RESOURCE_ORDER = "inf:computer:resources";
+export const PRIVATE_RESOURCE_SELECTION_LIVE = "inf:work:resource-reporting-selected";
 export const PRIVATE_RESOURCE_ORDER = "inf:computer:private-resources";
 export const PRIVATE_RESOURCE_IDENTITY_ORDER = "inf:computer:private-resource-identity";
 export const PRIVATE_RESOURCE_PRIORITIES_ORDER = "inf:computer:private-resource-priorities";
