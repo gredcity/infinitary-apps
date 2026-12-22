@@ -98,6 +98,40 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  it.each([256, 512])("SCR-50 preserves a mixed suffix after a %i-byte reply", (replyBytes) => {
+    const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+    const blocker = "b".repeat(128);
+    const earlier = "e".repeat(replyBytes);
+    const current = "p".repeat(64);
+    const a = "a".repeat(64);
+    const b = "s".repeat(128);
+    const live = "live";
+    const numbered = push(1, "inf:devices:changed", 20);
+    out.send(blocker);
+    out.send(earlier, undefined, "result");
+    out.currentLive("private", () => current);
+    out.send(a, undefined, "result");
+    out.send(b, undefined, "result");
+    out.send(live, undefined, "live");
+    out.send(numbered.text, undefined, numbered.about);
+    let acknowledgedPieces = 0;
+    let acknowledgedFrames: string[] | undefined;
+    out.whenAnswered(() => {
+      acknowledgedFrames = framesRead(socket, false, acknowledgedPieces);
+    });
+    let answered = 0;
+    while (answered < socket.pings.length) {
+      acknowledgedPieces = socket.pingedAfter[answered] as number;
+      socket.answer(socket.pings[answered++] as string);
+    }
+    const expected =
+      replyBytes === 256
+        ? [blocker, current, a, b, earlier, live, numbered.text]
+        : [blocker, current, a, b, live, numbered.text, earlier];
+    expect(framesRead(socket, false)).toEqual(expected);
+    expect(acknowledgedFrames).toEqual(expected);
+  });
+
   it.each([0, 1, 2])("SCR-50 preserves %i later short replies and their waiters", (count) => {
     const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 0 });
     const blocker = "b".repeat(64);

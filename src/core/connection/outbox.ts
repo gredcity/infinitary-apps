@@ -302,13 +302,13 @@ export class Outbox {
    * keep their order among themselves, pushes keep their numbered order,
    * and nothing goes ahead of a frame that is not a long answer.
    */
-  private place(frame: Frame): void {
+  private place(frame: Frame, end = this.queue.length): Frame | undefined {
     const ahead =
       !frame.currentLive &&
       (typeof frame.about === "object" ||
         frame.about === "live" ||
         (frame.about === "result" && !frame.long));
-    let at = this.queue.length;
+    let at = end;
     if (ahead)
       while (at > 0) {
         const before = this.queue[at - 1] as Frame;
@@ -320,8 +320,10 @@ export class Outbox {
         if (!yields) break;
         at--;
       }
-    for (const passed of this.queue.slice(at)) passed.passed += frame.bytes;
+    const lastPassed = at < end ? this.queue[end - 1] : undefined;
+    for (let i = at; i < end; i++) (this.queue[i] as Frame).passed += frame.bytes;
     this.queue.splice(at, 0, frame);
+    return lastPassed;
   }
 
   /**
@@ -558,16 +560,18 @@ export class Outbox {
     let end = at + 1;
     while (end < this.queue.length) {
       const frame = this.queue[end] as Frame;
-      if (frame.begun || frame.about !== "result" || frame.long) break;
+      const eligible =
+        !frame.currentLive &&
+        (typeof frame.about === "object" ||
+          frame.about === "live" ||
+          (frame.about === "result" && !frame.long));
+      if (frame.begun || !eligible) break;
       end++;
     }
     const following = this.queue.splice(at + 1, end - at - 1);
+    let boundary = at + 1;
     for (const frame of following) {
-      const before = this.queue.slice();
-      this.place(frame);
-      const placed = this.queue.indexOf(frame);
-      const passed = before.filter((candidate) => this.queue.indexOf(candidate) > placed);
-      const lastPassed = passed.at(-1);
+      const lastPassed = this.place(frame, boundary++);
       if (lastPassed) {
         for (const wait of this.awaited) if (wait.after === frame) wait.after = lastPassed;
       }
