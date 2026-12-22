@@ -15918,7 +15918,7 @@
     },
     "inf:devices:home-resource-permission:set": {
       "effect": "change",
-      "reach": "views",
+      "reach": "home",
       "request": {
         "type": "array",
         "prefixItems": [

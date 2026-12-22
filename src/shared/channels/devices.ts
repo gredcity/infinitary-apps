@@ -118,7 +118,7 @@ export const deviceChannels = {
   "inf:devices:home-resource-permission:set": {
     effect: "change",
     surface: "core",
-    reach: "views",
+    reach: "home",
     request: z.tuple([z.boolean()]),
     response: z.boolean(),
   },
