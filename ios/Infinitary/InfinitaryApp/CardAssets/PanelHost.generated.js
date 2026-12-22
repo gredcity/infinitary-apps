@@ -108412,6 +108412,198 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing was reset.`;
   }
+  function resourceDashboardAhead(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المقدمة: ${count}`;
+      case "de":
+        return `Davor: ${count}`;
+      case "es":
+        return `Por delante: ${count}`;
+      case "fr":
+        return `En attente avant : ${count}`;
+      case "ja":
+        return `順番待ち：前に ${count} 件`;
+      case "ko":
+        return `앞선 작업: ${count}`;
+      case "pt-BR":
+        return `À frente: ${count}`;
+      case "ru":
+        return `Впереди: ${count}`;
+      case "vi":
+        return `Số mục phía trước: ${count}`;
+      case "zh-Hans":
+        return `前方排队：${count}`;
+      case "zh-Hant":
+        return `前方等候：${count}`;
+      case "en-XA":
+        return `[Åĥéáð: ${count} ~~~]`;
+      case "ar-XB":
+        return `‮Ahead: ‬${count}`;
+    }
+    return `Ahead: ${count}`;
+  }
+  function resourceDashboardCapacity() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار موارد متاحة`;
+      case "de":
+        return `Wartet auf Kapazität`;
+      case "es":
+        return `Esperando capacidad`;
+      case "fr":
+        return `En attente de capacité`;
+      case "ja":
+        return `空き容量を待機中`;
+      case "ko":
+        return `리소스 대기 중`;
+      case "pt-BR":
+        return `Aguardando capacidade`;
+      case "ru":
+        return `Ожидание ресурсов`;
+      case "vi":
+        return `Đang chờ tài nguyên`;
+      case "zh-Hans":
+        return `等待可用资源`;
+      case "zh-Hant":
+        return `等候可用資源`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ çáþáçîţý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for capacity‬`;
+    }
+    return `Waiting for capacity`;
+  }
+  function resourceDashboardCoverage(input2) {
+    const gaps = input2.gaps;
+    const listed = input2.listed;
+    const reporting = input2.reporting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكمبيوتر الرئيسي والأجهزة المقترنة: ${listed} · ترسل تقارير: ${reporting} · بلا تقرير حديث: ${gaps}`;
+      case "de":
+        return `Hauptcomputer und gekoppelte Geräte: ${listed} · Mit Bericht: ${reporting} · Lücken: ${gaps}`;
+      case "es":
+        return `Equipo principal y dispositivos vinculados: ${listed} · Con informes: ${reporting} · Sin informes actuales: ${gaps}`;
+      case "fr":
+        return `Ordinateur principal et appareils jumelés : ${listed} · Rapports à jour : ${reporting} · Sans rapport à jour : ${gaps}`;
+      case "ja":
+        return `ホームコンピュータとペアリング済みのデバイス：${listed} · 報告中：${reporting} · 最新の報告なし：${gaps}`;
+      case "ko":
+        return `홈 컴퓨터 및 페어링된 기기: ${listed} · 보고 중: ${reporting} · 최신 보고 없음: ${gaps}`;
+      case "pt-BR":
+        return `Computador principal e dispositivos pareados: ${listed} · Com relatório atual: ${reporting} · Sem relatório atual: ${gaps}`;
+      case "ru":
+        return `Основной компьютер и сопряжённые устройства: ${listed} · С отчётом: ${reporting} · Без свежего отчёта: ${gaps}`;
+      case "vi":
+        return `Máy tính chính và thiết bị đã ghép đôi: ${listed} · Đang báo cáo: ${reporting} · Thiếu báo cáo mới: ${gaps}`;
+      case "zh-Hans":
+        return `主电脑和已配对设备：${listed} · 正在报告：${reporting} · 缺少最新报告：${gaps}`;
+      case "zh-Hant":
+        return `主電腦和已配對裝置：${listed} · 正在回報：${reporting} · 缺少最新回報：${gaps}`;
+      case "en-XA":
+        return `[Ĥöɱé áñð þáîŕéð ðéṽîçéš: ${listed} · Ŕéþöŕţîñĝ: ${reporting} · Ĝáþš: ${gaps} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Home and paired devices: ‬${listed}‮ · Reporting: ‬${reporting}‮ · Gaps: ‬${gaps}`;
+    }
+    return `Home and paired devices: ${listed} · Reporting: ${reporting} · Gaps: ${gaps}`;
+  }
+  function resourceDashboardCritical() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط حرج على الذاكرة`;
+      case "de":
+        return `Kritischer Speicherdruck`;
+      case "es":
+        return `Presión de memoria crítica`;
+      case "fr":
+        return `Pression critique sur la mémoire`;
+      case "ja":
+        return `メモリ負荷が深刻`;
+      case "ko":
+        return `심각한 메모리 압력`;
+      case "pt-BR":
+        return `Pressão crítica de memória`;
+      case "ru":
+        return `Критическая нехватка памяти`;
+      case "vi":
+        return `Áp lực bộ nhớ nghiêm trọng`;
+      case "zh-Hans":
+        return `内存压力严重`;
+      case "zh-Hant":
+        return `記憶體壓力嚴重`;
+      case "en-XA":
+        return `[Çŕîţîçáļ ɱéɱöŕý þŕéššûŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critical memory pressure‬`;
+    }
+    return `Critical memory pressure`;
+  }
+  function resourceDashboardDeclared(input2) {
+    const cpu = input2.cpu;
+    const memory = input2.memory;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموارد المعلنة: ${cpu} معالج · ${memory} GiB`;
+      case "de":
+        return `Angegeben: ${cpu} CPU · ${memory} GiB`;
+      case "es":
+        return `Declarado: ${cpu} CPU · ${memory} GiB`;
+      case "fr":
+        return `Déclaré : ${cpu} CPU · ${memory} Gio`;
+      case "ja":
+        return `申告値：CPU ${cpu} · ${memory} GiB`;
+      case "ko":
+        return `신고한 리소스: CPU ${cpu} · ${memory} GiB`;
+      case "pt-BR":
+        return `Declarado: ${cpu} CPU · ${memory} GiB`;
+      case "ru":
+        return `Заявлено: ${cpu} ЦП · ${memory} ГиБ`;
+      case "vi":
+        return `Đã khai báo: ${cpu} CPU · ${memory} GiB`;
+      case "zh-Hans":
+        return `已声明：${cpu} 个 CPU · ${memory} GiB`;
+      case "zh-Hant":
+        return `已宣告：${cpu} 個 CPU · ${memory} GiB`;
+      case "en-XA":
+        return `[Ðéçļáŕéð: ${cpu} ÇÞÛ · ${memory} ĜîƁ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Declared: ‬${cpu}‮ CPU · ‬${memory}‮ GiB‬`;
+    }
+    return `Declared: ${cpu} CPU · ${memory} GiB`;
+  }
+  function resourceDashboardFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشل التقرير`;
+      case "de":
+        return `Bericht fehlgeschlagen`;
+      case "es":
+        return `Error del informe`;
+      case "fr":
+        return `Échec du rapport`;
+      case "ja":
+        return `報告に失敗`;
+      case "ko":
+        return `보고 실패`;
+      case "pt-BR":
+        return `Falha no relatório`;
+      case "ru":
+        return `Ошибка отчёта`;
+      case "vi":
+        return `Báo cáo thất bại`;
+      case "zh-Hans":
+        return `报告失败`;
+      case "zh-Hant":
+        return `回報失敗`;
+      case "en-XA":
+        return `[Ŕéþöŕţ ƒáîļéð ~~~~~]`;
+      case "ar-XB":
+        return `‮Report failed‬`;
+    }
+    return `Report failed`;
+  }
   function resourceDashboardHolds(input2) {
     const count = input2.count;
     switch (currentLanguage()) {
@@ -108663,6 +108855,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Known reporting capacity: ${cpu} logical CPUs · ${memory} GB memory`;
   }
+  function resourceDashboardLastReport(input2) {
+    const seconds = input2.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر تقرير قبل ${seconds} ث`;
+      case "de":
+        return `Letzter Bericht vor ${seconds} s`;
+      case "es":
+        return `Último informe: hace ${seconds} s`;
+      case "fr":
+        return `Dernier rapport : il y a ${seconds} s`;
+      case "ja":
+        return `最終報告：${seconds} 秒前`;
+      case "ko":
+        return `마지막 보고: ${seconds}초 전`;
+      case "pt-BR":
+        return `Último relatório: há ${seconds} s`;
+      case "ru":
+        return `Последний отчёт: ${seconds} с назад`;
+      case "vi":
+        return `Báo cáo gần nhất: ${seconds} giây trước`;
+      case "zh-Hans":
+        return `上次报告：${seconds} 秒前`;
+      case "zh-Hant":
+        return `上次回報：${seconds} 秒前`;
+      case "en-XA":
+        return `[Ļášţ ŕéþöŕţ: ${seconds} š áĝö ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Last report: ‬${seconds}‮ s ago‬`;
+    }
+    return `Last report: ${seconds} s ago`;
+  }
+  function resourceDashboardListed(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في القائمة: ${count}`;
+      case "de":
+        return `Aufgelistet: ${count}`;
+      case "es":
+        return `En la lista: ${count}`;
+      case "fr":
+        return `Appareils listés : ${count}`;
+      case "ja":
+        return `一覧：${count}`;
+      case "ko":
+        return `목록: ${count}`;
+      case "pt-BR":
+        return `Na lista: ${count}`;
+      case "ru":
+        return `В списке: ${count}`;
+      case "vi":
+        return `Trong danh sách: ${count}`;
+      case "zh-Hans":
+        return `已列出：${count}`;
+      case "zh-Hant":
+        return `已列出：${count}`;
+      case "en-XA":
+        return `[Ļîšţéð: ${count} ~~~]`;
+      case "ar-XB":
+        return `‮Listed: ‬${count}`;
+    }
+    return `Listed: ${count}`;
+  }
   function resourceDashboardMeasured(input2) {
     const cpu = input2.cpu;
     const memory = input2.memory;
@@ -108729,6 +108985,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Measured: ${cpu}% CPU · memory unavailable`;
   }
+  function resourceDashboardMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فات فحصان أثناء الخمول`;
+      case "de":
+        return `Zwei Prüfungen im Leerlauf verpasst`;
+      case "es":
+        return `Se omitieron dos comprobaciones en reposo`;
+      case "fr":
+        return `Deux contrôles manqués au repos`;
+      case "ja":
+        return `アイドル時の確認が2回欠落`;
+      case "ko":
+        return `유휴 상태 확인 두 번 누락`;
+      case "pt-BR":
+        return `Duas verificações perdidas em repouso`;
+      case "ru":
+        return `Пропущены две проверки в режиме простоя`;
+      case "vi":
+        return `Đã bỏ lỡ hai lần kiểm tra khi nhàn rỗi`;
+      case "zh-Hans":
+        return `已错过两次空闲检查`;
+      case "zh-Hant":
+        return `已錯過兩次閒置檢查`;
+      case "en-XA":
+        return `[Ţŵö îðļé çĥéçķš ɱîššéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Two idle checks missed‬`;
+    }
+    return `Two idle checks missed`;
+  }
   function resourceDashboardNoMatches() {
     switch (currentLanguage()) {
       case "ar":
@@ -108759,6 +109046,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No matching computers.‬`;
     }
     return `No matching computers.`;
+  }
+  function resourceDashboardOlder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصدار أقدم`;
+      case "de":
+        return `Ältere Version`;
+      case "es":
+        return `Versión anterior`;
+      case "fr":
+        return `Version antérieure`;
+      case "ja":
+        return `古いバージョン`;
+      case "ko":
+        return `이전 버전`;
+      case "pt-BR":
+        return `Versão anterior`;
+      case "ru":
+        return `Более старая версия`;
+      case "vi":
+        return `Phiên bản cũ hơn`;
+      case "zh-Hans":
+        return `较早版本`;
+      case "zh-Hant":
+        return `較舊版本`;
+      case "en-XA":
+        return `[Öļðéŕ ṽéŕšîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Older version‬`;
+    }
+    return `Older version`;
   }
   function resourceDashboardPartial() {
     switch (currentLanguage()) {
@@ -108791,6 +109109,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.`;
   }
+  function resourceDashboardPending() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد تقرير بعد`;
+      case "de":
+        return `Noch kein Bericht`;
+      case "es":
+        return `Aún no hay informes`;
+      case "fr":
+        return `Pas encore de rapport`;
+      case "ja":
+        return `まだ報告がありません`;
+      case "ko":
+        return `아직 보고 없음`;
+      case "pt-BR":
+        return `Ainda sem relatório`;
+      case "ru":
+        return `Отчётов пока нет`;
+      case "vi":
+        return `Chưa có báo cáo`;
+      case "zh-Hans":
+        return `尚无报告`;
+      case "zh-Hant":
+        return `尚無回報`;
+      case "en-XA":
+        return `[Ñö ŕéþöŕţ ýéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮No report yet‬`;
+    }
+    return `No report yet`;
+  }
+  function resourceDashboardPressure() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغط على الذاكرة`;
+      case "de":
+        return `Speicherdruck`;
+      case "es":
+        return `Presión de memoria`;
+      case "fr":
+        return `Pression sur la mémoire`;
+      case "ja":
+        return `メモリ負荷あり`;
+      case "ko":
+        return `메모리 압력`;
+      case "pt-BR":
+        return `Pressão de memória`;
+      case "ru":
+        return `Нехватка памяти`;
+      case "vi":
+        return `Áp lực bộ nhớ`;
+      case "zh-Hans":
+        return `内存压力`;
+      case "zh-Hant":
+        return `記憶體壓力`;
+      case "en-XA":
+        return `[Ṁéɱöŕý þŕéššûŕé ~~~~~]`;
+      case "ar-XB":
+        return `‮Memory pressure‬`;
+    }
+    return `Memory pressure`;
+  }
+  function resourceDashboardRestricted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مقيّد`;
+      case "de":
+        return `Eingeschränkt`;
+      case "es":
+        return `Restringido`;
+      case "fr":
+        return `Accès restreint`;
+      case "ja":
+        return `制限あり`;
+      case "ko":
+        return `제한됨`;
+      case "pt-BR":
+        return `Restrito`;
+      case "ru":
+        return `Доступ ограничен`;
+      case "vi":
+        return `Bị hạn chế`;
+      case "zh-Hans":
+        return `受限`;
+      case "zh-Hant":
+        return `受限`;
+      case "en-XA":
+        return `[Ŕéšţŕîçţéð ~~~~]`;
+      case "ar-XB":
+        return `‮Restricted‬`;
+    }
+    return `Restricted`;
+  }
   function resourceDashboardSearch() {
     switch (currentLanguage()) {
       case "ar":
@@ -108821,6 +109232,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Search computers‬`;
     }
     return `Search computers`;
+  }
+  function resourceDashboardStale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التقرير قديم`;
+      case "de":
+        return `Bericht veraltet`;
+      case "es":
+        return `Informe desactualizado`;
+      case "fr":
+        return `Rapport obsolète`;
+      case "ja":
+        return `報告の期限切れ`;
+      case "ko":
+        return `오래된 보고`;
+      case "pt-BR":
+        return `Relatório desatualizado`;
+      case "ru":
+        return `Отчёт устарел`;
+      case "vi":
+        return `Báo cáo đã cũ`;
+      case "zh-Hans":
+        return `报告已过期`;
+      case "zh-Hant":
+        return `回報已過期`;
+      case "en-XA":
+        return `[Ŕéþöŕţ öûţ öƒ ðáţé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Report out of date‬`;
+    }
+    return `Report out of date`;
   }
   function resourceDashboardTitle() {
     switch (currentLanguage()) {
@@ -222628,6 +223070,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resetRunEnded,
     resetScreenKeeps,
     resetScreenKept,
+    resourceDashboardAhead,
+    resourceDashboardCapacity,
+    resourceDashboardCoverage,
+    resourceDashboardCritical,
+    resourceDashboardDeclared,
+    resourceDashboardFailed,
     resourceDashboardHolds,
     resourceDashboardHoldsStale,
     resourceDashboardHomePermission,
@@ -222636,11 +223084,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resourceDashboardInventoryStale,
     resourceDashboardInventoryUnknown,
     resourceDashboardKnownCapacity,
+    resourceDashboardLastReport,
+    resourceDashboardListed,
     resourceDashboardMeasured,
     resourceDashboardMemoryUnknown,
+    resourceDashboardMissing,
     resourceDashboardNoMatches,
+    resourceDashboardOlder,
     resourceDashboardPartial,
+    resourceDashboardPending,
+    resourceDashboardPressure,
+    resourceDashboardRestricted,
     resourceDashboardSearch,
+    resourceDashboardStale,
     resourceDashboardTitle,
     resourceDashboardUnavailable,
     resourceReportingChangeFailed,
@@ -228953,6 +229409,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resetRunEnded": [],
     "resetScreenKeeps": [],
     "resetScreenKept": [],
+    "resourceDashboardAhead": ["count"],
+    "resourceDashboardCapacity": [],
+    "resourceDashboardCoverage": ["gaps", "listed", "reporting"],
+    "resourceDashboardCritical": [],
+    "resourceDashboardDeclared": ["cpu", "memory"],
+    "resourceDashboardFailed": [],
     "resourceDashboardHolds": ["count"],
     "resourceDashboardHoldsStale": [],
     "resourceDashboardHomePermission": [],
@@ -228961,11 +229423,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resourceDashboardInventoryStale": [],
     "resourceDashboardInventoryUnknown": [],
     "resourceDashboardKnownCapacity": ["cpu", "memory"],
+    "resourceDashboardLastReport": ["seconds"],
+    "resourceDashboardListed": ["count"],
     "resourceDashboardMeasured": ["cpu", "memory", "total"],
     "resourceDashboardMemoryUnknown": ["cpu"],
+    "resourceDashboardMissing": [],
     "resourceDashboardNoMatches": [],
+    "resourceDashboardOlder": [],
     "resourceDashboardPartial": [],
+    "resourceDashboardPending": [],
+    "resourceDashboardPressure": [],
+    "resourceDashboardRestricted": [],
     "resourceDashboardSearch": [],
+    "resourceDashboardStale": [],
     "resourceDashboardTitle": [],
     "resourceDashboardUnavailable": [],
     "resourceReportingChangeFailed": [],
@@ -244336,7 +244806,15 @@ ${FRAME_KEYBOARD_SCRIPT}
       enabled: boolean().optional(),
       physicalGroup: number().int().positive().optional(),
       sameAsHome: boolean().optional(),
-      priorities: privateResourcePrioritiesSchema.optional()
+      priorities: privateResourcePrioritiesSchema.optional(),
+      /** On a supporting view's read only, never on the live invalidation. */
+      details: strictObject({
+        lastReportAgeMs: number().nonnegative().optional(),
+        idle: boolean(),
+        missed: boolean(),
+        failed: boolean(),
+        load: object({ ageMs: number().nonnegative(), runs: array(loadRunSchema) }).optional()
+      }).optional()
     })
   );
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);

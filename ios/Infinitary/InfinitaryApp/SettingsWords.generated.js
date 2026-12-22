@@ -22472,7 +22472,15 @@ ${events}` : prompt;
       enabled: boolean().optional(),
       physicalGroup: number().int().positive().optional(),
       sameAsHome: boolean().optional(),
-      priorities: privateResourcePrioritiesSchema.optional()
+      priorities: privateResourcePrioritiesSchema.optional(),
+      /** On a supporting view's read only, never on the live invalidation. */
+      details: strictObject({
+        lastReportAgeMs: number().nonnegative().optional(),
+        idle: boolean(),
+        missed: boolean(),
+        failed: boolean(),
+        load: object({ ageMs: number().nonnegative(), runs: array(loadRunSchema) }).optional()
+      }).optional()
     })
   );
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);
