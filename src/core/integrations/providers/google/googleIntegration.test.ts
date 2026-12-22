@@ -1201,6 +1201,34 @@ describe("Google's sign-in kept in Secrets", () => {
     removal.mockRestore();
   });
 
+  it("removes the replacement Google account without revoking an earlier account's remaining file", async () => {
+    const removal = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(() => {
+      throw new Error("The earlier file could not be removed");
+    });
+    cleanup.push(() => removal.mockRestore());
+    let earlier!: { access: string; refresh: string };
+    let replacement!: { access: string; refresh: string };
+    const { integrations, google } = await fixture(undefined, false, async (dir, google, keys) => {
+      google.knobs.account = "lena.ortiz@gmail.com";
+      earlier = google.grantEarlier([...GOOGLE_SCOPES]);
+      google.knobs.account = STAND_IN_ACCOUNT;
+      replacement = google.grantEarlier([...GOOGLE_SCOPES]);
+      const reference = await keys.keys.keepHidden({
+        consumer: "google-sign-in",
+        label: "Google sign-in",
+        value: Buffer.from(replacement.refresh),
+      });
+      if (!reference) throw new Error("Missing replacement sign-in entry");
+      earlierKeys(dir, earlier);
+      earlierRecord(dir, reference);
+    });
+    await integrations.remove("google");
+    await vi.waitFor(() => expect(google.revoked).toHaveLength(1));
+    expect(google.issued()).toContain(earlier.refresh);
+    expect(google.issued()).not.toContain(replacement.refresh);
+    removal.mockRestore();
+  });
+
   it("leaves an earlier version's file in place while Secrets is locked, and moves it once unlocked", async () => {
     const { dir, integrations, keys } = await fixture(undefined, false, async (dir, google) => {
       earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));

@@ -852,7 +852,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     void letGo();
     const earlier = moved.present() ? moved.lastingKey() : undefined;
     return (async () => {
-      let bearer = token ?? earlier;
+      // An earlier file may belong to the account replaced by this sign-in.
+      let bearer = token ?? (record?.key ? undefined : earlier);
       if (!bearer && record?.key && renewToRevoke && renewingAs) {
         register();
         forgetting.set(record.key, renewingAs);
