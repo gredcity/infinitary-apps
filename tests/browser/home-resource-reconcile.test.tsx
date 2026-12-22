@@ -30,6 +30,39 @@ test("SCR-50 expires a home reading when refresh stops", async () => {
   }
 });
 
+test("SCR-50 does not show a home reading already at the freshness boundary", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");
+  const reading = home.reading;
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: true }),
+    "inf:devices:home-resource-permission": () => true,
+    "inf:devices:home-resource": () => {
+      requests++;
+      return { reading: { ...reading, ageMs: 10_000 } };
+    },
+    "inf:devices:private-resources": [],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => mount.textContent).toContain("Resource reporting permission is on");
+    await expect.poll(() => requests).toBeGreaterThan(0);
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    await expect.poll(() => mount.textContent).toContain("Reading unavailable");
+    expect(mount.textContent).not.toContain("60% CPU");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
 test("SCR-50 rereads local permission after a setter answer even without a push", async () => {
   const home = macBookResourcesView.computers[0];
   if (!home) throw new Error("Missing recorded home reading");
