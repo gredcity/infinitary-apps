@@ -106,6 +106,8 @@ class PhoneSession(
     var onRemoved: (() -> Unit)? = null
     /** Called when the computer says its Secrets changed (`inf:secrets:changed`) and each time it comes back in reach. */
     var onSecretsChanged: (() -> Unit)? = null
+    /** Called with each live word on Resources' permission and reports channels (`PhoneResourceContract`). */
+    var onResourcesHeard: ((String, JsonElement?) -> Unit)? = null
     private val _homeLost = MutableStateFlow(false)
     /**
      * A whole round failed to reach the home, and it has not answered since. A reopen says it is reaching again without
@@ -788,6 +790,8 @@ class PhoneSession(
                 "inf:cards:draft" -> frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
                 // The computers that keep a copy, and the routes, as the home now lists them.
                 PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, frame["payload"])?.let(::updateMac)
+                PhoneResourceContract.permissionLive, PhoneResourceContract.reportsLive ->
+                    onResourcesHeard?.invoke(frame["channel"].text.orEmpty(), frame["payload"])
             }
             "unpaired" -> {
                 // The computer waits for the phone to close: a close that arrives while a read is being sent is lost.
@@ -1655,6 +1659,8 @@ class PhoneSession(
             PhoneGoogleWords.signInReturn,
             // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it.
             PhoneContract.crewGrouping,
+            // Resources in Settings → Devices: the permission and reports a computer sends only to a phone that lists them.
+            *PhoneResourceContract.changes.toTypedArray(),
         )
 
         /**

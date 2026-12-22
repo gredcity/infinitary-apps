@@ -187,6 +187,9 @@ enum class PhoneRequest(val raw: String) {
     `firstRun`("inf:app:first-run"),
     `viewAnswer`("inf:view:answer"),
     `devicesAddedAddressAdd`("inf:devices:added-address:add"),
+    `homeResourcePermission`("inf:devices:home-resource-permission"),
+    `homeResource`("inf:devices:home-resource"),
+    `privateResources`("inf:devices:private-resources"),
     ;
 
     val changes: Boolean
@@ -740,4 +743,12 @@ object PhoneStandbyContract {
     const val offer = "inf:standby:offer"
     const val takeOver = "inf:standby:take-over"
     const val routes = "inf:home:routes"
+}
+
+object PhoneResourceContract {
+    val changes = listOf("home-resource-permission", "private-resource-authority-revision", "private-resource-report-ages")
+    const val permissionLive = "inf:devices:home-resource-permission"
+    const val reportsLive = "inf:devices:private-resources"
+    const val maxAgeMs: Double = 10000.0
+    const val refreshMs = 2000
 }

@@ -172,6 +172,9 @@ public enum PhoneRequest: String, Sendable {
     case firstRun = "inf:app:first-run"
     case viewAnswer = "inf:view:answer"
     case devicesAddedAddressAdd = "inf:devices:added-address:add"
+    case homeResourcePermission = "inf:devices:home-resource-permission"
+    case homeResource = "inf:devices:home-resource"
+    case privateResources = "inf:devices:private-resources"
     public var changes: Bool {
         switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .viewAnswer, .devicesAddedAddressAdd: true; default: false }
     }
@@ -602,4 +605,12 @@ public enum PhoneStandbyContract {
     public static let offer = "inf:standby:offer"
     public static let takeOver = "inf:standby:take-over"
     public static let routes = "inf:home:routes"
+}
+
+public enum PhoneResourceContract {
+    public static let changes = ["home-resource-permission","private-resource-authority-revision","private-resource-report-ages"]
+    public static let permissionLive = "inf:devices:home-resource-permission"
+    public static let reportsLive = "inf:devices:private-resources"
+    public static let maxAgeMs: Double = 10000
+    public static let refreshMs = 2000
 }

@@ -370,6 +370,12 @@ An ask to keep a secret draws one masked field per secret on the card's face, an
 The phone lists `secrets-ask` and `secrets-bring` in its hello, so the computer keeps Save and Bring into Secrets on its cards.
 The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and then a fresh ask, after Chat turns the ask to its back with the caret in the back's field and a reply shows in the back's thread, `cards-secret-bring` (`CardsSecretBringJourney`) ticks and brings one row and ends a `.env` read without bringing, and `secrets-approvals` (`SecretsApprovalsJourney`) turns approvals on, compares the code, allows one use with the emulator's screen lock PIN, refuses one, cancels the prompt and allows three rows with one press, all against the test home's real Secrets; the kit's `ApprovalTest` checks the Kotlin `PhoneDecision` bytes against the iPhone's signed fixtures.
 
+### Resources in Devices
+
+Settings → Devices opens on Resources, as the iPhone's does (`docs/ios.md`, "Resources in Devices"): the computer in use and each other computer that runs work, with only what each one's reporting permission lets a paired view read, read every two seconds while the page shows and cleared at once when a permission is withdrawn, the page closes or the computer goes out of reach (`ResourcesSection`, `PhoneResources` in the kit).
+The page itself shows while the computer offers Secrets approvals ("Secrets approvals"), so a phone whose computer offers none does not reach Resources.
+The kit's `PhoneResourcesTest` checks the summary against the computer's answers.
+
 ### Take over
 
 Out of reach, Your computer offers Take over with each computer that keeps a copy of the record, as the welcome lists them, read live over that computer's own `/phone` link pinned to its key (`inf:standby:offer`), as on the iPhone (`docs/devices.md`, "Taking over from a phone"; `TakeOverSection.kt`, `PhoneTakeOver.kt`).

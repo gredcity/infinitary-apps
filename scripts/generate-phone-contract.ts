@@ -67,6 +67,10 @@ const requests = {
   // INF-10525: the phone answers a move's reach check the home asks it by `inf:view:ask` (docs/ios.md, "Moving the first mate").
   viewAnswer: "inf:view:answer",
   devicesAddedAddressAdd: "inf:devices:added-address:add",
+  // Resources in Settings → Devices: the computer's own reading and its other computers' reports, each under its
+  // own reporting permission, as the computer's Resources reads them (docs/ios.md, "Resources in Devices").
+  homeResourcePermission: "inf:devices:home-resource-permission", homeResource: "inf:devices:home-resource",
+  privateResources: "inf:devices:private-resources",
 };
 for (const channel of Object.values(requests)) {
   if (contract.requests[channel]?.reach !== "views") throw new Error(`The phone cannot ask ${channel}`);
@@ -408,7 +412,15 @@ try {
   const { HOME_ROUTES_LIVE } = await runner.import<typeof import("../src/shared/standby.ts")>(join(REPO_ROOT, "src/shared/standby.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${standbyPhone.STANDBY_PHONE_CHANGE}.md`))) throw new Error(`No contract change ${standbyPhone.STANDBY_PHONE_CHANGE}`);
   const standbyEnum = `\npublic enum PhoneStandbyContract {\n    public static let change = ${JSON.stringify(standbyPhone.STANDBY_PHONE_CHANGE)}\n    public static let path = ${JSON.stringify(standbyPhone.STANDBY_PHONE_PATH)}\n    public static let maxFrameBytes = ${standbyPhone.STANDBY_PHONE_FRAME_BYTES}\n    public static let offer = ${JSON.stringify(standbyPhone.STANDBY_PHONE_OFFER)}\n    public static let takeOver = ${JSON.stringify(standbyPhone.STANDBY_PHONE_TAKE_OVER)}\n    public static let routes = ${JSON.stringify(HOME_ROUTES_LIVE)}\n}\n`;
-  const generated = text + cardEnum + requestEnum + limits + groupEnum + rowWordsEnum + rowMoveWordsEnum + recordWordsEnum + pastWords + sshCommands + addressRule + diagnosticsEnum + decision + googleWords + panelEnum + standbyEnum;
+  // The phone lists these names, so its home answers Resources and says when a permission is withdrawn
+  // (`home-resource-permission.md`, `private-resource-authority-revision.md`, `private-resource-report-ages.md`).
+  const resourceChanges = ["home-resource-permission", "private-resource-authority-revision", "private-resource-report-ages"];
+  for (const change of resourceChanges)
+    if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
+  const { RESOURCE_MAX_AGE_MS, RESOURCE_REFRESH_MS } = await runner.import<typeof import("../src/shared/resources.ts")>(join(REPO_ROOT, "src/shared/resources.ts"));
+  const resourceLive = { permissionLive: requests.homeResourcePermission, reportsLive: requests.privateResources };
+  const resourceEnum = `\npublic enum PhoneResourceContract {\n    public static let changes = ${JSON.stringify(resourceChanges)}\n${Object.entries(resourceLive).map(([name, channel]) => `    public static let ${name} = ${JSON.stringify(channel)}\n`).join("")}    public static let maxAgeMs: Double = ${RESOURCE_MAX_AGE_MS}\n    public static let refreshMs = ${RESOURCE_REFRESH_MS}\n}\n`;
+  const generated = text + cardEnum + requestEnum + limits + groupEnum + rowWordsEnum + rowMoveWordsEnum + recordWordsEnum + pastWords + sshCommands + addressRule + diagnosticsEnum + decision + googleWords + panelEnum + standbyEnum + resourceEnum;
   if (process.argv.includes("--check")) {
     if (readFileSync(path, "utf8") !== generated) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-contract.ts");
   } else writeFileSync(path, generated);
@@ -598,9 +610,14 @@ try {
     ktConst("maxFrameBytes", standbyPhone.STANDBY_PHONE_FRAME_BYTES), ktConst("offer", standbyPhone.STANDBY_PHONE_OFFER),
     ktConst("takeOver", standbyPhone.STANDBY_PHONE_TAKE_OVER), ktConst("routes", HOME_ROUTES_LIVE),
   ].join("\n")}\n}\n`;
+  const ktResource = `\nobject PhoneResourceContract {\n${[
+    `    val changes = ${ktStrings(resourceChanges)}`,
+    ...Object.entries(resourceLive).map(([name, channel]) => ktConst(name, channel)),
+    `    const val maxAgeMs: Double = ${ktDouble(RESOURCE_MAX_AGE_MS)}`, ktConst("refreshMs", RESOURCE_REFRESH_MS),
+  ].join("\n")}\n}\n`;
   keepGenerated(
     `${ANDROID_KIT}/PhoneContract.generated.kt`,
-    `${ktHeader("scripts/generate-phone-contract.ts", "docs/contract.json, the computer's word owners and the message catalog", "kit")}\n${ktContract}\n${ktFeed}${ktCardRequests}${ktRequests}${ktLimits}${ktGroups}${ktRowWords}${ktRowMoves}${ktRecordWords}${ktPastWords}${ktSsh}${ktAddressRule}${ktDiagnostics}${ktDecision}${ktGoogle}${ktPanel}${ktStandby}`,
+    `${ktHeader("scripts/generate-phone-contract.ts", "docs/contract.json, the computer's word owners and the message catalog", "kit")}\n${ktContract}\n${ktFeed}${ktCardRequests}${ktRequests}${ktLimits}${ktGroups}${ktRowWords}${ktRowMoves}${ktRecordWords}${ktPastWords}${ktSsh}${ktAddressRule}${ktDiagnostics}${ktDecision}${ktGoogle}${ktPanel}${ktStandby}${ktResource}`,
     "node scripts/generate-phone-contract.ts",
   );
   keepGenerated(`${ANDROID_APP}/PhoneCardWords.generated.kt`, await phoneCardWordsKotlin(runner), "node scripts/generate-phone-contract.ts");

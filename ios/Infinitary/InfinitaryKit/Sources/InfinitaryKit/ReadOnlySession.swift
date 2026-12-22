@@ -102,6 +102,8 @@ import Observation
     /// approvals again (`PhoneSecrets.changed`). It is called here, never through a view: SwiftUI drops a `.task(id:)`
     /// restart when its id moves twice in one frame, and the last of several changes that arrived together went unread.
     @ObservationIgnored public var onSecretsChanged: (() -> Void)?
+    /// Resources in Devices hears the computer's live word that a reporting permission or a report changed (`PhoneResources`).
+    @ObservationIgnored public var onResourcesHeard: ((String, PhoneJSON) -> Void)?
     /// Bumps when the computer says something a Settings page shows changed: an allowance reading, a sign-in on a
     /// computer that runs work, an automation or a project. The page that is open reads again.
     public private(set) var settingsRevision = 0
@@ -1293,7 +1295,7 @@ import Observation
                         PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
                         PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
-                        PhoneContract.homeMoveReachPhone]]
+                        PhoneContract.homeMoveReachPhone] + PhoneResourceContract.changes]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1653,6 +1655,8 @@ import Observation
             markReady(channel)
             if dirty.remove(channel) != nil { try await refresh(channel, on: socket) }
         case "live":
+            if let channel = frame["channel"] as? String, channel == PhoneResourceContract.permissionLive || channel == PhoneResourceContract.reportsLive,
+               let payload = frame["payload"], let value = try? PhoneJSON.read(payload) { onResourcesHeard?(channel, value) }
             // INF-5445 piece 2: another screen changed a card's draft. A frame missed while away is read at the next welcome.
             if frame["channel"] as? String == "inf:cards:draft", let payload = frame["payload"],
                let value = try? PhoneJSON.read(payload), let draft = PhoneCardDraft(value) {

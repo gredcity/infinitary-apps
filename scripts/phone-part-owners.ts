@@ -363,6 +363,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneUsagePage.swift",
     "ios/Infinitary/SettingsRuntime/settingsWords.ts",
   ] },
+  // Resources at the top of Settings → Devices, which the settings parts open and the sample part pictures
+  // (docs/ios.md, "Resources in Devices").
+  { parts: [...family("settings"), "sample"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneResourcesSection.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneResources.swift",
+  ] },
   { parts: family("pick"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneMenuTapProbe.swift",
   ] },
