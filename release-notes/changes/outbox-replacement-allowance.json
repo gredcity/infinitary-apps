@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outbox-replacement-allowance",
+      "reason": "Internal outbox scheduling counts the current size of a replaced push against the existing reply allowance. No message format or view changes."
+    }
+  ]
+}

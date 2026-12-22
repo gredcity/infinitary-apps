@@ -266,7 +266,7 @@ export class Outbox {
       passed: 0,
     };
     if (typeof about === "object") this.replaceOlder(about);
-    this.place(frame);
+    this.queue.push(frame);
     for (const piece of frame.pieces) this.counted(piece, 1);
     this.pump();
   }
@@ -292,38 +292,6 @@ export class Outbox {
       at = end;
     } while (at < data.length);
     return pieces;
-  }
-
-  /**
-   * Puts a frame in line. A push, a live frame or an answer of at most one
-   * piece goes ahead of the long answers at the end of the line that have
-   * not begun, each while what it lets by, this frame included, comes to at
-   * most its own length; anything else goes last. So frames that go ahead
-   * keep their order among themselves, pushes keep their numbered order,
-   * and nothing goes ahead of a frame that is not a long answer.
-   */
-  private place(frame: Frame, end = this.queue.length): Frame | undefined {
-    const ahead =
-      !frame.currentLive &&
-      (typeof frame.about === "object" ||
-        frame.about === "live" ||
-        (frame.about === "result" && !frame.long));
-    let at = end;
-    if (ahead)
-      while (at > 0) {
-        const before = this.queue[at - 1] as Frame;
-        const yields =
-          before.about === "result" &&
-          before.long &&
-          !before.begun &&
-          before.passed + frame.bytes <= before.bytes;
-        if (!yields) break;
-        at--;
-      }
-    const lastPassed = at < end ? this.queue[end - 1] : undefined;
-    for (let i = at; i < end; i++) (this.queue[i] as Frame).passed += frame.bytes;
-    this.queue.splice(at, 0, frame);
-    return lastPassed;
   }
 
   /**
@@ -415,9 +383,9 @@ export class Outbox {
   }
 
   /**
-   * Ties a wait to the frame last in line, which is written after every
-   * frame now waiting, however later frames go ahead of it or a whole list
-   * shrinks; with none waiting, to what has been written.
+   * Ties a wait to the frame last in line, or to what has been written.
+   * If that frame goes ahead, promoteNext moves the wait to the last
+   * frame it passed.
    */
   private waitForLast(wait: { end: number; after?: Frame }): void {
     const last = this.queue.at(-1);
@@ -475,7 +443,7 @@ export class Outbox {
   private pump(): void {
     while (this.queue.length && this.unanswered < this.window) {
       if (this.ws.readyState !== WebSocket.OPEN) return;
-      this.promoteCurrentLive();
+      this.promoteNext();
       const frame = this.queue[0] as Frame;
       if (!frame.begun && frame.currentLive) {
         this.materializeCurrentLive(frame, Buffer.from(frame.currentLive.read(), "utf8"));
@@ -537,7 +505,12 @@ export class Outbox {
     delete frame.currentLive;
   }
 
-  private promoteCurrentLive(): void {
+  /**
+   * Keep send order until the next frame can start: a waiting push may
+   * still grow or shrink when replaced. Only the first frame after the
+   * leading long replies can pass them, and only at its current size.
+   */
+  private promoteNext(): void {
     let at = 0;
     while (at < this.queue.length) {
       const frame = this.queue[at] as Frame;
@@ -546,36 +519,18 @@ export class Outbox {
     }
     if (at === 0) return;
     const current = this.queue[at];
-    if (!current?.currentLive || current.begun) return;
-    const data = Buffer.from(current.currentLive.read(), "utf8");
+    if (!current || current.about === undefined) return;
+    const data = current.currentLive && Buffer.from(current.currentLive.read(), "utf8");
+    const bytes = data?.length ?? current.bytes;
     const earlier = this.queue.slice(0, at);
-    if (earlier.some((frame) => frame.passed + data.length > frame.bytes)) return;
+    if (earlier.some((frame) => frame.passed + bytes > frame.bytes)) return;
     this.queue.splice(at, 1);
-    for (const frame of earlier) frame.passed += data.length;
-    this.materializeCurrentLive(current, data);
+    for (const frame of earlier) frame.passed += bytes;
+    if (data) this.materializeCurrentLive(current, data);
     this.queue.unshift(current);
     const lastEarlier = earlier.at(-1);
     if (lastEarlier) {
       for (const wait of this.awaited) if (wait.after === current) wait.after = lastEarlier;
-    }
-    let end = at + 1;
-    while (end < this.queue.length) {
-      const frame = this.queue[end] as Frame;
-      const eligible =
-        !frame.currentLive &&
-        (typeof frame.about === "object" ||
-          frame.about === "live" ||
-          (frame.about === "result" && !frame.long));
-      if (frame.begun || !eligible) break;
-      end++;
-    }
-    const following = this.queue.splice(at + 1, end - at - 1);
-    let boundary = at + 1;
-    for (const frame of following) {
-      const lastPassed = this.place(frame, boundary++);
-      if (lastPassed) {
-        for (const wait of this.awaited) if (wait.after === frame) wait.after = lastPassed;
-      }
     }
   }
 

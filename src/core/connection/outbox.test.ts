@@ -98,6 +98,126 @@ function outbox(options: { pieceBytes: number; aheadTrips: number; aheadBytes?: 
 }
 
 describe("the outbox that paces what the home writes to a device", () => {
+  // SCR-50: a push ahead of an earlier reply can grow from 55 to 60 bytes or
+  // shrink from 557. Only the bytes of the numbered replacement should pass.
+  describe.each([false, true])("replaced push allowance (parts: %s)", (parts) => {
+    const blocker = "b".repeat(64);
+    const list = (seq: number, channel = "inf:cards", payload: string[] = []) => ({
+      text: JSON.stringify({ t: "push", seq, channel, payload }),
+      about: { seq, channel, spelling: "inf" } as const,
+    });
+    const replacement = replacedFrame(1, "inf:replaced");
+    const newer = list(2);
+    const live = "p".repeat(67);
+    const cases = [];
+    for (const change of ["unchanged", "growth", "shrinkage"]) {
+      for (const prefix of [0, 64]) {
+        for (const privateSlot of [true, false]) {
+          cases.push({ change, prefix, privateSlot, pieceBytes: 64 });
+        }
+      }
+    }
+    for (const privateSlot of [true, false]) {
+      cases.push({ change: "growth", prefix: 0, privateSlot, pieceBytes: 4096 });
+    }
+    it.each(cases)(
+      "$change, $pieceBytes B pieces, $prefix preceding bytes, private slot: $privateSlot",
+      ({ change, prefix, privateSlot, pieceBytes }) => {
+        const original = list(1, "inf:cards", change === "shrinkage" ? ["x".repeat(500)] : []);
+        const replace = change !== "unchanged";
+        const pushText = replace ? replacement : original.text;
+        const before = prefix ? ["l".repeat(prefix)] : [];
+        const message = pieceBytes === 64 ? live : "p".repeat(4150);
+        const priority = [...before, pushText, message, ...(replace ? [newer.text] : [])];
+        const sizes = pieceBytes === 64 ? [122, 124, 127, 622] : [4205, 4209, 4210, 4211];
+        for (const first of sizes) {
+          for (const second of [0, ...sizes]) {
+            const replies = ["a".repeat(first), ...(second ? ["z".repeat(second)] : [])];
+            const { out, socket } = outbox({ pieceBytes, aheadTrips: 0 });
+            out.parts = parts;
+            out.send("b".repeat(pieceBytes));
+            for (const reply of replies) out.send(reply, undefined, "result");
+            for (const frame of before) out.live(frame);
+            out.send(original.text, undefined, original.about);
+            const heard: boolean[] = [];
+            out.whenAnswered((answered) => heard.push(answered));
+            if (privateSlot) out.currentLive("private", () => message);
+            else out.live(message);
+            if (replace) out.send(newer.text, undefined, newer.about);
+            for (let n = 0; n < socket.pings.length; n++) {
+              const read = framesRead(socket, parts, socket.pingedAfter[n]);
+              socket.answer(socket.pings[n] as string);
+              const complete = [...replies, pushText].every((text) => read.includes(text));
+              expect(heard).toEqual(complete ? [true] : []);
+            }
+            // The priority prefix before each reply must fit every reply it
+            // crosses. The shortest of those replies sets the exact cutoff.
+            const sent = framesRead(socket, parts).slice(1);
+            expect(sent.filter((text) => !replies.includes(text))).toEqual(priority);
+            expect(sent.filter((text) => replies.includes(text))).toEqual(replies);
+            for (const [i, reply] of replies.entries()) {
+              const limit = Math.min(...replies.slice(i).map((text) => Buffer.byteLength(text)));
+              const fits = priority.filter(
+                (_, j) => Buffer.byteLength(priority.slice(0, j + 1).join("")) <= limit,
+              );
+              expect(sent.indexOf(reply), `limits: ${first}, ${second}`).toBe(i + fits.length);
+            }
+            expect(heard).toEqual([true]);
+          }
+        }
+      },
+    );
+
+    it.each([64, 4096])(
+      "rechecks independent lists before a queued live frame (%i B pieces)",
+      (pieceBytes) => {
+        for (const channels of [["inf:cards"], ["inf:cards", "inf:tasks"]]) {
+          const originals = channels.map((channel, i) => list(i + 1, channel));
+          const updates = channels.map((channel, i) => list(i + 1 + channels.length, channel));
+          const message = "m".repeat(pieceBytes + 101);
+          const texts = originals.map((frame) => frame.text);
+          const reply = "r".repeat(Buffer.byteLength(texts.join("") + message));
+          for (const replace of [false, true]) {
+            const { out, socket } = outbox({ pieceBytes, aheadTrips: 0 });
+            out.parts = parts;
+            out.send("b".repeat(pieceBytes));
+            out.send(reply, undefined, "result");
+            for (const frame of originals) out.send(frame.text, undefined, frame.about);
+            out.live(message);
+            if (replace) for (const frame of updates) out.send(frame.text, undefined, frame.about);
+            socket.answerAll();
+            const stubs = originals.map(({ about }) => replacedFrame(about.seq));
+            expect(framesRead(socket, parts).slice(1)).toEqual(
+              replace
+                ? [...stubs, reply, message, ...updates.map((frame) => frame.text)]
+                : [...texts, message, reply],
+            );
+          }
+        }
+      },
+    );
+
+    it("fails the wait on close after the replacement passes but the reply is unfinished", () => {
+      const { out, socket } = outbox({ pieceBytes: 64, aheadTrips: 0 });
+      out.parts = parts;
+      const original = list(1);
+      const heard: boolean[] = [];
+      out.send(blocker);
+      out.send("r".repeat(122), undefined, "result");
+      out.send(original.text, undefined, original.about);
+      out.whenAnswered((answered) => heard.push(answered));
+      out.currentLive("private", () => live);
+      out.send(newer.text, undefined, newer.about);
+      socket.answer(socket.pings[0] as string);
+      expect(framesRead(socket, parts)).toEqual([blocker, replacement]);
+      socket.answer(socket.pings[1] as string);
+      expect(heard).toEqual([]);
+      socket.close();
+      expect(heard).toEqual([false]);
+      expect(out.waiting).toBe(0);
+    });
+  });
+
   it.each(["growth", "shrinkage"] as const)(
     "SCR-50 charges the actual replacement bytes after %s",
     (change) => {
