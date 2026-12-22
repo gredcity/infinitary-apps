@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "Chưa có gì bị đặt lại.";
 "resourceDashboardHolds" = "Khoản giữ đã khai báo: %1$@";
 "resourceDashboardHoldsStale" = "Khoản giữ đã khai báo không có sẵn hoặc đã cũ";
+"resourceDashboardHomePermission" = "Báo cáo tài nguyên máy tính chính";
+"resourceDashboardHomePermissionExplanation" = "Chia sẻ mức sử dụng tài nguyên và nhóm theo hệ thống vật lý của máy tính này với các màn hình được kết nối. Tính năng sẽ tắt khi ứng dụng khởi động lại.";
 "resourceDashboardInventoryError" = "Không thể đọc danh sách Tailscale.";
 "resourceDashboardInventoryStale" = "Danh sách Tailscale đã cũ.";
 "resourceDashboardInventoryUnknown" = "Không rõ trạng thái của một số kết nối Tailscale.";
+"resourceDashboardKnownCapacity" = "Dung lượng đã biết của máy tính đang báo cáo: %1$@ CPU logic · %2$@ GB bộ nhớ";
 "resourceDashboardMeasured" = "Đo được: %1$@%% CPU · %2$@ / %3$@ GB bộ nhớ";
 "resourceDashboardMemoryUnknown" = "Đo được: %1$@%% CPU · không có số đo bộ nhớ";
 "resourceDashboardNoMatches" = "Không có máy tính phù hợp.";

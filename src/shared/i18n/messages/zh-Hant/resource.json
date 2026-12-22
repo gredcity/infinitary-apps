@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "宣告的保留：{count}",
   "resourceDashboardHoldsStale": "宣告的保留無法使用或已過期",
+  "resourceDashboardHomePermission": "主電腦資源報告",
+  "resourceDashboardHomePermissionExplanation": "與已連線的檢視畫面分享此電腦的資源使用情況和實體系統分組。應用程式重新啟動時會關閉此功能。",
   "resourceDashboardInventoryError": "無法讀取 Tailscale 清單。",
   "resourceDashboardInventoryStale": "Tailscale 清單已過期。",
   "resourceDashboardInventoryUnknown": "部分 Tailscale 連線狀態未知。",

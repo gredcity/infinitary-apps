@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "선언된 예약: {count}",
   "resourceDashboardHoldsStale": "선언된 예약을 사용할 수 없거나 오래되었습니다",
+  "resourceDashboardHomePermission": "홈 컴퓨터 리소스 보고",
+  "resourceDashboardHomePermissionExplanation": "이 컴퓨터의 리소스 사용량과 물리 시스템 그룹을 연결된 화면과 공유합니다. 앱을 다시 시작하면 꺼집니다.",
   "resourceDashboardInventoryError": "Tailscale 목록을 읽을 수 없습니다.",
   "resourceDashboardInventoryStale": "Tailscale 목록이 최신 상태가 아닙니다.",
   "resourceDashboardInventoryUnknown": "일부 Tailscale 연결 상태를 알 수 없습니다.",

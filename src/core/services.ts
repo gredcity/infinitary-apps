@@ -589,7 +589,10 @@ export async function createServices(
     () => physicalComputerId(standIns.resourceIdentity),
     () => homeResourcePermission.state().enabled,
   );
-  homeResourcePermission.subscribe(() => privateResourceReports.clearHomeIdentity());
+  homeResourcePermission.subscribe(() => {
+    privateResourceReports.clearHomeIdentity();
+    emit("inf:devices:home-resource-permission", homeResourcePermission.state().enabled);
+  });
   privateResourceReports.subscribe(() =>
     emit("inf:devices:private-resources", privateResourceReports.view()),
   );

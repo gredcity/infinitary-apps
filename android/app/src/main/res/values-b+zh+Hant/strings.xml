@@ -4642,9 +4642,12 @@
     <string name="resetScreenKept">沒有重設任何內容。</string>
     <string name="resourceDashboardHolds">宣告的保留：%1$s</string>
     <string name="resourceDashboardHoldsStale">宣告的保留無法使用或已過期</string>
+    <string name="resourceDashboardHomePermission">主電腦資源報告</string>
+    <string name="resourceDashboardHomePermissionExplanation">與已連線的檢視畫面分享此電腦的資源使用情況和實體系統分組。應用程式重新啟動時會關閉此功能。</string>
     <string name="resourceDashboardInventoryError">無法讀取 Tailscale 清單。</string>
     <string name="resourceDashboardInventoryStale">Tailscale 清單已過期。</string>
     <string name="resourceDashboardInventoryUnknown">部分 Tailscale 連線狀態未知。</string>
+    <string name="resourceDashboardKnownCapacity">正在回報的電腦的已知容量：%1$s 個邏輯 CPU · %2$s GB 記憶體</string>
     <string name="resourceDashboardMeasured">實測：CPU %1$s%% · 記憶體 %2$s / %3$s GB</string>
     <string name="resourceDashboardMemoryUnknown">實測：CPU %1$s%% · 記憶體無法使用</string>
     <string name="resourceDashboardNoMatches">沒有相符的電腦。</string>

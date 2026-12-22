@@ -187,6 +187,18 @@ export const ownWindowChannels = {
       ),
     }),
   },
+  "inf:home-resource:permission": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.object({ available: z.boolean(), enabled: z.boolean() }),
+  },
+  "inf:home-resource:set-permission": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: z.boolean(),
+  },
   "inf:tailnet:setup-status": {
     effect: "read",
     surface: "host",

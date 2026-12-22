@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "الحجوزات المعلنة: {count}",
   "resourceDashboardHoldsStale": "الحجوزات المعلنة غير متاحة أو قديمة",
+  "resourceDashboardHomePermission": "تقارير موارد الكمبيوتر الرئيسي",
+  "resourceDashboardHomePermissionExplanation": "مشاركة استخدام موارد هذا الكمبيوتر وتجميعه حسب النظام الفعلي مع طرق العرض المتصلة. يُوقف هذا عند إعادة تشغيل التطبيق.",
   "resourceDashboardInventoryError": "تعذّرت قراءة قائمة Tailscale.",
   "resourceDashboardInventoryStale": "قائمة Tailscale غير محدّثة.",
   "resourceDashboardInventoryUnknown": "حالة بعض اتصالات Tailscale غير معروفة.",

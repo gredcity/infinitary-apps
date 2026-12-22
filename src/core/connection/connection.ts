@@ -191,6 +191,7 @@ export type { HomeSource } from "./homeSource";
 /** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
 const READINGS_CHANNEL = "inf:computers:resources";
 const PRIVATE_REPORTING = contractChange("private-resource-reporting");
+const HOME_RESOURCE_PERMISSION = contractChange("home-resource-permission");
 
 /**
  * The push a card's draft rides (`CARD_DRAFTS_CHANGE`): a window reads every
@@ -666,9 +667,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             : channel === "inf:devices:private-resources"
               ? (client: Client) =>
                   listsChange(client.changes, PRIVATE_REPORTING) ? "live" : "none"
-              : channel === DRAFTS_CHANNEL
-                ? (client: Client) => client.drafts
-                : null;
+              : channel === "inf:devices:home-resource-permission"
+                ? (client: Client) =>
+                    listsChange(client.changes, HOME_RESOURCE_PERMISSION) ? "live" : "none"
+                : channel === DRAFTS_CHANNEL
+                  ? (client: Client) => client.drafts
+                  : null;
       if (unnumbered) {
         try {
           sendUnnumbered(channel, payload, unnumbered);

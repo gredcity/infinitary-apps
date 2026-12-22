@@ -161,6 +161,19 @@ export function registerIpc(options: IpcOptions): void {
     );
   }
 
+  handleInvoke("inf:home-resource:permission", rendererSource, (event) => {
+    const core = shell.core();
+    if (!core || shell.showsAnother() || event.senderFrame !== event.sender.mainFrame)
+      return { available: false, enabled: false };
+    return { available: true, enabled: core.services.homeResourcePermission.state().enabled };
+  });
+  handleInvoke("inf:home-resource:set-permission", rendererSource, (event, enabled) => {
+    const core = shell.core();
+    if (!core || shell.showsAnother() || event.senderFrame !== event.sender.mainFrame) return false;
+    core.services.homeResourcePermission.set(enabled);
+    return true;
+  });
+
   const tailnetSetups = new WeakMap<Core, TailnetWindowSetup>();
   const tailnetWatches = new WeakMap<WebContents, { core: Core; stop: () => void }>();
   handleInvoke("inf:tailnet:inventory", rendererSource, async (event) => {

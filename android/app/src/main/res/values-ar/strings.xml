@@ -5532,9 +5532,12 @@
     <string name="resetScreenKept">لم يُعَد تعيين أي شيء.</string>
     <string name="resourceDashboardHolds">الحجوزات المعلنة: %1$s</string>
     <string name="resourceDashboardHoldsStale">الحجوزات المعلنة غير متاحة أو قديمة</string>
+    <string name="resourceDashboardHomePermission">تقارير موارد الكمبيوتر الرئيسي</string>
+    <string name="resourceDashboardHomePermissionExplanation">مشاركة استخدام موارد هذا الكمبيوتر وتجميعه حسب النظام الفعلي مع طرق العرض المتصلة. يُوقف هذا عند إعادة تشغيل التطبيق.</string>
     <string name="resourceDashboardInventoryError">تعذّرت قراءة قائمة Tailscale.</string>
     <string name="resourceDashboardInventoryStale">قائمة Tailscale غير محدّثة.</string>
     <string name="resourceDashboardInventoryUnknown">حالة بعض اتصالات Tailscale غير معروفة.</string>
+    <string name="resourceDashboardKnownCapacity">سعة الأجهزة المعروفة التي ترسل التقارير: %1$s معالج منطقي · %2$s غيغابايت ذاكرة</string>
     <string name="resourceDashboardMeasured">المقاس: المعالج %1$s٪ · الذاكرة %2$s / %3$s غيغابايت</string>
     <string name="resourceDashboardMemoryUnknown">المقاس: المعالج %1$s٪ · الذاكرة غير متاحة</string>
     <string name="resourceDashboardNoMatches">لا توجد أجهزة كمبيوتر مطابقة.</string>

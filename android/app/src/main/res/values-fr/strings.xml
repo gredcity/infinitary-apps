@@ -4998,9 +4998,12 @@
     <string name="resetScreenKept">Rien n’a été réinitialisé.</string>
     <string name="resourceDashboardHolds">Réservations déclarées : %1$s</string>
     <string name="resourceDashboardHoldsStale">Réservations déclarées indisponibles ou périmées</string>
+    <string name="resourceDashboardHomePermission">Rapport de ressources de l’ordinateur principal</string>
+    <string name="resourceDashboardHomePermissionExplanation">Partager l’utilisation des ressources et le regroupement par système physique de cet ordinateur avec les vues connectées. Cette option se désactive au redémarrage de l’application.</string>
     <string name="resourceDashboardInventoryError">Impossible de lire l’inventaire Tailscale.</string>
     <string name="resourceDashboardInventoryStale">L’inventaire Tailscale n’est plus à jour.</string>
     <string name="resourceDashboardInventoryUnknown">L’état de certaines connexions Tailscale est inconnu.</string>
+    <string name="resourceDashboardKnownCapacity">Capacité connue des ordinateurs qui transmettent : %1$s processeurs logiques · %2$s Go de mémoire</string>
     <string name="resourceDashboardMeasured">Mesuré : %1$s %% CPU · %2$s / %3$s Go de mémoire</string>
     <string name="resourceDashboardMemoryUnknown">Mesuré : %1$s %% CPU · mémoire indisponible</string>
     <string name="resourceDashboardNoMatches">Aucun ordinateur correspondant.</string>

@@ -39,7 +39,7 @@ it("SCR-50 reports off after a higher-number welcome even when its home generati
     await expect.poll(() => started.run.state().contact).toBe("in-reach");
     expect(computerName).toHaveBeenCalled();
     await expect
-      .poll(async () => (await askDoor(dir, { verb: "resource-reporting", enabled: true })).ok)
+      .poll(async () => (await askDoor(dir, { verb: "resource-reporting", enabled: true }))?.ok)
       .toBe(true);
     await expect.poll(() => notices.at(-1)).toBe(true);
     await at.quit();

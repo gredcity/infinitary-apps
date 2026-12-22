@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "Es wurde nichts zurückgesetzt.";
 "resourceDashboardHolds" = "Deklarierte Reservierungen: %1$@";
 "resourceDashboardHoldsStale" = "Deklarierte Reservierungen nicht verfügbar oder veraltet";
+"resourceDashboardHomePermission" = "Ressourcenfreigabe des Heimcomputers";
+"resourceDashboardHomePermissionExplanation" = "Ressourcennutzung und Zuordnung zum physischen System dieses Computers mit verbundenen Ansichten teilen. Beim Neustart der App wird dies ausgeschaltet.";
 "resourceDashboardInventoryError" = "Das Tailscale-Inventar konnte nicht gelesen werden.";
 "resourceDashboardInventoryStale" = "Das Tailscale-Inventar ist nicht mehr aktuell.";
 "resourceDashboardInventoryUnknown" = "Einige Tailscale-Verbindungszustände sind unbekannt.";
+"resourceDashboardKnownCapacity" = "Bekannte Kapazität meldender Computer: %1$@ logische CPUs · %2$@ GB Arbeitsspeicher";
 "resourceDashboardMeasured" = "Gemessen: %1$@ %% CPU · %2$@ / %3$@ GB Speicher";
 "resourceDashboardMemoryUnknown" = "Gemessen: %1$@ %% CPU · Speicher nicht verfügbar";
 "resourceDashboardNoMatches" = "Keine passenden Computer.";

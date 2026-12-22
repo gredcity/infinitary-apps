@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "Deklarierte Reservierungen: {count}",
   "resourceDashboardHoldsStale": "Deklarierte Reservierungen nicht verfügbar oder veraltet",
+  "resourceDashboardHomePermission": "Ressourcenfreigabe des Heimcomputers",
+  "resourceDashboardHomePermissionExplanation": "Ressourcennutzung und Zuordnung zum physischen System dieses Computers mit verbundenen Ansichten teilen. Beim Neustart der App wird dies ausgeschaltet.",
   "resourceDashboardInventoryError": "Das Tailscale-Inventar konnte nicht gelesen werden.",
   "resourceDashboardInventoryStale": "Das Tailscale-Inventar ist nicht mehr aktuell.",
   "resourceDashboardInventoryUnknown": "Einige Tailscale-Verbindungszustände sind unbekannt.",

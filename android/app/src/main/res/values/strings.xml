@@ -4820,9 +4820,12 @@
     <string name="resetScreenKept">Nothing was reset.</string>
     <string name="resourceDashboardHolds">Declared holds: %1$s</string>
     <string name="resourceDashboardHoldsStale">Declared holds unavailable or stale</string>
+    <string name="resourceDashboardHomePermission">Home resource reporting</string>
+    <string name="resourceDashboardHomePermissionExplanation">Share this computer’s resource use and physical-system grouping with connected views. This turns off when the app restarts.</string>
     <string name="resourceDashboardInventoryError">Tailscale inventory could not be read.</string>
     <string name="resourceDashboardInventoryStale">Tailscale inventory is out of date.</string>
     <string name="resourceDashboardInventoryUnknown">Some Tailscale connection states are unknown.</string>
+    <string name="resourceDashboardKnownCapacity">Known reporting capacity: %1$s logical CPUs · %2$s GB memory</string>
     <string name="resourceDashboardMeasured">Measured: %1$s%% CPU · %2$s / %3$s GB memory</string>
     <string name="resourceDashboardMemoryUnknown">Measured: %1$s%% CPU · memory unavailable</string>
     <string name="resourceDashboardNoMatches">No matching computers.</string>

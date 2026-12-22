@@ -4288,9 +4288,12 @@ public enum PhoneMessages {
     public static func `resetScreenKept`() -> String { PhoneWords.format("resetScreenKept", []) }
     public static func `resourceDashboardHolds`(`count`: String) -> String { PhoneWords.format("resourceDashboardHolds", [`count`]) }
     public static func `resourceDashboardHoldsStale`() -> String { PhoneWords.format("resourceDashboardHoldsStale", []) }
+    public static func `resourceDashboardHomePermission`() -> String { PhoneWords.format("resourceDashboardHomePermission", []) }
+    public static func `resourceDashboardHomePermissionExplanation`() -> String { PhoneWords.format("resourceDashboardHomePermissionExplanation", []) }
     public static func `resourceDashboardInventoryError`() -> String { PhoneWords.format("resourceDashboardInventoryError", []) }
     public static func `resourceDashboardInventoryStale`() -> String { PhoneWords.format("resourceDashboardInventoryStale", []) }
     public static func `resourceDashboardInventoryUnknown`() -> String { PhoneWords.format("resourceDashboardInventoryUnknown", []) }
+    public static func `resourceDashboardKnownCapacity`(`cpu`: String, `memory`: String) -> String { PhoneWords.format("resourceDashboardKnownCapacity", [`cpu`, `memory`]) }
     public static func `resourceDashboardMeasured`(`cpu`: String, `memory`: String, `total`: String) -> String { PhoneWords.format("resourceDashboardMeasured", [`cpu`, `memory`, `total`]) }
     public static func `resourceDashboardMemoryUnknown`(`cpu`: String) -> String { PhoneWords.format("resourceDashboardMemoryUnknown", [`cpu`]) }
     public static func `resourceDashboardNoMatches`() -> String { PhoneWords.format("resourceDashboardNoMatches", []) }
@@ -11914,9 +11917,12 @@ extension PhoneWords {
         "resetScreenKept": [],
         "resourceDashboardHolds": ["count"],
         "resourceDashboardHoldsStale": [],
+        "resourceDashboardHomePermission": [],
+        "resourceDashboardHomePermissionExplanation": [],
         "resourceDashboardInventoryError": [],
         "resourceDashboardInventoryStale": [],
         "resourceDashboardInventoryUnknown": [],
+        "resourceDashboardKnownCapacity": ["cpu", "memory"],
         "resourceDashboardMeasured": ["cpu", "memory", "total"],
         "resourceDashboardMemoryUnknown": ["cpu"],
         "resourceDashboardNoMatches": [],

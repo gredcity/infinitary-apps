@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "Nada foi redefinido.";
 "resourceDashboardHolds" = "Reservas declaradas: %1$@";
 "resourceDashboardHoldsStale" = "Reservas declaradas indisponíveis ou desatualizadas";
+"resourceDashboardHomePermission" = "Relatórios de recursos do computador principal";
+"resourceDashboardHomePermissionExplanation" = "Compartilhe o uso de recursos e o agrupamento por sistema físico deste computador com as visualizações conectadas. Isso é desativado ao reiniciar o aplicativo.";
 "resourceDashboardInventoryError" = "Não foi possível ler o inventário do Tailscale.";
 "resourceDashboardInventoryStale" = "O inventário do Tailscale está desatualizado.";
 "resourceDashboardInventoryUnknown" = "Alguns estados de conexão do Tailscale são desconhecidos.";
+"resourceDashboardKnownCapacity" = "Capacidade conhecida dos computadores que informam: %1$@ CPUs lógicas · %2$@ GB de memória";
 "resourceDashboardMeasured" = "Medido: %1$@%% de CPU · %2$@ / %3$@ GB de memória";
 "resourceDashboardMemoryUnknown" = "Medido: %1$@%% de CPU · memória indisponível";
 "resourceDashboardNoMatches" = "Nenhum computador correspondente.";

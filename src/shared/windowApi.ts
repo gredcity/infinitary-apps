@@ -693,6 +693,8 @@ export type FirstmateApi = {
     onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
     onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
     homeResource: () => Promise<HomeResource>;
+    homeResourcePermission: () => Promise<boolean>;
+    onHomeResourcePermission: (listener: (enabled: boolean) => void) => () => void;
     privateResources: () => Promise<PrivateResourceReportsView>;
     onPrivateResources: (listener: (resources: PrivateResourceReportsView) => void) => () => void;
     /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
@@ -1199,6 +1201,10 @@ export type FirstmateApi = {
    * the work it runs for another first mate's, answered through that run's
    * door. Only the person here answers either.
    */
+  homeResourcePermission: {
+    status: () => Promise<InvokeResponse<"inf:home-resource:permission">>;
+    set: (enabled: boolean) => Promise<boolean>;
+  };
   tailnetSetup: {
     inventory: () => Promise<InvokeResponse<"inf:tailnet:inventory">>;
     onChange: (listener: (value: null) => void) => () => void;

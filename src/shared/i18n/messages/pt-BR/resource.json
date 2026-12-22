@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "Reservas declaradas: {count}",
   "resourceDashboardHoldsStale": "Reservas declaradas indisponíveis ou desatualizadas",
+  "resourceDashboardHomePermission": "Relatórios de recursos do computador principal",
+  "resourceDashboardHomePermissionExplanation": "Compartilhe o uso de recursos e o agrupamento por sistema físico deste computador com as visualizações conectadas. Isso é desativado ao reiniciar o aplicativo.",
   "resourceDashboardInventoryError": "Não foi possível ler o inventário do Tailscale.",
   "resourceDashboardInventoryStale": "O inventário do Tailscale está desatualizado.",
   "resourceDashboardInventoryUnknown": "Alguns estados de conexão do Tailscale são desconhecidos.",

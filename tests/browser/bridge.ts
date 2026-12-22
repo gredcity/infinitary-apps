@@ -82,6 +82,9 @@ export function fakeBridge(answers: Answers = {}): FakeBridge {
       // "A yes on this computer"); a computer that runs no work for another keeps none.
       if (channel === "inf:local-yes:work-get" && !table.has(channel))
         return { state: null, failed: false };
+      if (channel === "inf:home-resource:permission" && !table.has(channel))
+        return { available: false, enabled: false };
+      if (channel === "inf:devices:home-resource-permission" && !table.has(channel)) return false;
       if (channel === "inf:tailnet:setup-status" && !table.has(channel))
         return { available: false, configured: false, enabled: false };
       if (channel === "inf:tailnet:inventory" && !table.has(channel))

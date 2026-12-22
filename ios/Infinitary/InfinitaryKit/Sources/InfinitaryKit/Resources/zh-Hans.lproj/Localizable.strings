@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "没有重置任何内容。";
 "resourceDashboardHolds" = "声明的预留：%1$@";
 "resourceDashboardHoldsStale" = "声明的预留不可用或已过期";
+"resourceDashboardHomePermission" = "主电脑资源报告";
+"resourceDashboardHomePermissionExplanation" = "与已连接的视图共享此电脑的资源使用情况和物理系统分组。应用重启时会关闭此功能。";
 "resourceDashboardInventoryError" = "无法读取 Tailscale 清单。";
 "resourceDashboardInventoryStale" = "Tailscale 清单已过期。";
 "resourceDashboardInventoryUnknown" = "部分 Tailscale 连接状态未知。";
+"resourceDashboardKnownCapacity" = "正在报告的电脑的已知容量：%1$@ 个逻辑 CPU · %2$@ GB 内存";
 "resourceDashboardMeasured" = "实测：CPU %1$@%% · 内存 %2$@ / %3$@ GB";
 "resourceDashboardMemoryUnknown" = "实测：CPU %1$@%% · 内存不可用";
 "resourceDashboardNoMatches" = "没有匹配的电脑。";

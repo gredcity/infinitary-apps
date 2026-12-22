@@ -4998,9 +4998,12 @@
     <string name="resetScreenKept">Nada foi redefinido.</string>
     <string name="resourceDashboardHolds">Reservas declaradas: %1$s</string>
     <string name="resourceDashboardHoldsStale">Reservas declaradas indisponíveis ou desatualizadas</string>
+    <string name="resourceDashboardHomePermission">Relatórios de recursos do computador principal</string>
+    <string name="resourceDashboardHomePermissionExplanation">Compartilhe o uso de recursos e o agrupamento por sistema físico deste computador com as visualizações conectadas. Isso é desativado ao reiniciar o aplicativo.</string>
     <string name="resourceDashboardInventoryError">Não foi possível ler o inventário do Tailscale.</string>
     <string name="resourceDashboardInventoryStale">O inventário do Tailscale está desatualizado.</string>
     <string name="resourceDashboardInventoryUnknown">Alguns estados de conexão do Tailscale são desconhecidos.</string>
+    <string name="resourceDashboardKnownCapacity">Capacidade conhecida dos computadores que informam: %1$s CPUs lógicas · %2$s GB de memória</string>
     <string name="resourceDashboardMeasured">Medido: %1$s%% de CPU · %2$s / %3$s GB de memória</string>
     <string name="resourceDashboardMemoryUnknown">Medido: %1$s%% de CPU · memória indisponível</string>
     <string name="resourceDashboardNoMatches">Nenhum computador correspondente.</string>

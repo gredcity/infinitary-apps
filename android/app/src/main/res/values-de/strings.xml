@@ -4820,9 +4820,12 @@
     <string name="resetScreenKept">Es wurde nichts zurückgesetzt.</string>
     <string name="resourceDashboardHolds">Deklarierte Reservierungen: %1$s</string>
     <string name="resourceDashboardHoldsStale">Deklarierte Reservierungen nicht verfügbar oder veraltet</string>
+    <string name="resourceDashboardHomePermission">Ressourcenfreigabe des Heimcomputers</string>
+    <string name="resourceDashboardHomePermissionExplanation">Ressourcennutzung und Zuordnung zum physischen System dieses Computers mit verbundenen Ansichten teilen. Beim Neustart der App wird dies ausgeschaltet.</string>
     <string name="resourceDashboardInventoryError">Das Tailscale-Inventar konnte nicht gelesen werden.</string>
     <string name="resourceDashboardInventoryStale">Das Tailscale-Inventar ist nicht mehr aktuell.</string>
     <string name="resourceDashboardInventoryUnknown">Einige Tailscale-Verbindungszustände sind unbekannt.</string>
+    <string name="resourceDashboardKnownCapacity">Bekannte Kapazität meldender Computer: %1$s logische CPUs · %2$s GB Arbeitsspeicher</string>
     <string name="resourceDashboardMeasured">Gemessen: %1$s %% CPU · %2$s / %3$s GB Speicher</string>
     <string name="resourceDashboardMemoryUnknown">Gemessen: %1$s %% CPU · Speicher nicht verfügbar</string>
     <string name="resourceDashboardNoMatches">Keine passenden Computer.</string>

@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "Declared holds: {count}",
   "resourceDashboardHoldsStale": "Declared holds unavailable or stale",
+  "resourceDashboardHomePermission": "Home resource reporting",
+  "resourceDashboardHomePermissionExplanation": "Share this computer’s resource use and physical-system grouping with connected views. This turns off when the app restarts.",
   "resourceDashboardInventoryError": "Tailscale inventory could not be read.",
   "resourceDashboardInventoryStale": "Tailscale inventory is out of date.",
   "resourceDashboardInventoryUnknown": "Some Tailscale connection states are unknown.",

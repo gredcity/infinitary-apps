@@ -4642,9 +4642,12 @@
     <string name="resetScreenKept">Chưa có gì bị đặt lại.</string>
     <string name="resourceDashboardHolds">Khoản giữ đã khai báo: %1$s</string>
     <string name="resourceDashboardHoldsStale">Khoản giữ đã khai báo không có sẵn hoặc đã cũ</string>
+    <string name="resourceDashboardHomePermission">Báo cáo tài nguyên máy tính chính</string>
+    <string name="resourceDashboardHomePermissionExplanation">Chia sẻ mức sử dụng tài nguyên và nhóm theo hệ thống vật lý của máy tính này với các màn hình được kết nối. Tính năng sẽ tắt khi ứng dụng khởi động lại.</string>
     <string name="resourceDashboardInventoryError">Không thể đọc danh sách Tailscale.</string>
     <string name="resourceDashboardInventoryStale">Danh sách Tailscale đã cũ.</string>
     <string name="resourceDashboardInventoryUnknown">Không rõ trạng thái của một số kết nối Tailscale.</string>
+    <string name="resourceDashboardKnownCapacity">Dung lượng đã biết của máy tính đang báo cáo: %1$s CPU logic · %2$s GB bộ nhớ</string>
     <string name="resourceDashboardMeasured">Đo được: %1$s%% CPU · %2$s / %3$s GB bộ nhớ</string>
     <string name="resourceDashboardMemoryUnknown">Đo được: %1$s%% CPU · không có số đo bộ nhớ</string>
     <string name="resourceDashboardNoMatches">Không có máy tính phù hợp.</string>

@@ -38,10 +38,14 @@ export function DeviceResources({
   const [query, setQuery] = useState("");
   const [privateReports, setPrivateReports] = useState<PrivateResourceReportsView>([]);
   const [homeResource, setHomeResource] = useState<HomeResource>();
+  const [homePermission, setHomePermission] = useState<{ available: boolean; enabled: boolean }>();
   useEffect(() => {
     let current = true;
     let generation = 0;
+    let permissionEpoch = 0;
+    let allowed = false;
     const read = () => {
+      if (!allowed) return;
       const requested = ++generation;
       void window.infinitary.devices
         .homeResource()
@@ -52,17 +56,52 @@ export function DeviceResources({
           if (current && generation === requested) setHomeResource(undefined);
         });
     };
+    const readPermission = () => {
+      const requested = ++permissionEpoch;
+      void window.infinitary.homeResourcePermission
+        .status()
+        .then((value) => {
+          if (current && permissionEpoch === requested) setHomePermission(value);
+        })
+        .catch(() => {
+          if (current && permissionEpoch === requested) setHomePermission(undefined);
+        });
+      void window.infinitary.devices
+        .homeResourcePermission()
+        .then((enabled) => {
+          if (!current || permissionEpoch !== requested) return;
+          allowed = enabled;
+          if (enabled) read();
+        })
+        .catch(() => {
+          if (current && permissionEpoch === requested) {
+            allowed = false;
+            setHomeResource(undefined);
+          }
+        });
+    };
+    const offPermission = window.infinitary.devices.onHomeResourcePermission((enabled) => {
+      permissionEpoch++;
+      generation++;
+      allowed = enabled;
+      setHomeResource(undefined);
+      setHomePermission((previous) => (previous?.available ? { ...previous, enabled } : previous));
+      readPermission();
+    });
     const offFirstMates = window.infinitary.devices.onFirstMates(() => {
       generation++;
+      allowed = false;
       setHomeResource(undefined);
-      read();
+      readPermission();
     });
-    read();
+    readPermission();
     const timer = setInterval(read, RESOURCE_DEMAND_RENEW_MS);
     return () => {
       current = false;
       generation++;
+      permissionEpoch++;
       clearInterval(timer);
+      offPermission();
       offFirstMates();
     };
   }, []);
@@ -130,6 +169,27 @@ export function DeviceResources({
   return (
     <section data-device-resources="" aria-label={m.resourceDashboardTitle()}>
       <SectionLabel>{m.resourceDashboardTitle()}</SectionLabel>
+      {homePermission?.available && (
+        <div>
+          <p>{m.resourceDashboardHomePermission()}</p>
+          <p>{m.resourceDashboardHomePermissionExplanation()}</p>
+          <p>
+            {homePermission.enabled
+              ? m.resourceReportingPermissionOn()
+              : m.resourceReportingPermissionOff()}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              void window.infinitary.homeResourcePermission.set(!homePermission.enabled)
+            }
+          >
+            {homePermission.enabled
+              ? m.settingsDevicesAbilityTurnOff()
+              : m.settingsAutomationTurnOn()}
+          </Button>
+        </div>
+      )}
       <p>{m.resourceDashboardPartial()}</p>
       {knownCapacity && (
         <p>

@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "何もリセットしていません。";
 "resourceDashboardHolds" = "申告された予約: %1$@";
 "resourceDashboardHoldsStale" = "申告された予約は利用できないか古くなっています";
+"resourceDashboardHomePermission" = "ホームコンピューターのリソース報告";
+"resourceDashboardHomePermissionExplanation" = "このコンピューターのリソース使用状況と物理システムのグループ分けを接続中の画面と共有します。アプリの再起動時にオフになります。";
 "resourceDashboardInventoryError" = "Tailscale の一覧を読み取れませんでした。";
 "resourceDashboardInventoryStale" = "Tailscale の一覧は最新ではありません。";
 "resourceDashboardInventoryUnknown" = "一部の Tailscale 接続状態は不明です。";
+"resourceDashboardKnownCapacity" = "報告中のコンピュータの既知の容量: 論理 CPU %1$@ 個 · メモリ %2$@ GB";
 "resourceDashboardMeasured" = "測定値: CPU %1$@%% · メモリ %2$@ / %3$@ GB";
 "resourceDashboardMemoryUnknown" = "測定値: CPU %1$@%% · メモリを利用できません";
 "resourceDashboardNoMatches" = "一致するコンピュータはありません。";

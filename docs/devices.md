@@ -2129,6 +2129,8 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Resources lists the home and paired computers that run work, with a search and a way to select eligible paired devices in the existing inspector.
   It marks coverage and combined capacity incomplete and says readings are unavailable when no reporting source is available.
   The home reading uses a local-only resource request that does not start the public feed's work-computer rounds.
+  Home resource reporting is separately enabled from the home computer's own window, starts off on each core restart, and covers its measurement, declared holds and physical-system grouping.
+  Withdrawing it tells compatible views to clear the reading and invalidates an in-flight reading or identity; older views without the permission-change contract receive no private home reading.
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
   A newer work computer can also answer a private, session-bound request for its hashed physical-system identity under that permission; the dashboard uses verified groups to avoid counting the same physical capacity twice, not to infer Tailscale membership.
   When a connected work computer reports that permission off, its row says so; a disconnected computer is unavailable rather than presumed off.

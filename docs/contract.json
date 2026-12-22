@@ -15904,6 +15904,18 @@
         ]
       }
     },
+    "inf:devices:home-resource-permission": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
     "inf:devices:home-resource": {
       "effect": "read",
       "reach": "views",
@@ -174881,6 +174893,11 @@
             "report"
           ]
         }
+      }
+    },
+    "inf:devices:home-resource-permission": {
+      "payload": {
+        "type": "boolean"
       }
     },
     "inf:devices:addresses": {

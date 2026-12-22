@@ -4642,9 +4642,12 @@
     <string name="resetScreenKept">何もリセットしていません。</string>
     <string name="resourceDashboardHolds">申告された予約: %1$s</string>
     <string name="resourceDashboardHoldsStale">申告された予約は利用できないか古くなっています</string>
+    <string name="resourceDashboardHomePermission">ホームコンピューターのリソース報告</string>
+    <string name="resourceDashboardHomePermissionExplanation">このコンピューターのリソース使用状況と物理システムのグループ分けを接続中の画面と共有します。アプリの再起動時にオフになります。</string>
     <string name="resourceDashboardInventoryError">Tailscale の一覧を読み取れませんでした。</string>
     <string name="resourceDashboardInventoryStale">Tailscale の一覧は最新ではありません。</string>
     <string name="resourceDashboardInventoryUnknown">一部の Tailscale 接続状態は不明です。</string>
+    <string name="resourceDashboardKnownCapacity">報告中のコンピュータの既知の容量: 論理 CPU %1$s 個 · メモリ %2$s GB</string>
     <string name="resourceDashboardMeasured">測定値: CPU %1$s%% · メモリ %2$s / %3$s GB</string>
     <string name="resourceDashboardMemoryUnknown">測定値: CPU %1$s%% · メモリを利用できません</string>
     <string name="resourceDashboardNoMatches">一致するコンピュータはありません。</string>

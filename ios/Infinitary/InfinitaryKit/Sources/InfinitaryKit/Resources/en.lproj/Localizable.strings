@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "Nothing was reset.";
 "resourceDashboardHolds" = "Declared holds: %1$@";
 "resourceDashboardHoldsStale" = "Declared holds unavailable or stale";
+"resourceDashboardHomePermission" = "Home resource reporting";
+"resourceDashboardHomePermissionExplanation" = "Share this computer’s resource use and physical-system grouping with connected views. This turns off when the app restarts.";
 "resourceDashboardInventoryError" = "Tailscale inventory could not be read.";
 "resourceDashboardInventoryStale" = "Tailscale inventory is out of date.";
 "resourceDashboardInventoryUnknown" = "Some Tailscale connection states are unknown.";
+"resourceDashboardKnownCapacity" = "Known reporting capacity: %1$@ logical CPUs · %2$@ GB memory";
 "resourceDashboardMeasured" = "Measured: %1$@%% CPU · %2$@ / %3$@ GB memory";
 "resourceDashboardMemoryUnknown" = "Measured: %1$@%% CPU · memory unavailable";
 "resourceDashboardNoMatches" = "No matching computers.";

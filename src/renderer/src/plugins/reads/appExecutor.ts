@@ -52,6 +52,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:quota": (_channel, listener) => window.infinitary.quota.onSnapshot(listener),
   "inf:devices:private-resources": (_channel, listener) =>
     window.infinitary.devices.onPrivateResources(listener),
+  "inf:devices:home-resource-permission": (_channel, listener) =>
+    window.infinitary.devices.onHomeResourcePermission(listener),
   // Settings -> General subscribes directly to the administrator policy.
   "inf:policy": (_channel, listener) => window.infinitary.policy.onChange(listener),
   "inf:policy:worker": (_channel, listener) => window.infinitary.policy.onWorkerChange(listener),

@@ -4642,9 +4642,12 @@
     <string name="resetScreenKept">没有重置任何内容。</string>
     <string name="resourceDashboardHolds">声明的预留：%1$s</string>
     <string name="resourceDashboardHoldsStale">声明的预留不可用或已过期</string>
+    <string name="resourceDashboardHomePermission">主电脑资源报告</string>
+    <string name="resourceDashboardHomePermissionExplanation">与已连接的视图共享此电脑的资源使用情况和物理系统分组。应用重启时会关闭此功能。</string>
     <string name="resourceDashboardInventoryError">无法读取 Tailscale 清单。</string>
     <string name="resourceDashboardInventoryStale">Tailscale 清单已过期。</string>
     <string name="resourceDashboardInventoryUnknown">部分 Tailscale 连接状态未知。</string>
+    <string name="resourceDashboardKnownCapacity">正在报告的电脑的已知容量：%1$s 个逻辑 CPU · %2$s GB 内存</string>
     <string name="resourceDashboardMeasured">实测：CPU %1$s%% · 内存 %2$s / %3$s GB</string>
     <string name="resourceDashboardMemoryUnknown">实测：CPU %1$s%% · 内存不可用</string>
     <string name="resourceDashboardNoMatches">没有匹配的电脑。</string>

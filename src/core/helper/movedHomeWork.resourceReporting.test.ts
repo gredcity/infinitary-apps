@@ -52,7 +52,7 @@ it("SCR-50 revokes the live reporting grant before a home generation change even
   expect(reporting.state().enabled).toBe(false);
   expect(reporting.state().revision).not.toBe(enabled.revision);
   const next = reporting.set(true);
-  const link = new HomeLink({ grant: joinedRecord.grant, ...moves });
+  const link = new HomeLink({ grant: joinedRecord.grant, onPush: () => {}, ...moves });
   link.tookOver("127.0.0.1:2", 3);
   link.close();
   expect(joined.homeNumber()).toBe(1);

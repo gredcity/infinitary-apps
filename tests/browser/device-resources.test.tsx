@@ -25,6 +25,45 @@ test("SCR-50 leaves the resource summary unavailable without a private reporting
   }
 });
 
+test("SCR-50 requires local permission and clears the home summary on withdrawal", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (!home) throw new Error("Missing recorded home reading");
+  let enabled = false;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled }),
+    "inf:devices:home-resource-permission": () => enabled,
+    "inf:home-resource:set-permission": (next) => {
+      enabled = next;
+      bridge.push("inf:devices:home-resource-permission", next);
+      return true;
+    },
+    "inf:devices:home-resource": () =>
+      enabled
+        ? { reading: home.reading }
+        : { reading: { status: "unknown", reason: "unavailable" } },
+    "inf:devices:private-resources": [],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => mount.textContent).toContain("Resource reporting permission is off");
+    expect(mount.textContent).toContain("Reading unavailable");
+    await userEvent.click(page.getByRole("button", { name: "Turn on", exact: true }));
+    await expect.poll(() => mount.textContent).toContain("60% CPU");
+    await userEvent.click(page.getByRole("button", { name: "Turn off", exact: true }));
+    await expect.poll(() => mount.textContent).toContain("Reading unavailable");
+    expect(mount.textContent).not.toContain("60% CPU");
+    expect(bridge.requests("inf:home-resource:set-permission")).toEqual([[true], [false]]);
+    expect(bridge.requests("inf:computers:resources")).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
 test("SCR-50 does not start the public multi-computer feed without reporting permission", async () => {
   const home = macBookResourcesView.computers[0];
   if (!home) throw new Error("Missing recorded home reading");
@@ -32,6 +71,7 @@ test("SCR-50 does not start the public multi-computer feed without reporting per
     "inf:computers:resources": {
       computers: [home, { ...home, computerId: "workstation", label: "Workstation" }],
     },
+    "inf:devices:home-resource-permission": true,
     "inf:devices:home-resource": {
       reading: home.reading,
       load: {
@@ -98,6 +138,7 @@ test("SCR-50 shows known capacity once for each verified physical computer", asy
     memoryTotalBytes: 16000000000,
   };
   const bridge = fakeBridge({
+    "inf:devices:home-resource-permission": true,
     "inf:devices:home-resource": { reading: home.reading },
     "inf:devices:private-resources": [
       { deviceId: "work", enabled: true, physicalGroup: 2, sameAsHome: false, report },

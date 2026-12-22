@@ -111,6 +111,7 @@ export type CoreActor = ActionActor | { kind: "device"; deviceId: string };
 
 /** A Crewmate tab read answered with the lines from the first one that moved (`crewmate-transcript-tails.md`). */
 const CREWMATE_TRANSCRIPT_TAILS = contractChange("crewmate-transcript-tails");
+const HOME_RESOURCE_PERMISSION = contractChange("home-resource-permission");
 
 /**
  * Remote Login refusals always carry their typed kind and lines; other failures reject.
@@ -580,12 +581,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:folder:set": (path) => services.repos.setProjectsFolder(path),
 
     "inf:computers:resources": () => services.computerResourceFeed.read(),
+    "inf:devices:home-resource-permission": () => services.homeResourcePermission.state().enabled,
     "inf:devices:home-resource": () =>
-      readHomeResource(
-        services.computerResources,
-        services.computerLoads,
-        services.homeResourcePermission,
-      ),
+      askedFromAView() && !askingViewLists(HOME_RESOURCE_PERMISSION)
+        ? { reading: { status: "unknown", reason: "unavailable" } }
+        : readHomeResource(
+            services.computerResources,
+            services.computerLoads,
+            services.homeResourcePermission,
+          ),
     "inf:devices:private-resources": () => {
       services.privateResourceReports.refreshAll();
       return services.privateResourceReports.view();

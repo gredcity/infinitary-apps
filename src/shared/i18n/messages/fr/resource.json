@@ -1,6 +1,8 @@
 {
   "resourceDashboardHolds": "Réservations déclarées : {count}",
   "resourceDashboardHoldsStale": "Réservations déclarées indisponibles ou périmées",
+  "resourceDashboardHomePermission": "Rapport de ressources de l’ordinateur principal",
+  "resourceDashboardHomePermissionExplanation": "Partager l’utilisation des ressources et le regroupement par système physique de cet ordinateur avec les vues connectées. Cette option se désactive au redémarrage de l’application.",
   "resourceDashboardInventoryError": "Impossible de lire l’inventaire Tailscale.",
   "resourceDashboardInventoryStale": "L’inventaire Tailscale n’est plus à jour.",
   "resourceDashboardInventoryUnknown": "L’état de certaines connexions Tailscale est inconnu.",

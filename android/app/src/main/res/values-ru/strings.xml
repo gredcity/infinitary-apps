@@ -5176,9 +5176,12 @@
     <string name="resetScreenKept">Ничего не сброшено.</string>
     <string name="resourceDashboardHolds">Объявленные резервы: %1$s</string>
     <string name="resourceDashboardHoldsStale">Объявленные резервы недоступны или устарели</string>
+    <string name="resourceDashboardHomePermission">Отчёты о ресурсах основного компьютера</string>
+    <string name="resourceDashboardHomePermissionExplanation">Делитесь использованием ресурсов и группировкой по физическому устройству этого компьютера с подключёнными экранами. При перезапуске приложения функция отключается.</string>
     <string name="resourceDashboardInventoryError">Не удалось прочитать список Tailscale.</string>
     <string name="resourceDashboardInventoryStale">Список Tailscale устарел.</string>
     <string name="resourceDashboardInventoryUnknown">Состояние некоторых подключений Tailscale неизвестно.</string>
+    <string name="resourceDashboardKnownCapacity">Известная ёмкость отчитывающихся компьютеров: логических ЦП — %1$s · памяти — %2$s ГБ</string>
     <string name="resourceDashboardMeasured">Измерено: ЦП %1$s%% · память %2$s / %3$s ГБ</string>
     <string name="resourceDashboardMemoryUnknown">Измерено: ЦП %1$s%% · данные памяти недоступны</string>
     <string name="resourceDashboardNoMatches">Подходящих компьютеров нет.</string>

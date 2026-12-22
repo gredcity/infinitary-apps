@@ -380,6 +380,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       homeResource: () => invoke("inf:devices:home-resource"),
+      homeResourcePermission: () => invoke("inf:devices:home-resource-permission"),
+      onHomeResourcePermission: (listener) =>
+        subscribe("inf:devices:home-resource-permission", listener),
       privateResources: () => invoke("inf:devices:private-resources"),
       onPrivateResources: (listener) => subscribe("inf:devices:private-resources", listener),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
@@ -746,6 +749,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       get: () => invoke("inf:policy:get"),
       onChange: (listener) => subscribe("inf:policy", listener),
       onWorkerChange: (listener) => subscribe("inf:policy:worker", listener),
+    },
+    homeResourcePermission: {
+      status: () => invoke("inf:home-resource:permission"),
+      set: (enabled) => invoke("inf:home-resource:set-permission", enabled),
     },
     tailnetSetup: {
       inventory: () => invoke("inf:tailnet:inventory"),

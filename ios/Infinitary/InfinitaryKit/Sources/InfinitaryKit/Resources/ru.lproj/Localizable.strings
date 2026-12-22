@@ -4105,9 +4105,12 @@
 "resetScreenKept" = "Ничего не сброшено.";
 "resourceDashboardHolds" = "Объявленные резервы: %1$@";
 "resourceDashboardHoldsStale" = "Объявленные резервы недоступны или устарели";
+"resourceDashboardHomePermission" = "Отчёты о ресурсах основного компьютера";
+"resourceDashboardHomePermissionExplanation" = "Делитесь использованием ресурсов и группировкой по физическому устройству этого компьютера с подключёнными экранами. При перезапуске приложения функция отключается.";
 "resourceDashboardInventoryError" = "Не удалось прочитать список Tailscale.";
 "resourceDashboardInventoryStale" = "Список Tailscale устарел.";
 "resourceDashboardInventoryUnknown" = "Состояние некоторых подключений Tailscale неизвестно.";
+"resourceDashboardKnownCapacity" = "Известная ёмкость отчитывающихся компьютеров: логических ЦП — %1$@ · памяти — %2$@ ГБ";
 "resourceDashboardMeasured" = "Измерено: ЦП %1$@%% · память %2$@ / %3$@ ГБ";
 "resourceDashboardMemoryUnknown" = "Измерено: ЦП %1$@%% · данные памяти недоступны";
 "resourceDashboardNoMatches" = "Подходящих компьютеров нет.";

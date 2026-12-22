@@ -4282,9 +4282,12 @@ resetScreenKeeps
 resetScreenKept		
 resourceDashboardHolds	count	
 resourceDashboardHoldsStale		
+resourceDashboardHomePermission		
+resourceDashboardHomePermissionExplanation		
 resourceDashboardInventoryError		
 resourceDashboardInventoryStale		
 resourceDashboardInventoryUnknown		
+resourceDashboardKnownCapacity	cpu,memory	
 resourceDashboardMeasured	cpu,memory,total	
 resourceDashboardMemoryUnknown	cpu	
 resourceDashboardNoMatches		
