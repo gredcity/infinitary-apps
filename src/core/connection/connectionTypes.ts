@@ -189,6 +189,7 @@ export type WorkDeviceVersion = {
 export type ConnectionOptions = {
   dispatch: CoreDispatch;
   resourceAuthority?: (scope: "home" | "work") => string;
+  privateResourceSnapshot?: () => import("@shared/resources").PrivateResourceReportsView;
   events: CoreEventBus;
   devices: PairedDevices;
   policy?: Pick<ManagedPolicyOwner, "current" | "subscribe">;

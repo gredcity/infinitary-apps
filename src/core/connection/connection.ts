@@ -666,6 +666,20 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // computers' readings: outside the numbering, so a stream of them never
     // pushes a dropped view's place out of the journal, and only to the views
     // that read them.
+    const sendPrivateResourceUpdate = (client: Client, payload: unknown) => {
+      const authority = resourceAuthority("work");
+      const channel = channelIn("inf:devices:private-resources", client.spelling);
+      send(client, JSON.stringify({ t: "live", channel, payload }), "live", () => {
+        if (resourceAuthority("work") === authority) return true;
+        if (options.privateResourceSnapshot) {
+          queueMicrotask(() => {
+            if (client.closing || !client.welcomed || client.role !== "view") return;
+            sendPrivateResourceUpdate(client, options.privateResourceSnapshot?.());
+          });
+        }
+        return false;
+      });
+    };
     const sendUnnumbered = (
       channel: string,
       payload: unknown,
@@ -677,12 +691,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (mode === "none") continue;
         const spelled = channelIn(channel, client.spelling);
         if (mode === "live") {
-          const scope =
-            channel === "inf:devices:private-resources"
-              ? "work"
-              : channel === "inf:devices:home-resource-permission"
-                ? "home"
-                : null;
+          if (channel === "inf:devices:private-resources") {
+            sendPrivateResourceUpdate(client, payload);
+            continue;
+          }
+          const scope = channel === "inf:devices:home-resource-permission" ? "home" : null;
           const authority = scope ? resourceAuthority(scope) : null;
           send(
             client,

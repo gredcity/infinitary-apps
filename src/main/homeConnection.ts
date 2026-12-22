@@ -24,6 +24,7 @@ export function openHomeConnection(
         ? String(home)
         : `${home}:${core.services.privateResourceReports.authorityRevision()}`;
     },
+    privateResourceSnapshot: () => core.services.privateResourceReports.view(),
     events: core.events,
     devices: core.services.resetFarewells.answering(core.services.devices),
     policy: core.services.policy,
