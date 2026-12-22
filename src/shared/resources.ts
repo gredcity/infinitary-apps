@@ -87,7 +87,7 @@ export const resourceMemorySchema = z.object({
 export type ResourceMemory = z.infer<typeof resourceMemorySchema>;
 
 /** What a memory read may ask of this computer's heavy-run line. */
-export type ResourceMemoryGate = { lineHoldsRun: () => boolean };
+export type ResourceMemoryGate = { lineHoldsRun: () => boolean; allowProcessTable?: boolean };
 
 export const FSEVENTSD_NOTICE_BYTES = 1024 ** 3;
 /** The opt-in root job's fixed limit (INF-8106's plan, part fseventsd-auto-restart). */

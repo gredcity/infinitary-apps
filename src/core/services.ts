@@ -595,7 +595,10 @@ export async function createServices(
           ...(host.resourceMemory
             ? {
                 memory: () =>
-                  host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null,
+                  host.resourceMemory?.({
+                    lineHoldsRun: () => loadLine.active,
+                    allowProcessTable: false,
+                  }) ?? null,
               }
             : {}),
         }),

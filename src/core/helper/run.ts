@@ -1022,7 +1022,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
               ...(options.resourceMemory
                 ? {
                     memory: () =>
-                      options.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null,
+                      options.resourceMemory?.({
+                        lineHoldsRun: () => loadLine.active,
+                        allowProcessTable: false,
+                      }) ?? null,
                   }
                 : {}),
             }),

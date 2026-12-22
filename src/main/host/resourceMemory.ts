@@ -310,7 +310,8 @@ export async function readResourceMemory(
   gate?: ResourceMemoryGate,
 ): Promise<ResourceMemory | null> {
   const platform = hostPlatform();
-  const wsl = platform === "win32" ? readWslMachine(gate) : undefined;
+  const wsl =
+    platform === "win32" && gate?.allowProcessTable !== false ? readWslMachine(gate) : undefined;
   try {
     const reading = electronMemoryReading(process.getSystemMemoryInfo(), platform);
     if (!reading) {
