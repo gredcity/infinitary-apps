@@ -1089,6 +1089,14 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           return;
         }
       }
+      if (
+        channel === "inf:devices:home-resource" &&
+        client.role === "view" &&
+        !listsChange(client.changes, HOME_RESOURCE_PERMISSION)
+      ) {
+        reply({ ok: true, value: { reading: { status: "unknown", reason: "unavailable" } } });
+        return;
+      }
       if (channel === "inf:work:resource-reporting" && workClient(client.device.id) !== client) {
         reply({ ok: false, error: "The work session is no longer current." });
         return;
