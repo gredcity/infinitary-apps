@@ -2,18 +2,22 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { eventsWords } from "@shared/automation";
-import * as m from "@shared/i18n/messages.generated";
 import {
   INTEGRATION_KIND_NAMES,
   integrationNoticeRefusal,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
 import { fencedListReminder, fencedSpans, fenceReminder } from "@shared/outsideData";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { SHOOT_EVENT, STUDIO_CALENDAR } from "../../../../../tests/helpers/calendarStandIn";
+import {
+  earlierKeys,
+  earlierRecord,
+  googleRenewals as renewals,
+  searchGoogle as search,
+} from "../../../../../tests/helpers/googleEarlierSignIn";
 import { attachmentIdOf } from "../../../../../tests/helpers/googleMcpStandIn";
 import {
-  type GoogleStandIn,
   STAND_IN_ACCOUNT,
   STAND_IN_CLIENT_ID,
   STAND_IN_CLIENT_SECRET,
@@ -45,10 +49,8 @@ import {
   GOOGLE_SCOPES,
   googleIntegration,
   googleSetup,
-  type IntegrationsService,
   mcpIntegration,
 } from "../..";
-import { MovedGoogleKeys } from "./movedKeys";
 import { GoogleClientStore, GoogleSignInStore } from "./store";
 
 /** An agent's reason, which every call to Google carries (docs/integrations.md, "The rules"). */
@@ -102,17 +104,6 @@ function olderMcp(dir: string) {
 /** The Google binding and its service over a stand-in Google and real Secrets, cleaned up after each case. */
 const fixture = (...args: GoogleWorldOptions) => googleWorld(cleanup, ...args);
 type Fixture = GoogleWorld;
-
-/** The file an earlier version kept a sign-in's keys in: 0600 in a 0700 folder. */
-function earlierKeys(dir: string, keys: { access: string; refresh: string }) {
-  const folder = join(dir, "secrets", "google");
-  mkdirSync(folder, { recursive: true, mode: 0o700 });
-  writeFileSync(
-    join(folder, "secrets.json"),
-    JSON.stringify({ access_token: keys.access, refresh_token: keys.refresh }),
-    { mode: 0o600 },
-  );
-}
 
 async function signedIn(): Promise<Fixture> {
   const world = await fixture();
@@ -852,7 +843,7 @@ describe("Google as an integration", () => {
   });
 
   it("renews the access before it runs out and after Google refuses it, and asks for a new sign-in only when Google refuses the lasting key", async () => {
-    const { google, clock, integrations, keys } = await signedIn();
+    const { google, clock, integrations } = await signedIn();
     const renewals = () => google.tokens.filter((form) => form.grant_type === "refresh_token");
 
     // An hour on, the access is about to run out: it renews before the request.
@@ -1020,29 +1011,6 @@ describe("Google as an integration", () => {
  * choice on its plan: "One approval covers the Google sign-in".
  */
 describe("Google's sign-in kept in Secrets", () => {
-  const search = (integrations: IntegrationsService) =>
-    integrations
-      .forTask("task-1")
-      .call(
-        "Google",
-        "search_mail",
-        { max: 1 },
-        undefined,
-        "To perform the task’s requested action.",
-      );
-  const renewals = (google: GoogleStandIn) =>
-    google.tokens.filter((form) => form.grant_type === "refresh_token");
-  const earlierRecord = (dir: string, key?: string) =>
-    new GoogleSignInStore(dir).write({
-      account: STAND_IN_ACCOUNT,
-      scopes: [...GOOGLE_SCOPES],
-      // Its access ran out, so the first call renews it.
-      expiresAt: Date.UTC(2026, 9, 22, 15),
-      health: "ok",
-      signedInAt: Date.UTC(2026, 9, 1),
-      ...(key ? { key } : {}),
-    });
-
   // Signing in to Google in the app is the consent (INF-4096: "when the user sign-in to google
   // in infinitary, that sign-in is already the consent"): no card, confirmation or saved decision.
   it("never asks about the sign-in: renewals hours later and the sign-out run on signing in alone", async () => {
@@ -1127,166 +1095,6 @@ describe("Google's sign-in kept in Secrets", () => {
     expect(new GoogleSignInStore(dir).read()?.key).toBe("google-sign-in-2");
     expect((await keys.entries()).map((entry) => entry.ref)).toEqual(["google-sign-in-2"]);
     expect(existsSync(join(dir, "secrets"))).toBe(false);
-  });
-
-  it("an interrupted earlier Google key move asks for sign-in again without claiming its ownerless entry", async () => {
-    let reference = "";
-    const { dir, integrations, keys, google } = await fixture(
-      undefined,
-      false,
-      async (dir, google, keys) => {
-        const earlier = google.grantEarlier([...GOOGLE_SCOPES]);
-        reference =
-          (await keys.keys.keepHidden({
-            label: "Google sign-in",
-            value: Buffer.from(earlier.refresh),
-          })) ?? "";
-        if (!reference) throw new Error("Missing earlier sign-in entry");
-        earlierKeys(dir, earlier);
-        earlierRecord(dir, reference);
-      },
-    );
-    allowIntegrationReads(integrations);
-    const before = await keys.entries();
-    const result = await search(integrations);
-    expect(result.refused).toBe("refused");
-    expect(result.text).toContain(m.integrationsGoogleSavedSignInUnverified());
-    expect(integrations.view().integrations[0]).toMatchObject({ health: "needs_reauth" });
-    expect(new GoogleSignInStore(dir).read()?.key).toBe(reference);
-    expect(await keys.entries()).toEqual(before);
-    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
-    expect(renewals(google)).toHaveLength(0);
-  });
-
-  it("keeps the replacement Google account after an interrupted earlier-key cleanup", async () => {
-    const removal = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(() => {
-      throw new Error("The earlier file could not be removed");
-    });
-    cleanup.push(() => removal.mockRestore());
-    let earlier!: { access: string; refresh: string };
-    let replacement!: { access: string; refresh: string };
-    let reference = "";
-    const { dir, integrations, keys, google, clock } = await fixture(
-      undefined,
-      false,
-      async (dir, google, keys) => {
-        google.knobs.account = "lena.ortiz@gmail.com";
-        earlier = google.grantEarlier([...GOOGLE_SCOPES]);
-        google.knobs.account = STAND_IN_ACCOUNT;
-        replacement = google.grantEarlier([...GOOGLE_SCOPES]);
-        reference =
-          (await keys.keys.keepHidden({
-            consumer: "google-sign-in",
-            label: "Google sign-in",
-            value: Buffer.from(replacement.refresh),
-          })) ?? "";
-        if (!reference) throw new Error("Missing replacement sign-in entry");
-        earlierKeys(dir, earlier);
-        earlierRecord(dir, reference);
-      },
-    );
-    allowIntegrationReads(integrations);
-    expect((await search(integrations)).refused).toBeUndefined();
-    expect(new GoogleSignInStore(dir).read()).toMatchObject({
-      account: STAND_IN_ACCOUNT,
-      key: reference,
-    });
-    expect(renewals(google).at(-1)?.refresh_token).toBe(replacement.refresh);
-    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
-    clock.now += 3_600_000;
-    expect((await search(integrations)).refused).toBeUndefined();
-    expect(renewals(google).at(-1)?.refresh_token).toBe(replacement.refresh);
-    expect((await keys.entries()).map((entry) => entry.ref)).toContain(reference);
-    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
-    removal.mockRestore();
-  });
-
-  it("does not change a replacement sign-in while earlier-key ownership is being checked", async () => {
-    let earlierReference = "";
-    const { dir, keys, google, binding } = await fixture(
-      undefined,
-      false,
-      async (dir, google, keys) => {
-        const earlier = google.grantEarlier([...GOOGLE_SCOPES]);
-        earlierReference =
-          (await keys.keys.keepHidden({
-            label: "Google sign-in",
-            value: Buffer.from(earlier.refresh),
-          })) ?? "";
-        if (!earlierReference) throw new Error("Missing earlier sign-in entry");
-        earlierKeys(dir, earlier);
-        earlierRecord(dir, earlierReference);
-      },
-    );
-    let reached!: () => void;
-    const checking = new Promise<void>((resolve) => {
-      reached = resolve;
-    });
-    let release!: () => void;
-    const blocked = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    cleanup.push(() => release());
-    const original = keys.keys.signInStatus;
-    if (!original) throw new Error("Missing sign-in ownership check");
-    const ownership = vi.spyOn(keys.keys, "signInStatus").mockImplementation(async (...args) => {
-      reached();
-      await blocked;
-      return original.apply(keys.keys, args);
-    });
-    cleanup.push(() => ownership.mockRestore());
-    const moving = binding.moveKeys();
-    await checking;
-    const replacement = google.grantEarlier([...GOOGLE_SCOPES]);
-    const replacementReference = await keys.keys.keepHidden({
-      consumer: "google-sign-in",
-      label: "Google sign-in",
-      value: Buffer.from(replacement.refresh),
-    });
-    if (!replacementReference) throw new Error("Missing replacement sign-in entry");
-    const store = new GoogleSignInStore(dir);
-    const record = store.read();
-    if (!record) throw new Error("Missing earlier sign-in record");
-    store.write({
-      ...record,
-      key: replacementReference,
-      signedInAt: record.signedInAt + 1,
-      health: "ok",
-    });
-    release();
-    await moving;
-    expect(store.read()).toMatchObject({ key: replacementReference, health: "ok" });
-    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
-    expect((await keys.entries()).map((entry) => entry.ref)).toContain(earlierReference);
-    ownership.mockRestore();
-  });
-
-  it("removes the replacement Google account without revoking an earlier account's remaining file", async () => {
-    const removal = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(() => {
-      throw new Error("The earlier file could not be removed");
-    });
-    cleanup.push(() => removal.mockRestore());
-    let earlier!: { access: string; refresh: string };
-    let replacement!: { access: string; refresh: string };
-    const { integrations, google } = await fixture(undefined, false, async (dir, google, keys) => {
-      google.knobs.account = "lena.ortiz@gmail.com";
-      earlier = google.grantEarlier([...GOOGLE_SCOPES]);
-      google.knobs.account = STAND_IN_ACCOUNT;
-      replacement = google.grantEarlier([...GOOGLE_SCOPES]);
-      const reference = await keys.keys.keepHidden({
-        consumer: "google-sign-in",
-        label: "Google sign-in",
-        value: Buffer.from(replacement.refresh),
-      });
-      if (!reference) throw new Error("Missing replacement sign-in entry");
-      earlierKeys(dir, earlier);
-      earlierRecord(dir, reference);
-    });
-    await integrations.remove("google");
-    await vi.waitFor(() => expect(google.revoked).toHaveLength(1));
-    expect(google.issued()).toContain(earlier.refresh);
-    expect(google.issued()).not.toContain(replacement.refresh);
-    removal.mockRestore();
   });
 
   it("leaves an earlier version's file in place while Secrets is locked, and moves it once unlocked", async () => {
