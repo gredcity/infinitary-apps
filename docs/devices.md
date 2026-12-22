@@ -2136,7 +2136,8 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Private home and work readings use separate aggregate samplers without process, disk or file-change-service collection and do not drive scheduling observations.
   On Windows their memory probe skips the process table and omits the WSL working-set detail; the public sampler keeps its existing accounting.
   The home ages measurements and priority counts from each request's start, withdraws them independently at the ten-second freshness limit, and treats a five-second unanswered request as unavailable without issuing duplicate requests on that session.
-  Views share a two-second work refresh cadence and coalesced ordinary updates; a withdrawal or expired reading is announced immediately.
+  Private work readings follow the shared resource feed's two-second active cadence and refresh once a minute while idle, even with no view open; disabled work reporting starts no reads.
+  Concurrent views share those rounds and coalesced ordinary updates; a withdrawal or expired reading is announced immediately.
   Work reports carry separate measurement and priority ages; the Resources view adds the time since it requested the answer and independently expires each fact, even while a later request is pending.
   A view that cannot expire these ages or distinguish authority revisions receives no private work reports, and a newer view withholds measurements and priorities when an older home omits their ages.
   Each view keeps at most one home read and one work read outstanding; ordinary work updates retain the current authority revision, while permission and session changes advance it and invalidate older answers.

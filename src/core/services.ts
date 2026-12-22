@@ -609,6 +609,8 @@ export async function createServices(
     Date.now,
     () => physicalComputerId(standIns.resourceIdentity),
     () => homeResourcePermission.state().enabled,
+    undefined,
+    (listener) => computerResourceFeed.onSample(listener),
   );
   homeResourcePermission.subscribe(() => {
     privateResourceReports.clearHomeIdentity();

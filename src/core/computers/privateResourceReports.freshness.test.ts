@@ -1,5 +1,6 @@
 import { PRIVATE_RESOURCE_ORDER, PRIVATE_RESOURCE_PRIORITIES_ORDER } from "@shared/resources";
 import { afterEach, expect, it, vi } from "vitest";
+import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { PrivateResourceReports } from "./privateResourceReports";
 
 const sampled = {
@@ -214,6 +215,69 @@ it("SCR-50 shares two-second refreshes and reports withdrawal immediately", asyn
     expect(changed).toHaveBeenCalledTimes(1);
   } finally {
     reports.dispose();
+  }
+});
+
+it("SCR-50 shares active feed rounds and checks permitted work while no view is open", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(100_000);
+  let working = false;
+  let worked = () => {};
+  const feed = new ComputerResourceFeed({
+    resources: {
+      read: () => ({ status: "unknown", reason: "missing" }),
+      refresh: async () => ({ status: "unknown", reason: "missing" }),
+      sampledAt: () => undefined,
+    },
+    computers: () => [{ computerId: null, label: "Home" }],
+    onComputers: () => () => {},
+    onContact: () => () => {},
+    onWork: (listener) => {
+      worked = listener;
+      return () => {};
+    },
+    working: () => working,
+    emit: () => {},
+  });
+  const ask = vi.fn((_id: string, channel: string) =>
+    Promise.resolve(channel === PRIVATE_RESOURCE_ORDER ? sampled : counts),
+  );
+  const work = {
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask,
+  } as unknown as ConstructorParameters<typeof PrivateResourceReports>[0];
+  const reports = new PrivateResourceReports(
+    work,
+    Date.now,
+    undefined,
+    undefined,
+    undefined,
+    (listener) => feed.onSample(listener),
+  );
+  try {
+    reports.heard("work", false, "permission-1");
+    working = true;
+    worked();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(ask).not.toHaveBeenCalled();
+    reports.heard("work", true, "permission-2");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(ask).toHaveBeenCalledTimes(2);
+    working = false;
+    worked();
+    await vi.advanceTimersByTimeAsync(2_000);
+    const afterActive = ask.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(53_999);
+    expect(ask).toHaveBeenCalledTimes(afterActive);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(ask).toHaveBeenCalledTimes(afterActive + 2);
+    reports.heard("work", false, "permission-3");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(ask).toHaveBeenCalledTimes(afterActive + 2);
+  } finally {
+    reports.dispose();
+    feed.dispose();
   }
 });
 

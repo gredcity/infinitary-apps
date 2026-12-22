@@ -16,6 +16,7 @@ type IdentityRun = { grant: Grant; at: number; pending: boolean };
 type PendingRead = { grant: Grant; result: Promise<void>; cancel: () => void };
 type Priorities = NonNullable<Awaited<ReturnType<typeof readPrivateResourcePriorities>>>;
 const IDENTITY_REFRESH_MS = 60_000;
+const IDLE_REFRESH_MS = 60_000;
 
 /** Keeps private readings only while the same work session and permission remain current. */
 export class PrivateResourceReports {
@@ -41,6 +42,8 @@ export class PrivateResourceReports {
   private lastNotice: number | undefined;
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly stop: () => void;
+  private readonly stopFeed: () => void;
+  private readonly idleTimer: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly work: Work,
@@ -48,8 +51,12 @@ export class PrivateResourceReports {
     private readonly readHomeIdentity?: () => Promise<string | null>,
     private readonly homeAllowed: () => boolean = () => false,
     private readonly elapsedNow: () => number = () => performance.now(),
+    onSample: (listener: () => void) => () => void = () => () => {},
   ) {
     this.stop = work.onWorkSession((deviceId) => this.clear(deviceId));
+    this.stopFeed = onSample(() => this.refreshAll());
+    this.idleTimer = setInterval(() => this.refreshAll(), IDLE_REFRESH_MS);
+    this.idleTimer.unref();
   }
 
   private notify(): void {
@@ -370,6 +377,8 @@ export class PrivateResourceReports {
     this.authorityVersion++;
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
     this.noticeTimer = undefined;
+    clearInterval(this.idleTimer);
+    this.stopFeed();
     this.stop();
     this.identities.invalidate("");
     for (const deviceId of this.grants.keys()) this.identities.invalidate(deviceId);
