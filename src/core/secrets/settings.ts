@@ -1639,6 +1639,13 @@ export class SecretsSettings {
     return this.appServices.programKeys();
   }
 
+  signInStatus(
+    refs: readonly string[],
+    owner: SignInOwner,
+  ): Promise<"owned" | "needs-setup" | "unavailable"> {
+    return this.appServices.signInStatus(refs, owner);
+  }
+
   forgetHidden(ref: string, owner: SignInOwner): Promise<boolean> {
     return this.appServices.forgetHidden(ref, owner);
   }

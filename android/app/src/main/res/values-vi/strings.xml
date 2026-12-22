@@ -2392,6 +2392,8 @@
         <item quantity="other">Google chưa bật xong. Việc này có thể mất vài phút sau khi nhấn Enable. Infinitary vẫn đang tiếp tục kiểm tra.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Mở Google Cloud</string>
+    <string name="integrationsGoogleSavedClientUnverified">Không thể xác minh ứng dụng khách Google đã lưu. Hãy thiết lập ứng dụng khách và đăng nhập lại trong Cài đặt → Tích hợp.</string>
+    <string name="integrationsGoogleSavedSignInUnverified">Không thể xác minh đăng nhập Google đã lưu. Hãy đăng nhập lại trong Cài đặt → Tích hợp.</string>
     <string name="integrationsGoogleServiceCalendar">Lịch</string>
     <string name="integrationsGoogleServiceDocs">Tài liệu</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
@@ -2482,6 +2484,9 @@
     <string name="integrationsMcpRevokeResult">Không giữ lại gì: đăng nhập kết thúc tại đó</string>
     <string name="integrationsMcpRunsHint">Một chương trình và các đối số của nó, được khởi động trên máy tính này khi có người dùng, hoặc địa chỉ https của máy chủ. Hãy đặt đường dẫn có dấu cách trong dấu ngoặc kép.</string>
     <string name="integrationsMcpRunsTooLong">Nội dung lệnh chạy có thể dài tối đa %1$s ký tự.</string>
+    <string name="integrationsMcpSavedAppUnverified">Không thể xác minh ứng dụng đăng nhập đã lưu của %1$s. Hãy xóa và thiết lập lại kết nối trong Cài đặt → Tích hợp.</string>
+    <string name="integrationsMcpSavedSignInUnverified">Không thể xác minh đăng nhập đã lưu của %1$s. Hãy thiết lập lại đăng nhập trong Cài đặt → Tích hợp.</string>
+    <string name="integrationsMcpSecretsUnavailable">%1$s không thể gia hạn đăng nhập: Secrets bị khóa hoặc không thể mở. Hãy mở khóa trong Cài đặt → Secrets.</string>
     <string name="integrationsMcpSignInOperation">Hoàn tất đăng nhập %1$s bằng mã bí mật của ứng dụng bạn</string>
     <string name="integrationsMcpSignInReason">Infinitary hoàn tất đăng nhập %1$s của bạn bằng mã bí mật của ứng dụng bạn.</string>
     <string name="integrationsMcpSignInResult">Một đăng nhập %1$s, khóa lâu dài giữ trong Bí mật</string>

@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary finishes your Google sign-in with your own Google client.";
 "integrationsGoogleExchangeResult" = "A new Google sign-in, kept in Secrets and the app's memory";
 "integrationsGoogleOpenCloud" = "Open Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "Google’s saved client cannot be verified. Set up the client and sign in again in Settings → Integrations.";
+"integrationsGoogleSavedSignInUnverified" = "Google’s saved sign-in cannot be verified. Sign in again in Settings → Integrations.";
 "integrationsGoogleServiceCalendar" = "Calendar";
 "integrationsGoogleServiceDocs" = "Docs";
 "integrationsGoogleServiceDrive" = "Drive";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "Nothing kept: the sign-in ends there";
 "integrationsMcpRunsHint" = "A program and its arguments, started on this computer when someone uses it, or the server's https address. Put a path with spaces in quotes.";
 "integrationsMcpRunsTooLong" = "What it runs can be at most %1$@ characters long.";
+"integrationsMcpSavedAppUnverified" = "%1$@’s saved sign-in app cannot be verified. Remove and set up the connection again in Settings → Integrations.";
+"integrationsMcpSavedSignInUnverified" = "%1$@’s saved sign-in cannot be verified. Set up its sign-in again in Settings → Integrations.";
+"integrationsMcpSecretsUnavailable" = "%1$@ could not renew its sign-in: Secrets is locked or cannot open. Unlock it in Settings → Secrets.";
 "integrationsMcpSignInOperation" = "Finish the %1$@ sign-in with your app's secret";
 "integrationsMcpSignInReason" = "Infinitary finishes your %1$@ sign-in with your app's secret.";
 "integrationsMcpSignInResult" = "A %1$@ sign-in, its lasting key kept in Secrets";

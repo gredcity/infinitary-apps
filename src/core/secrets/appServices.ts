@@ -236,6 +236,32 @@ export class SecretAppServices {
     }
   }
 
+  async signInStatus(
+    refs: readonly string[],
+    consumer: SignInOwner,
+  ): Promise<"owned" | "needs-setup" | "unavailable"> {
+    try {
+      if (refs.length === 0) return "needs-setup";
+      const owner = await this.host.ready();
+      if (!owner) return "unavailable";
+      const entries = await owner.protected.completeMetadata();
+      if (!entries || this.host.owner() !== owner) return "unavailable";
+      return refs.every((ref) =>
+        entries.some(
+          (entry) =>
+            entry.ref === ref &&
+            !entry.discoverable &&
+            !entry.forProgram &&
+            entry.consumer === consumer,
+        ),
+      )
+        ? "owned"
+        : "needs-setup";
+    } catch {
+      return "unavailable";
+    }
+  }
+
   /** A saved reference is only a lookup, never evidence of ownership. */
   forgetHidden(ref: string, owner: SignInOwner): Promise<boolean> {
     return this.forgetMatching(

@@ -75,6 +75,8 @@
     "other": "لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق."
   },
   "integrationsGoogleOpenCloud": "فتح Google Cloud",
+  "integrationsGoogleSavedClientUnverified": "تعذّر التحقق من عميل Google المحفوظ. أعد إعداد العميل وسجّل الدخول مجددًا في الإعدادات ← عمليات التكامل.",
+  "integrationsGoogleSavedSignInUnverified": "تعذّر التحقق من تسجيل الدخول المحفوظ في Google. سجّل الدخول مجددًا في الإعدادات ← عمليات التكامل.",
   "integrationsGoogleServiceCalendar": "التقويم",
   "integrationsGoogleServiceDocs": "المستندات",
   "integrationsGoogleServiceDrive": "Drive",
@@ -183,6 +185,9 @@
   "integrationsMcpRevokeResult": "لا يُحفظ شيء: ينتهي تسجيل الدخول هناك",
   "integrationsMcpRunsHint": "برنامج ووسائطه، يبدأ على هذا الحاسوب عندما يستخدمه أحد، أو عنوان https الخاص بالخادم. ضع المسار الذي فيه مسافات بين علامتي اقتباس.",
   "integrationsMcpRunsTooLong": "يمكن أن يصل طول ما يشغّله إلى {max} حرفًا على الأكثر.",
+  "integrationsMcpSavedAppUnverified": "تعذّر التحقق من تطبيق تسجيل الدخول المحفوظ لـ {name}. أزل الاتصال وأعد إعداده في الإعدادات ← عمليات التكامل.",
+  "integrationsMcpSavedSignInUnverified": "تعذّر التحقق من تسجيل الدخول المحفوظ لـ {name}. أعد إعداده في الإعدادات ← عمليات التكامل.",
+  "integrationsMcpSecretsUnavailable": "تعذّر على {name} تجديد تسجيل الدخول: Secrets مقفل أو لا يمكن فتحه. افتحه في الإعدادات ← Secrets.",
   "integrationsMcpSignInOperation": "إكمال تسجيل الدخول إلى {name} بسر تطبيقك",
   "integrationsMcpSignInReason": "يكمل Infinitary تسجيل دخولك إلى {name} بسر تطبيقك.",
   "integrationsMcpSignInResult": "تسجيل دخول إلى {name}، مفتاحه الدائم محفوظ في الأسرار",

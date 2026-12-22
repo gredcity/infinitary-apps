@@ -2222,6 +2222,8 @@ integrationsGoogleExchangeReason
 integrationsGoogleExchangeResult		
 integrationsGoogleNotOnYet	count	count
 integrationsGoogleOpenCloud		
+integrationsGoogleSavedClientUnverified		
+integrationsGoogleSavedSignInUnverified		
 integrationsGoogleServiceCalendar		
 integrationsGoogleServiceDocs		
 integrationsGoogleServiceDrive		
@@ -2306,6 +2308,9 @@ integrationsMcpRevokeReason	name
 integrationsMcpRevokeResult		
 integrationsMcpRunsHint		
 integrationsMcpRunsTooLong	max	
+integrationsMcpSavedAppUnverified	name	
+integrationsMcpSavedSignInUnverified	name	
+integrationsMcpSecretsUnavailable	name	
 integrationsMcpSignInOperation	name	
 integrationsMcpSignInReason	name	
 integrationsMcpSignInResult	name	

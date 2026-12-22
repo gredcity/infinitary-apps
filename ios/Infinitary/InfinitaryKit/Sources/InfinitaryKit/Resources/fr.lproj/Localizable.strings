@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary termine votre connexion à Google avec votre propre client Google.";
 "integrationsGoogleExchangeResult" = "Une nouvelle connexion à Google, gardée dans Secrets et dans la mémoire de l’app";
 "integrationsGoogleOpenCloud" = "Ouvrir Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "Le client Google enregistré ne peut pas être vérifié. Configurez le client et reconnectez-vous dans Réglages → Intégrations.";
+"integrationsGoogleSavedSignInUnverified" = "La connexion Google enregistrée ne peut pas être vérifiée. Reconnectez-vous dans Réglages → Intégrations.";
 "integrationsGoogleServiceCalendar" = "Agenda";
 "integrationsGoogleServiceDocs" = "Docs";
 "integrationsGoogleServiceDrive" = "Drive";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "Rien n’est gardé : la connexion y prend fin";
 "integrationsMcpRunsHint" = "Un programme et ses arguments, lancé sur cet ordinateur quand quelqu’un l’utilise, ou l’adresse https du serveur. Mettez entre guillemets un chemin qui contient des espaces.";
 "integrationsMcpRunsTooLong" = "Ce qu’il exécute peut contenir au plus %1$@ caractères.";
+"integrationsMcpSavedAppUnverified" = "L’application de connexion enregistrée de %1$@ ne peut pas être vérifiée. Supprimez la connexion et configurez-la à nouveau dans Réglages → Intégrations.";
+"integrationsMcpSavedSignInUnverified" = "La connexion enregistrée de %1$@ ne peut pas être vérifiée. Configurez-la à nouveau dans Réglages → Intégrations.";
+"integrationsMcpSecretsUnavailable" = "%1$@ n’a pas pu renouveler sa connexion : Secrets est verrouillé ou ne peut pas s’ouvrir. Déverrouillez-le dans Réglages → Secrets.";
 "integrationsMcpSignInOperation" = "Terminer la connexion à %1$@ avec le secret de votre app";
 "integrationsMcpSignInReason" = "Infinitary termine votre connexion à %1$@ avec le secret de votre app.";
 "integrationsMcpSignInResult" = "Une connexion à %1$@, sa clé durable gardée dans Secrets";

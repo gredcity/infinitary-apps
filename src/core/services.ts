@@ -741,6 +741,8 @@ export async function createServices(
     reference: async (label) => integrationSecrets?.reference(label),
     keepHidden: async (input) => integrationSecrets?.keepHidden(input),
     programKeys: async () => integrationSecrets?.programKeys(),
+    signInStatus: async (refs, owner) =>
+      (await integrationSecrets?.signInStatus(refs, owner)) ?? "unavailable",
     forgetHidden: async (ref, owner) =>
       (await integrationSecrets?.forgetHidden(ref, owner)) ?? false,
     forgetProgramKey: async (ref) => (await integrationSecrets?.forgetProgramKey(ref)) ?? false,

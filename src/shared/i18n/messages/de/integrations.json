@@ -71,6 +71,8 @@
     "other": "Google hat sie noch nicht eingeschaltet. Das kann nach Enable einige Minuten dauern. Infinitary prüft weiter."
   },
   "integrationsGoogleOpenCloud": "Google Cloud öffnen",
+  "integrationsGoogleSavedClientUnverified": "Der gespeicherte Google-Client kann nicht überprüft werden. Richten Sie den Client ein und melden Sie sich unter Einstellungen → Integrationen erneut an.",
+  "integrationsGoogleSavedSignInUnverified": "Die gespeicherte Google-Anmeldung kann nicht überprüft werden. Melden Sie sich unter Einstellungen → Integrationen erneut an.",
   "integrationsGoogleServiceCalendar": "Kalender",
   "integrationsGoogleServiceDocs": "Docs",
   "integrationsGoogleServiceDrive": "Drive",
@@ -167,6 +169,9 @@
   "integrationsMcpRevokeResult": "Nichts wird behalten: Die Anmeldung endet dort",
   "integrationsMcpRunsHint": "Ein Programm mit seinen Argumenten, das auf diesem Computer startet, wenn jemand es verwendet, oder die https-Adresse des Servers. Setze einen Pfad mit Leerzeichen in Anführungszeichen.",
   "integrationsMcpRunsTooLong": "Was er ausführt, darf höchstens {max} Zeichen lang sein.",
+  "integrationsMcpSavedAppUnverified": "Die gespeicherte Anmelde-App von {name} kann nicht überprüft werden. Entfernen Sie die Verbindung und richten Sie sie unter Einstellungen → Integrationen erneut ein.",
+  "integrationsMcpSavedSignInUnverified": "Die gespeicherte Anmeldung von {name} kann nicht überprüft werden. Richten Sie die Anmeldung unter Einstellungen → Integrationen erneut ein.",
+  "integrationsMcpSecretsUnavailable": "{name} konnte die Anmeldung nicht erneuern: Secrets ist gesperrt oder kann nicht geöffnet werden. Entsperren Sie es unter Einstellungen → Secrets.",
   "integrationsMcpSignInOperation": "Die Anmeldung bei {name} mit dem Geheimnis deiner App abschließen",
   "integrationsMcpSignInReason": "Infinitary schließt deine Anmeldung bei {name} mit dem Geheimnis deiner App ab.",
   "integrationsMcpSignInResult": "Eine Anmeldung bei {name}, ihr dauerhafter Schlüssel in Geheimnisse",

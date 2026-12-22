@@ -147,6 +147,47 @@ describe("setting up the person's own Google client", () => {
     expect(integrations.view().integrations[0]?.health).toBe("ok");
   });
 
+  it("SCR-50 asks for setup again when a saved Google client has no verified owner", async () => {
+    const { google, integrations, keys } = await released(async (folder, standIn, saved) => {
+      const client = await saved.keys.keepHidden({
+        label: "Google client",
+        value: Buffer.from(OWN_CLIENT_SECRET),
+      });
+      const refresh = standIn.grantEarlier([...GOOGLE_SCOPES]).refresh;
+      const key = await saved.keys.keepHidden({
+        label: "Google sign-in",
+        consumer: "google-sign-in",
+        value: Buffer.from(refresh),
+      });
+      if (!client || !key) throw new Error("Synthetic sign-in could not be saved");
+      new GoogleClientStore(folder).write({ id: OWN_CLIENT_ID, secret: client });
+      new GoogleSignInStore(folder).write({
+        account: STAND_IN_ACCOUNT,
+        scopes: [...GOOGLE_SCOPES],
+        expiresAt: 1,
+        health: "ok",
+        signedInAt: 1,
+        client: OWN_CLIENT_ID,
+        key,
+      });
+    });
+    allowIntegrationReads(integrations);
+    const answer = await integrations
+      .forTask("task-1")
+      .call(
+        "Google",
+        "search_mail",
+        { max: 1 },
+        undefined,
+        "To perform the task’s requested action.",
+      );
+    expect(answer.refused).toBe("refused");
+    expect(answer.text).toContain("Set up the client and sign in again");
+    expect(integrations.view().integrations[0]?.health).toBe("needs_reauth");
+    expect(google.tokens).toEqual([]);
+    expect(await keys.entries()).toHaveLength(2);
+  });
+
   it("keeps nothing from a file it refuses", async () => {
     const { dir, integrations, keys } = await released();
     await expect(

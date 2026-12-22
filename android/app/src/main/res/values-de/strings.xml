@@ -2475,6 +2475,8 @@
         <item quantity="other">Google hat sie noch nicht eingeschaltet. Das kann nach Enable einige Minuten dauern. Infinitary prüft weiter.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Google Cloud öffnen</string>
+    <string name="integrationsGoogleSavedClientUnverified">Der gespeicherte Google-Client kann nicht überprüft werden. Richten Sie den Client ein und melden Sie sich unter Einstellungen → Integrationen erneut an.</string>
+    <string name="integrationsGoogleSavedSignInUnverified">Die gespeicherte Google-Anmeldung kann nicht überprüft werden. Melden Sie sich unter Einstellungen → Integrationen erneut an.</string>
     <string name="integrationsGoogleServiceCalendar">Kalender</string>
     <string name="integrationsGoogleServiceDocs">Docs</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
@@ -2568,6 +2570,9 @@
     <string name="integrationsMcpRevokeResult">Nichts wird behalten: Die Anmeldung endet dort</string>
     <string name="integrationsMcpRunsHint">Ein Programm mit seinen Argumenten, das auf diesem Computer startet, wenn jemand es verwendet, oder die https-Adresse des Servers. Setze einen Pfad mit Leerzeichen in Anführungszeichen.</string>
     <string name="integrationsMcpRunsTooLong">Was er ausführt, darf höchstens %1$s Zeichen lang sein.</string>
+    <string name="integrationsMcpSavedAppUnverified">Die gespeicherte Anmelde-App von %1$s kann nicht überprüft werden. Entfernen Sie die Verbindung und richten Sie sie unter Einstellungen → Integrationen erneut ein.</string>
+    <string name="integrationsMcpSavedSignInUnverified">Die gespeicherte Anmeldung von %1$s kann nicht überprüft werden. Richten Sie die Anmeldung unter Einstellungen → Integrationen erneut ein.</string>
+    <string name="integrationsMcpSecretsUnavailable">%1$s konnte die Anmeldung nicht erneuern: Secrets ist gesperrt oder kann nicht geöffnet werden. Entsperren Sie es unter Einstellungen → Secrets.</string>
     <string name="integrationsMcpSignInOperation">Die Anmeldung bei %1$s mit dem Geheimnis deiner App abschließen</string>
     <string name="integrationsMcpSignInReason">Infinitary schließt deine Anmeldung bei %1$s mit dem Geheimnis deiner App ab.</string>
     <string name="integrationsMcpSignInResult">Eine Anmeldung bei %1$s, ihr dauerhafter Schlüssel in Geheimnisse</string>

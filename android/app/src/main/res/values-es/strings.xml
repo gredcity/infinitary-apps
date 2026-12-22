@@ -2558,6 +2558,8 @@
         <item quantity="other">Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Abrir Google Cloud</string>
+    <string name="integrationsGoogleSavedClientUnverified">No se puede verificar el cliente de Google guardado. Configura el cliente e inicia sesión de nuevo en Ajustes → Integraciones.</string>
+    <string name="integrationsGoogleSavedSignInUnverified">No se puede verificar el inicio de sesión de Google guardado. Inicia sesión de nuevo en Ajustes → Integraciones.</string>
     <string name="integrationsGoogleServiceCalendar">Calendar</string>
     <string name="integrationsGoogleServiceDocs">Documentos</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
@@ -2654,6 +2656,9 @@
     <string name="integrationsMcpRevokeResult">No se guarda nada: el inicio de sesión termina allí</string>
     <string name="integrationsMcpRunsHint">Un programa y sus argumentos, que se inicia en esta computadora cuando alguien lo usa, o la dirección https del servidor. Pon entre comillas una ruta con espacios.</string>
     <string name="integrationsMcpRunsTooLong">Lo que ejecuta puede tener como máximo %1$s caracteres.</string>
+    <string name="integrationsMcpSavedAppUnverified">No se puede verificar la aplicación de inicio de sesión guardada de %1$s. Elimina la conexión y configúrala de nuevo en Ajustes → Integraciones.</string>
+    <string name="integrationsMcpSavedSignInUnverified">No se puede verificar el inicio de sesión guardado de %1$s. Configúralo de nuevo en Ajustes → Integraciones.</string>
+    <string name="integrationsMcpSecretsUnavailable">%1$s no pudo renovar su inicio de sesión: Secrets está bloqueado o no se puede abrir. Desbloquéalo en Ajustes → Secrets.</string>
     <string name="integrationsMcpSignInOperation">Terminar el inicio de sesión en %1$s con el secreto de tu app</string>
     <string name="integrationsMcpSignInReason">Infinitary termina tu inicio de sesión en %1$s con el secreto de tu app.</string>
     <string name="integrationsMcpSignInResult">Un inicio de sesión en %1$s, con su clave duradera guardada en Secretos</string>

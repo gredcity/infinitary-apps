@@ -2392,6 +2392,8 @@
         <item quantity="other">Google 還沒有開啟。按 Enable 後可能需要幾分鐘。Infinitary 會繼續檢查。</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">開啟 Google Cloud</string>
+    <string name="integrationsGoogleSavedClientUnverified">無法驗證已儲存的 Google 用戶端。請在設定 → 整合中設定用戶端並重新登入。</string>
+    <string name="integrationsGoogleSavedSignInUnverified">無法驗證已儲存的 Google 登入資訊。請在設定 → 整合中重新登入。</string>
     <string name="integrationsGoogleServiceCalendar">日曆</string>
     <string name="integrationsGoogleServiceDocs">文件</string>
     <string name="integrationsGoogleServiceDrive">雲端硬碟</string>
@@ -2482,6 +2484,9 @@
     <string name="integrationsMcpRevokeResult">不保存任何內容：登入在那裡結束</string>
     <string name="integrationsMcpRunsHint">一個程式及其參數（有人使用時在這台電腦上啟動），或伺服器的 https 位址。含空格的路徑請放在引號中。</string>
     <string name="integrationsMcpRunsTooLong">執行內容最多 %1$s 個字元。</string>
+    <string name="integrationsMcpSavedAppUnverified">無法驗證 %1$s 已儲存的登入應用程式。請在設定 → 整合中移除並重新設定連線。</string>
+    <string name="integrationsMcpSavedSignInUnverified">無法驗證 %1$s 已儲存的登入資訊。請在設定 → 整合中重新設定登入。</string>
+    <string name="integrationsMcpSecretsUnavailable">%1$s 無法更新登入：Secrets 已鎖定或無法開啟。請在設定 → Secrets 中解鎖。</string>
     <string name="integrationsMcpSignInOperation">用你 App 的用戶端密碼完成 %1$s 登入</string>
     <string name="integrationsMcpSignInReason">Infinitary 用你 App 的用戶端密碼完成你的 %1$s 登入。</string>
     <string name="integrationsMcpSignInResult">一個 %1$s 登入，其長期金鑰保存在機密中</string>

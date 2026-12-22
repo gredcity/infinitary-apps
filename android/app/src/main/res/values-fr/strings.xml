@@ -2558,6 +2558,8 @@
         <item quantity="other">Google ne les a pas encore activés. Cela peut prendre quelques minutes après Enable. Infinitary continue de vérifier.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Ouvrir Google Cloud</string>
+    <string name="integrationsGoogleSavedClientUnverified">Le client Google enregistré ne peut pas être vérifié. Configurez le client et reconnectez-vous dans Réglages → Intégrations.</string>
+    <string name="integrationsGoogleSavedSignInUnverified">La connexion Google enregistrée ne peut pas être vérifiée. Reconnectez-vous dans Réglages → Intégrations.</string>
     <string name="integrationsGoogleServiceCalendar">Agenda</string>
     <string name="integrationsGoogleServiceDocs">Docs</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
@@ -2654,6 +2656,9 @@
     <string name="integrationsMcpRevokeResult">Rien n’est gardé : la connexion y prend fin</string>
     <string name="integrationsMcpRunsHint">Un programme et ses arguments, lancé sur cet ordinateur quand quelqu’un l’utilise, ou l’adresse https du serveur. Mettez entre guillemets un chemin qui contient des espaces.</string>
     <string name="integrationsMcpRunsTooLong">Ce qu’il exécute peut contenir au plus %1$s caractères.</string>
+    <string name="integrationsMcpSavedAppUnverified">L’application de connexion enregistrée de %1$s ne peut pas être vérifiée. Supprimez la connexion et configurez-la à nouveau dans Réglages → Intégrations.</string>
+    <string name="integrationsMcpSavedSignInUnverified">La connexion enregistrée de %1$s ne peut pas être vérifiée. Configurez-la à nouveau dans Réglages → Intégrations.</string>
+    <string name="integrationsMcpSecretsUnavailable">%1$s n’a pas pu renouveler sa connexion : Secrets est verrouillé ou ne peut pas s’ouvrir. Déverrouillez-le dans Réglages → Secrets.</string>
     <string name="integrationsMcpSignInOperation">Terminer la connexion à %1$s avec le secret de votre app</string>
     <string name="integrationsMcpSignInReason">Infinitary termine votre connexion à %1$s avec le secret de votre app.</string>
     <string name="integrationsMcpSignInResult">Une connexion à %1$s, sa clé durable gardée dans Secrets</string>

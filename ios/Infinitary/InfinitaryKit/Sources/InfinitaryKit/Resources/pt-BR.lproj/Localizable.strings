@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "O Infinitary conclui seu login no Google com seu próprio cliente do Google.";
 "integrationsGoogleExchangeResult" = "Um novo login no Google, guardado em Segredos e na memória do app";
 "integrationsGoogleOpenCloud" = "Abrir o Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "Não foi possível verificar o cliente do Google salvo. Configure o cliente e entre novamente em Ajustes → Integrações.";
+"integrationsGoogleSavedSignInUnverified" = "Não foi possível verificar o acesso do Google salvo. Entre novamente em Ajustes → Integrações.";
 "integrationsGoogleServiceCalendar" = "Agenda";
 "integrationsGoogleServiceDocs" = "Documentos";
 "integrationsGoogleServiceDrive" = "Drive";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "Nada é guardado: o login termina lá";
 "integrationsMcpRunsHint" = "Um programa e seus argumentos, iniciado neste computador quando alguém o usa, ou o endereço https do servidor. Coloque entre aspas um caminho com espaços.";
 "integrationsMcpRunsTooLong" = "O que ele executa pode ter no máximo %1$@ caracteres.";
+"integrationsMcpSavedAppUnverified" = "Não foi possível verificar o aplicativo de acesso salvo de %1$@. Remova e configure a conexão novamente em Ajustes → Integrações.";
+"integrationsMcpSavedSignInUnverified" = "Não foi possível verificar o acesso salvo de %1$@. Configure o acesso novamente em Ajustes → Integrações.";
+"integrationsMcpSecretsUnavailable" = "%1$@ não conseguiu renovar o acesso: o Secrets está bloqueado ou não pode ser aberto. Desbloqueie-o em Ajustes → Secrets.";
 "integrationsMcpSignInOperation" = "Concluir o login no %1$@ com o segredo do seu app";
 "integrationsMcpSignInReason" = "O Infinitary conclui seu login no %1$@ com o segredo do seu app.";
 "integrationsMcpSignInResult" = "Um login no %1$@, com a chave duradoura guardada em Segredos";

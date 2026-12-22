@@ -2475,6 +2475,8 @@
         <item quantity="other">Google has not switched them on yet. This can take a few minutes after Enable. Infinitary keeps checking.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Open Google Cloud</string>
+    <string name="integrationsGoogleSavedClientUnverified">Google’s saved client cannot be verified. Set up the client and sign in again in Settings → Integrations.</string>
+    <string name="integrationsGoogleSavedSignInUnverified">Google’s saved sign-in cannot be verified. Sign in again in Settings → Integrations.</string>
     <string name="integrationsGoogleServiceCalendar">Calendar</string>
     <string name="integrationsGoogleServiceDocs">Docs</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
@@ -2568,6 +2570,9 @@
     <string name="integrationsMcpRevokeResult">Nothing kept: the sign-in ends there</string>
     <string name="integrationsMcpRunsHint">A program and its arguments, started on this computer when someone uses it, or the server\'s https address. Put a path with spaces in quotes.</string>
     <string name="integrationsMcpRunsTooLong">What it runs can be at most %1$s characters long.</string>
+    <string name="integrationsMcpSavedAppUnverified">%1$s’s saved sign-in app cannot be verified. Remove and set up the connection again in Settings → Integrations.</string>
+    <string name="integrationsMcpSavedSignInUnverified">%1$s’s saved sign-in cannot be verified. Set up its sign-in again in Settings → Integrations.</string>
+    <string name="integrationsMcpSecretsUnavailable">%1$s could not renew its sign-in: Secrets is locked or cannot open. Unlock it in Settings → Secrets.</string>
     <string name="integrationsMcpSignInOperation">Finish the %1$s sign-in with your app\'s secret</string>
     <string name="integrationsMcpSignInReason">Infinitary finishes your %1$s sign-in with your app\'s secret.</string>
     <string name="integrationsMcpSignInResult">A %1$s sign-in, its lasting key kept in Secrets</string>

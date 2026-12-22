@@ -433,7 +433,30 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         input: { ref },
       });
       if (used.state === "unavailable") {
-        setHealth("unavailable");
+        const refs = [ref, ...(renewingAs.own ? [renewingAs.own.secret] : [])];
+        const ownership = await options.keys.signInStatus?.(refs, GOOGLE_BROKER);
+        const clientOwnership =
+          ownership === "needs-setup" && renewingAs.own
+            ? await options.keys.signInStatus?.([renewingAs.own.secret], GOOGLE_BROKER)
+            : undefined;
+        const currentClient = clients.read();
+        const currentSignIn = store.read();
+        const sameSignIn =
+          currentSignIn?.key === ref &&
+          currentSignIn.signedInAt === signedIn?.signedInAt &&
+          currentSignIn.client === signedIn?.client &&
+          (!renewingAs.own ||
+            (currentClient?.id === renewingAs.own.id &&
+              currentClient.secret === renewingAs.own.secret));
+        if (ownership === "needs-setup" && sameSignIn && clientOwnership !== "unavailable") {
+          setHealth("needs_reauth");
+          throw new Error(
+            clientOwnership === "needs-setup"
+              ? m.integrationsGoogleSavedClientUnverified()
+              : m.integrationsGoogleSavedSignInUnverified(),
+          );
+        }
+        if (sameSignIn) setHealth("unavailable");
         throw new Error(options.keys.shown() ? SECRETS_LOCKED : NO_SECRETS);
       }
       const response = used.state === "completed" ? used.result : undefined;

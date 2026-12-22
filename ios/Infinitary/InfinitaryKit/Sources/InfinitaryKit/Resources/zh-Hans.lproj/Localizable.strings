@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary 会用你自己的 Google 客户端完成你的 Google 登录。";
 "integrationsGoogleExchangeResult" = "新的 Google 登录，保存在机密和应用的内存中";
 "integrationsGoogleOpenCloud" = "打开 Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "无法验证已保存的 Google 客户端。请在设置 → 集成中设置客户端并重新登录。";
+"integrationsGoogleSavedSignInUnverified" = "无法验证已保存的 Google 登录信息。请在设置 → 集成中重新登录。";
 "integrationsGoogleServiceCalendar" = "日历";
 "integrationsGoogleServiceDocs" = "文档";
 "integrationsGoogleServiceDrive" = "云端硬盘";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "不保存任何内容：登录在那里结束";
 "integrationsMcpRunsHint" = "一个程序及其参数（有人使用时在这台电脑上启动），或服务器的 https 地址。含空格的路径请放在引号中。";
 "integrationsMcpRunsTooLong" = "运行内容最多 %1$@ 个字符。";
+"integrationsMcpSavedAppUnverified" = "无法验证 %1$@ 已保存的登录应用。请在设置 → 集成中移除并重新设置连接。";
+"integrationsMcpSavedSignInUnverified" = "无法验证 %1$@ 已保存的登录信息。请在设置 → 集成中重新设置登录。";
+"integrationsMcpSecretsUnavailable" = "%1$@ 无法续期登录：Secrets 已锁定或无法打开。请在设置 → Secrets 中解锁。";
 "integrationsMcpSignInOperation" = "用你的应用密钥完成 %1$@ 登录";
 "integrationsMcpSignInReason" = "Infinitary 用你的应用密钥完成你的 %1$@ 登录。";
 "integrationsMcpSignInResult" = "一个 %1$@ 登录，其长期密钥保存在机密中";

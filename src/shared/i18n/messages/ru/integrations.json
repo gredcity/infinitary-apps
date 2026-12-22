@@ -73,6 +73,8 @@
     "other": "Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Infinitary продолжает проверять."
   },
   "integrationsGoogleOpenCloud": "Открыть Google Cloud",
+  "integrationsGoogleSavedClientUnverified": "Не удалось проверить сохранённый клиент Google. Настройте клиент и войдите снова в Настройки → Интеграции.",
+  "integrationsGoogleSavedSignInUnverified": "Не удалось проверить сохранённый вход в Google. Войдите снова в Настройки → Интеграции.",
   "integrationsGoogleServiceCalendar": "Календарь",
   "integrationsGoogleServiceDocs": "Документы",
   "integrationsGoogleServiceDrive": "Диск",
@@ -175,6 +177,9 @@
   "integrationsMcpRevokeResult": "Ничего не сохраняется: вход там завершается",
   "integrationsMcpRunsHint": "Программа и её аргументы — она запускается на этом компьютере, когда кто-то её использует, — или https-адрес сервера. Путь с пробелами заключите в кавычки.",
   "integrationsMcpRunsTooLong": "Запускаемая команда может содержать не более {max} символов.",
+  "integrationsMcpSavedAppUnverified": "Не удалось проверить сохранённое приложение для входа в {name}. Удалите соединение и настройте его снова в Настройки → Интеграции.",
+  "integrationsMcpSavedSignInUnverified": "Не удалось проверить сохранённый вход в {name}. Настройте вход снова в Настройки → Интеграции.",
+  "integrationsMcpSecretsUnavailable": "Не удалось обновить вход в {name}: Secrets заблокирован или не открывается. Разблокируйте его в Настройки → Secrets.",
   "integrationsMcpSignInOperation": "Завершить вход в {name} с секретом вашего приложения",
   "integrationsMcpSignInReason": "Infinitary завершает ваш вход в {name} с секретом вашего приложения.",
   "integrationsMcpSignInResult": "Вход в {name}; его постоянный ключ хранится в Секретах",

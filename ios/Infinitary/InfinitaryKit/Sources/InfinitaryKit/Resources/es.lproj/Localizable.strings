@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary completa tu inicio de sesión en Google con tu propio cliente de Google.";
 "integrationsGoogleExchangeResult" = "Un nuevo inicio de sesión en Google, guardado en Secretos y en la memoria de la app";
 "integrationsGoogleOpenCloud" = "Abrir Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "No se puede verificar el cliente de Google guardado. Configura el cliente e inicia sesión de nuevo en Ajustes → Integraciones.";
+"integrationsGoogleSavedSignInUnverified" = "No se puede verificar el inicio de sesión de Google guardado. Inicia sesión de nuevo en Ajustes → Integraciones.";
 "integrationsGoogleServiceCalendar" = "Calendar";
 "integrationsGoogleServiceDocs" = "Documentos";
 "integrationsGoogleServiceDrive" = "Drive";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "No se guarda nada: el inicio de sesión termina allí";
 "integrationsMcpRunsHint" = "Un programa y sus argumentos, que se inicia en esta computadora cuando alguien lo usa, o la dirección https del servidor. Pon entre comillas una ruta con espacios.";
 "integrationsMcpRunsTooLong" = "Lo que ejecuta puede tener como máximo %1$@ caracteres.";
+"integrationsMcpSavedAppUnverified" = "No se puede verificar la aplicación de inicio de sesión guardada de %1$@. Elimina la conexión y configúrala de nuevo en Ajustes → Integraciones.";
+"integrationsMcpSavedSignInUnverified" = "No se puede verificar el inicio de sesión guardado de %1$@. Configúralo de nuevo en Ajustes → Integraciones.";
+"integrationsMcpSecretsUnavailable" = "%1$@ no pudo renovar su inicio de sesión: Secrets está bloqueado o no se puede abrir. Desbloquéalo en Ajustes → Secrets.";
 "integrationsMcpSignInOperation" = "Terminar el inicio de sesión en %1$@ con el secreto de tu app";
 "integrationsMcpSignInReason" = "Infinitary termina tu inicio de sesión en %1$@ con el secreto de tu app.";
 "integrationsMcpSignInResult" = "Un inicio de sesión en %1$@, con su clave duradera guardada en Secretos";

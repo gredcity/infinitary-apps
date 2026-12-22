@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary hoàn tất đăng nhập Google của bạn bằng ứng dụng khách Google của riêng bạn.";
 "integrationsGoogleExchangeResult" = "Một đăng nhập Google mới, được giữ trong Bí mật và bộ nhớ của ứng dụng";
 "integrationsGoogleOpenCloud" = "Mở Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "Không thể xác minh ứng dụng khách Google đã lưu. Hãy thiết lập ứng dụng khách và đăng nhập lại trong Cài đặt → Tích hợp.";
+"integrationsGoogleSavedSignInUnverified" = "Không thể xác minh đăng nhập Google đã lưu. Hãy đăng nhập lại trong Cài đặt → Tích hợp.";
 "integrationsGoogleServiceCalendar" = "Lịch";
 "integrationsGoogleServiceDocs" = "Tài liệu";
 "integrationsGoogleServiceDrive" = "Drive";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "Không giữ lại gì: đăng nhập kết thúc tại đó";
 "integrationsMcpRunsHint" = "Một chương trình và các đối số của nó, được khởi động trên máy tính này khi có người dùng, hoặc địa chỉ https của máy chủ. Hãy đặt đường dẫn có dấu cách trong dấu ngoặc kép.";
 "integrationsMcpRunsTooLong" = "Nội dung lệnh chạy có thể dài tối đa %1$@ ký tự.";
+"integrationsMcpSavedAppUnverified" = "Không thể xác minh ứng dụng đăng nhập đã lưu của %1$@. Hãy xóa và thiết lập lại kết nối trong Cài đặt → Tích hợp.";
+"integrationsMcpSavedSignInUnverified" = "Không thể xác minh đăng nhập đã lưu của %1$@. Hãy thiết lập lại đăng nhập trong Cài đặt → Tích hợp.";
+"integrationsMcpSecretsUnavailable" = "%1$@ không thể gia hạn đăng nhập: Secrets bị khóa hoặc không thể mở. Hãy mở khóa trong Cài đặt → Secrets.";
 "integrationsMcpSignInOperation" = "Hoàn tất đăng nhập %1$@ bằng mã bí mật của ứng dụng bạn";
 "integrationsMcpSignInReason" = "Infinitary hoàn tất đăng nhập %1$@ của bạn bằng mã bí mật của ứng dụng bạn.";
 "integrationsMcpSignInResult" = "Một đăng nhập %1$@, khóa lâu dài giữ trong Bí mật";

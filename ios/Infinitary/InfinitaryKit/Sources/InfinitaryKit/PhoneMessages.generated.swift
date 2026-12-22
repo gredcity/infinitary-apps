@@ -2228,6 +2228,8 @@ public enum PhoneMessages {
     public static func `integrationsGoogleExchangeResult`() -> String { PhoneWords.format("integrationsGoogleExchangeResult", []) }
     public static func `integrationsGoogleNotOnYet`(`count`: Int) -> String { PhoneWords.format("integrationsGoogleNotOnYet", [`count`]) }
     public static func `integrationsGoogleOpenCloud`() -> String { PhoneWords.format("integrationsGoogleOpenCloud", []) }
+    public static func `integrationsGoogleSavedClientUnverified`() -> String { PhoneWords.format("integrationsGoogleSavedClientUnverified", []) }
+    public static func `integrationsGoogleSavedSignInUnverified`() -> String { PhoneWords.format("integrationsGoogleSavedSignInUnverified", []) }
     public static func `integrationsGoogleServiceCalendar`() -> String { PhoneWords.format("integrationsGoogleServiceCalendar", []) }
     public static func `integrationsGoogleServiceDocs`() -> String { PhoneWords.format("integrationsGoogleServiceDocs", []) }
     public static func `integrationsGoogleServiceDrive`() -> String { PhoneWords.format("integrationsGoogleServiceDrive", []) }
@@ -2312,6 +2314,9 @@ public enum PhoneMessages {
     public static func `integrationsMcpRevokeResult`() -> String { PhoneWords.format("integrationsMcpRevokeResult", []) }
     public static func `integrationsMcpRunsHint`() -> String { PhoneWords.format("integrationsMcpRunsHint", []) }
     public static func `integrationsMcpRunsTooLong`(`max`: String) -> String { PhoneWords.format("integrationsMcpRunsTooLong", [`max`]) }
+    public static func `integrationsMcpSavedAppUnverified`(`name`: String) -> String { PhoneWords.format("integrationsMcpSavedAppUnverified", [`name`]) }
+    public static func `integrationsMcpSavedSignInUnverified`(`name`: String) -> String { PhoneWords.format("integrationsMcpSavedSignInUnverified", [`name`]) }
+    public static func `integrationsMcpSecretsUnavailable`(`name`: String) -> String { PhoneWords.format("integrationsMcpSecretsUnavailable", [`name`]) }
     public static func `integrationsMcpSignInOperation`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInOperation", [`name`]) }
     public static func `integrationsMcpSignInReason`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInReason", [`name`]) }
     public static func `integrationsMcpSignInResult`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInResult", [`name`]) }
@@ -9857,6 +9862,8 @@ extension PhoneWords {
         "integrationsGoogleExchangeResult": [],
         "integrationsGoogleNotOnYet": ["count"],
         "integrationsGoogleOpenCloud": [],
+        "integrationsGoogleSavedClientUnverified": [],
+        "integrationsGoogleSavedSignInUnverified": [],
         "integrationsGoogleServiceCalendar": [],
         "integrationsGoogleServiceDocs": [],
         "integrationsGoogleServiceDrive": [],
@@ -9941,6 +9948,9 @@ extension PhoneWords {
         "integrationsMcpRevokeResult": [],
         "integrationsMcpRunsHint": [],
         "integrationsMcpRunsTooLong": ["max"],
+        "integrationsMcpSavedAppUnverified": ["name"],
+        "integrationsMcpSavedSignInUnverified": ["name"],
+        "integrationsMcpSecretsUnavailable": ["name"],
         "integrationsMcpSignInOperation": ["name"],
         "integrationsMcpSignInReason": ["name"],
         "integrationsMcpSignInResult": ["name"],

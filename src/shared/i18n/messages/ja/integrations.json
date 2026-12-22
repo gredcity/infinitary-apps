@@ -70,6 +70,8 @@
     "other": "Google はまだオンにしていません。Enable のあと数分かかることがあります。Infinitary は確認を続けます。"
   },
   "integrationsGoogleOpenCloud": "Google Cloud を開く",
+  "integrationsGoogleSavedClientUnverified": "保存された Google クライアントを確認できません。設定 → 連携でクライアントを設定し、再度サインインしてください。",
+  "integrationsGoogleSavedSignInUnverified": "保存された Google のサインインを確認できません。設定 → 連携で再度サインインしてください。",
   "integrationsGoogleServiceCalendar": "カレンダー",
   "integrationsGoogleServiceDocs": "ドキュメント",
   "integrationsGoogleServiceDrive": "ドライブ",
@@ -163,6 +165,9 @@
   "integrationsMcpRevokeResult": "何も保持しません。サインインはそこで終わります",
   "integrationsMcpRunsHint": "プログラムとその引数（誰かが使うときにこのコンピューターで起動します）、またはサーバーの https アドレス。スペースを含むパスは引用符で囲んでください。",
   "integrationsMcpRunsTooLong": "実行する内容は {max} 文字以内にしてください。",
+  "integrationsMcpSavedAppUnverified": "{name} の保存されたサインインアプリを確認できません。設定 → 連携で接続を削除し、再設定してください。",
+  "integrationsMcpSavedSignInUnverified": "{name} の保存されたサインインを確認できません。設定 → 連携でサインインを再設定してください。",
+  "integrationsMcpSecretsUnavailable": "{name} のサインインを更新できませんでした。Secrets がロックされているか、開けません。設定 → Secrets でロックを解除してください。",
   "integrationsMcpSignInOperation": "アプリのシークレットで {name} のサインインを完了する",
   "integrationsMcpSignInReason": "Infinitary がアプリのシークレットで {name} のサインインを完了します。",
   "integrationsMcpSignInResult": "{name} のサインイン。長期キーはシークレットに保管します",

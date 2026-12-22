@@ -31,6 +31,11 @@ export interface IntegrationKeys {
   forgetHidden(ref: string, owner: SignInOwner): Promise<boolean>;
   /** Only for a key kept for a program, never for a sign-in. */
   forgetProgramKey(ref: string): Promise<boolean>;
+  /** Whether named sign-in entries are owned, missing or unreadable, without exposing their values. */
+  signInStatus?(
+    refs: readonly string[],
+    owner: SignInOwner,
+  ): Promise<"owned" | "needs-setup" | "unavailable">;
   /** Code registered once at composition; never data from an agent or a renderer. */
   registerBroker(broker: SecretBroker): void;
   /** One use through a registered broker, awaited to its end, with the broker's private result. */

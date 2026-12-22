@@ -64,6 +64,30 @@ async function valueAt(dir: string, custody: DisposableCustody, ref: string) {
 }
 
 describe("an app service's hidden keeps", () => {
+  it("SCR-50 distinguishes ownerless sign-ins from locked or damaged custody", async () => {
+    const { app, custody, dir } = await services();
+    const owned = await app.keepHidden({
+      label: LABEL,
+      value: Buffer.from(FIRST),
+      consumer: "google-sign-in",
+    });
+    const legacy = await app.keepHidden({ label: LABEL, value: Buffer.from(SECOND) });
+    if (!owned || !legacy) throw new Error("Synthetic sign-in entries were not saved");
+    expect(await app.signInStatus([owned], "google-sign-in")).toBe("owned");
+    expect(await app.signInStatus([owned, legacy], "google-sign-in")).toBe("needs-setup");
+    expect(await app.signInStatus([owned], "mcp-sign-in")).toBe("needs-setup");
+    custody.state = "locked";
+    expect(await app.signInStatus([legacy], "google-sign-in")).toBe("unavailable");
+    custody.state = "open";
+    const home = await openSecretHome(dir, custody);
+    if (typeof home === "string") throw new Error(home);
+    const values = join(home.dir, "values");
+    const files = await readdir(values);
+    if (!files[0]) throw new Error("Synthetic custody has no entry");
+    await writeFile(join(values, files[0]), "invalid record");
+    expect(await app.signInStatus([legacy], "google-sign-in")).toBe("unavailable");
+  });
+
   it("SCR-50 keeps interrupted setup across locked restarts until cleanup succeeds", async () => {
     const { app, dir, custody } = await services();
     const ref = await app.keepHidden({

@@ -16,7 +16,7 @@ import { serveSignInNotes } from "../../../../../tests/helpers/mcpSignInStandIn"
 import { SAMPLE_NOTES, type StandInEra } from "../../../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { checkSignInAddress, guardedSignInFetch } from "./guardedFetch";
-import { McpServerStore } from "./store";
+import { McpServerStore, McpSignInStore } from "./store";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -87,6 +87,41 @@ describe("an MCP server that asks for a sign-in", () => {
         ),
     };
   }
+
+  it("SCR-50 asks for setup again when an MCP sign-in has no verified owner", async () => {
+    const world = await signInWorld("modern");
+    await world.add();
+    await world.service.dispose();
+    const store = new McpSignInStore(world.root);
+    const saved = store.read();
+    const signIn = saved?.[0];
+    if (!signIn) throw new Error("The synthetic server has no sign-in");
+    const legacy = await world.secrets.keys.keepHidden({
+      label: "Notes sign-in",
+      value: Buffer.from("synthetic-legacy-refresh"),
+    });
+    if (!legacy) throw new Error("The synthetic legacy sign-in was not saved");
+    store.write([{ ...signIn, key: legacy }]);
+    world.secrets.restart();
+    const resumed = serviceIn(world.root, world.secrets.keys, { now: () => world.clock.now });
+    opened.push({ service: resumed.service, close: resumed.close });
+    allowIntegrationReads(resumed.service);
+    const answer = await resumed.service.call(
+      task,
+      "Notes",
+      "list_notes",
+      {},
+      "To perform the task’s requested action.",
+    );
+    expect(answer.refused).toBe("refused");
+    expect(answer.text).toContain("Set up its sign-in again");
+    expect(resumed.service.view().integrations.find((one) => one.id === "mcp-notes")?.health).toBe(
+      "needs_reauth",
+    );
+    expect(await world.secrets.entries()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ ref: legacy })]),
+    );
+  });
 
   describe.each(["legacy", "modern"] as const)("in the %s era", (era) => {
     it("signs in in the browser as Settings adds it, keeps the lasting key in Secrets alone, and lists its tools", async () => {

@@ -656,10 +656,27 @@ export function mcpIntegration(
         input: { server: id, op: "renew" },
       });
       if (used.state === "unavailable") {
-        setHealth(id, "unavailable");
-        throw new McpConnectError(
-          `${name} could not renew its sign-in: Secrets is locked. Unlock it in Settings → Secrets.`,
-        );
+        const refs = [signIn.key, ...(signIn.clientKey ? [signIn.clientKey] : [])];
+        const ownership = await keys.signInStatus?.(refs, SIGN_IN_BROKER);
+        const appOwnership =
+          ownership === "needs-setup" && signIn.clientKey
+            ? await keys.signInStatus?.([signIn.clientKey], SIGN_IN_BROKER)
+            : undefined;
+        const current = signInOf(id);
+        const sameSignIn =
+          current?.key === signIn.key &&
+          current?.clientKey === signIn.clientKey &&
+          current?.signedInAt === signIn.signedInAt;
+        if (ownership === "needs-setup" && sameSignIn && appOwnership !== "unavailable") {
+          signedOut(id);
+          throw new McpSignedOutError(
+            appOwnership === "needs-setup"
+              ? m.integrationsMcpSavedAppUnverified({ name })
+              : m.integrationsMcpSavedSignInUnverified({ name }),
+          );
+        }
+        if (sameSignIn) setHealth(id, "unavailable");
+        throw new McpConnectError(m.integrationsMcpSecretsUnavailable({ name }));
       }
       const response = used.state === "completed" ? used.result : undefined;
       if (!(response instanceof Response)) {

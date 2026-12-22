@@ -2641,6 +2641,8 @@
         <item quantity="other">Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Infinitary продолжает проверять.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Открыть Google Cloud</string>
+    <string name="integrationsGoogleSavedClientUnverified">Не удалось проверить сохранённый клиент Google. Настройте клиент и войдите снова в Настройки → Интеграции.</string>
+    <string name="integrationsGoogleSavedSignInUnverified">Не удалось проверить сохранённый вход в Google. Войдите снова в Настройки → Интеграции.</string>
     <string name="integrationsGoogleServiceCalendar">Календарь</string>
     <string name="integrationsGoogleServiceDocs">Документы</string>
     <string name="integrationsGoogleServiceDrive">Диск</string>
@@ -2740,6 +2742,9 @@
     <string name="integrationsMcpRevokeResult">Ничего не сохраняется: вход там завершается</string>
     <string name="integrationsMcpRunsHint">Программа и её аргументы — она запускается на этом компьютере, когда кто-то её использует, — или https-адрес сервера. Путь с пробелами заключите в кавычки.</string>
     <string name="integrationsMcpRunsTooLong">Запускаемая команда может содержать не более %1$s символов.</string>
+    <string name="integrationsMcpSavedAppUnverified">Не удалось проверить сохранённое приложение для входа в %1$s. Удалите соединение и настройте его снова в Настройки → Интеграции.</string>
+    <string name="integrationsMcpSavedSignInUnverified">Не удалось проверить сохранённый вход в %1$s. Настройте вход снова в Настройки → Интеграции.</string>
+    <string name="integrationsMcpSecretsUnavailable">Не удалось обновить вход в %1$s: Secrets заблокирован или не открывается. Разблокируйте его в Настройки → Secrets.</string>
     <string name="integrationsMcpSignInOperation">Завершить вход в %1$s с секретом вашего приложения</string>
     <string name="integrationsMcpSignInReason">Infinitary завершает ваш вход в %1$s с секретом вашего приложения.</string>
     <string name="integrationsMcpSignInResult">Вход в %1$s; его постоянный ключ хранится в Секретах</string>

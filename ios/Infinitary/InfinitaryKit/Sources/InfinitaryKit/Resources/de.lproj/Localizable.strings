@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary schließt deine Anmeldung bei Google mit deinem eigenen Google-Client ab.";
 "integrationsGoogleExchangeResult" = "Eine neue Anmeldung bei Google, in Geheimnisse und im Speicher der App";
 "integrationsGoogleOpenCloud" = "Google Cloud öffnen";
+"integrationsGoogleSavedClientUnverified" = "Der gespeicherte Google-Client kann nicht überprüft werden. Richten Sie den Client ein und melden Sie sich unter Einstellungen → Integrationen erneut an.";
+"integrationsGoogleSavedSignInUnverified" = "Die gespeicherte Google-Anmeldung kann nicht überprüft werden. Melden Sie sich unter Einstellungen → Integrationen erneut an.";
 "integrationsGoogleServiceCalendar" = "Kalender";
 "integrationsGoogleServiceDocs" = "Docs";
 "integrationsGoogleServiceDrive" = "Drive";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "Nichts wird behalten: Die Anmeldung endet dort";
 "integrationsMcpRunsHint" = "Ein Programm mit seinen Argumenten, das auf diesem Computer startet, wenn jemand es verwendet, oder die https-Adresse des Servers. Setze einen Pfad mit Leerzeichen in Anführungszeichen.";
 "integrationsMcpRunsTooLong" = "Was er ausführt, darf höchstens %1$@ Zeichen lang sein.";
+"integrationsMcpSavedAppUnverified" = "Die gespeicherte Anmelde-App von %1$@ kann nicht überprüft werden. Entfernen Sie die Verbindung und richten Sie sie unter Einstellungen → Integrationen erneut ein.";
+"integrationsMcpSavedSignInUnverified" = "Die gespeicherte Anmeldung von %1$@ kann nicht überprüft werden. Richten Sie die Anmeldung unter Einstellungen → Integrationen erneut ein.";
+"integrationsMcpSecretsUnavailable" = "%1$@ konnte die Anmeldung nicht erneuern: Secrets ist gesperrt oder kann nicht geöffnet werden. Entsperren Sie es unter Einstellungen → Secrets.";
 "integrationsMcpSignInOperation" = "Die Anmeldung bei %1$@ mit dem Geheimnis deiner App abschließen";
 "integrationsMcpSignInReason" = "Infinitary schließt deine Anmeldung bei %1$@ mit dem Geheimnis deiner App ab.";
 "integrationsMcpSignInResult" = "Eine Anmeldung bei %1$@, ihr dauerhafter Schlüssel in Geheimnisse";

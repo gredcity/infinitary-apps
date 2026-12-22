@@ -2140,6 +2140,8 @@
 "integrationsGoogleExchangeReason" = "Infinitary 會用你自己的 Google 用戶端完成你的 Google 登入。";
 "integrationsGoogleExchangeResult" = "新的 Google 登入，保存在機密和 App 的記憶體中";
 "integrationsGoogleOpenCloud" = "開啟 Google Cloud";
+"integrationsGoogleSavedClientUnverified" = "無法驗證已儲存的 Google 用戶端。請在設定 → 整合中設定用戶端並重新登入。";
+"integrationsGoogleSavedSignInUnverified" = "無法驗證已儲存的 Google 登入資訊。請在設定 → 整合中重新登入。";
 "integrationsGoogleServiceCalendar" = "日曆";
 "integrationsGoogleServiceDocs" = "文件";
 "integrationsGoogleServiceDrive" = "雲端硬碟";
@@ -2221,6 +2223,9 @@
 "integrationsMcpRevokeResult" = "不保存任何內容：登入在那裡結束";
 "integrationsMcpRunsHint" = "一個程式及其參數（有人使用時在這台電腦上啟動），或伺服器的 https 位址。含空格的路徑請放在引號中。";
 "integrationsMcpRunsTooLong" = "執行內容最多 %1$@ 個字元。";
+"integrationsMcpSavedAppUnverified" = "無法驗證 %1$@ 已儲存的登入應用程式。請在設定 → 整合中移除並重新設定連線。";
+"integrationsMcpSavedSignInUnverified" = "無法驗證 %1$@ 已儲存的登入資訊。請在設定 → 整合中重新設定登入。";
+"integrationsMcpSecretsUnavailable" = "%1$@ 無法更新登入：Secrets 已鎖定或無法開啟。請在設定 → Secrets 中解鎖。";
 "integrationsMcpSignInOperation" = "用你 App 的用戶端密碼完成 %1$@ 登入";
 "integrationsMcpSignInReason" = "Infinitary 用你 App 的用戶端密碼完成你的 %1$@ 登入。";
 "integrationsMcpSignInResult" = "一個 %1$@ 登入，其長期金鑰保存在機密中";
