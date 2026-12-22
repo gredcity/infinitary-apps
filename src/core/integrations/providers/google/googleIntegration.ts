@@ -231,6 +231,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     : undefined;
   let renewing: Promise<void> | undefined;
   let moving: Promise<string> | undefined;
+  let movingFresh: { record: NonNullable<ReturnType<typeof store.read>>; key: string } | undefined;
   /** The access key, in memory only: a start renews it once. */
   let access: { token: string; expiresAt: number } | undefined;
   let registered = false;
@@ -390,6 +391,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
           if (!record.key) {
             record = { ...record, key: ref };
             store.write(record);
+            movingFresh = { record, key: value };
           }
           const kept = await options.keys.keepHidden({
             consumer: GOOGLE_BROKER,
@@ -428,6 +430,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       return record.key;
     })().finally(() => {
       moving = undefined;
+      movingFresh = undefined;
     });
     return moving;
   };
@@ -849,6 +852,15 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
   ) => {
     const renewingAs = record ? renewingClient(record) : undefined;
     const own = withClient ? clients.read() : undefined;
+    const current = store.read();
+    const freshMoveKey =
+      movingFresh &&
+      record &&
+      record.key === movingFresh.record.key &&
+      record.client === movingFresh.record.client &&
+      JSON.stringify(current) === JSON.stringify(movingFresh.record)
+        ? movingFresh.key
+        : undefined;
     store.remove();
     if (withClient) clients.remove();
     access = undefined;
@@ -857,7 +869,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     const earlier = moved.present() ? moved.lastingKey() : undefined;
     return (async () => {
       // An earlier file may belong to the account replaced by this sign-in.
-      let bearer = token ?? (record?.key ? undefined : earlier);
+      let bearer = token ?? freshMoveKey ?? (record?.key ? undefined : earlier);
       if (!bearer && record?.key && renewToRevoke && renewingAs) {
         register();
         forgetting.set(record.key, renewingAs);

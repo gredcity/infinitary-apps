@@ -208,11 +208,16 @@ describe("Google earlier-key recovery", () => {
   it.each(["remove", "replace"] as const)(
     "does not finish the earlier-key move after a %s during storage",
     async (change) => {
+      let earlier!: { access: string; refresh: string };
+      let other!: { access: string; refresh: string };
       const { dir, keys, google, binding, integrations } = await fixture(
         undefined,
         false,
         async (dir, google) => {
-          const earlier = google.grantEarlier([...GOOGLE_SCOPES]);
+          google.knobs.account = "lena.ortiz@gmail.com";
+          other = google.grantEarlier([...GOOGLE_SCOPES]);
+          google.knobs.account = STAND_IN_ACCOUNT;
+          earlier = google.grantEarlier([...GOOGLE_SCOPES]);
           earlierKeys(dir, earlier);
           earlierRecord(dir);
         },
@@ -267,8 +272,12 @@ describe("Google earlier-key recovery", () => {
       expect(stored).toBeTruthy();
       expect(store.read()).toEqual(expected);
       expect(renewals(google)).toHaveLength(0);
-      if (change === "remove")
+      if (change === "remove") {
         expect((await keys.entries()).map((entry) => entry.ref)).toContain(stored);
+        expect(google.revoked).toContain(earlier.refresh);
+        expect(google.issued()).not.toContain(earlier.refresh);
+        expect(google.issued()).toContain(other.refresh);
+      }
       if (change === "replace")
         expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
     },
