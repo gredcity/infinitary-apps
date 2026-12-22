@@ -100,6 +100,7 @@ async function home(
     agent?: string;
     joined?: BackgroundState;
     quietRetryMs?: number;
+    forwardRetryMs?: number;
     connectingMs?: number;
     retryMs?: readonly number[];
     stillSavingMs?: number;
@@ -149,6 +150,7 @@ async function home(
     retryMs: options.retryMs ?? [50, 100],
     ...(options.connectingMs ? { connectingMs: options.connectingMs } : {}),
     quietRetryMs: options.quietRetryMs ?? 200,
+    forwardRetryMs: options.forwardRetryMs ?? 200,
     cleanupRetryMs: [100],
     beatMs: 100,
     revocationWaitMs: 2_000,
@@ -512,6 +514,140 @@ describe.runIf(SSH_SERVER_AVAILABLE)(
           sshConnectionWords.back(device),
         ]),
       );
+      await client.close();
+    });
+
+    it("retries a paired forwarding failure quietly and announces authenticated recovery once (INFI-60)", async () => {
+      const sshd = await server();
+      const them = otherUser();
+      const ssh = sshd.ssh({ remote: them.env });
+      // The generated fixture's interpreter may live under a path containing spaces.
+      writeFileSync(
+        ssh.program,
+        readFileSync(ssh.program, "utf8").replace(/^#!.*\n/, "#!/usr/bin/env node\n"),
+        { mode: 0o755 },
+      );
+      const dir = scratchDir("infinitary-forward-refusal-");
+      const flag = join(dir, "refuse");
+      const attempts = join(dir, "attempts");
+      const wrapper = join(dir, "ssh");
+      const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
+      writeFileSync(
+        wrapper,
+        `#!/bin/sh\nfor arg in "$@"; do\n  if [ "$arg" = forward ] && [ -f ${quote(flag)} ]; then echo refused >> ${quote(attempts)}; exit 1; fi\ndone\nexec ${quote(ssh.program)} "$@"\n`,
+        { mode: 0o755 },
+      );
+      const at = await home(
+        { ...ssh, program: wrapper },
+        { forwardRetryMs: 200, quietRetryMs: 250 },
+      );
+      at.start();
+      const device = await addChecked(at.remote, sshd.address);
+      await vi.waitFor(() => expect(at.forwards()).toBe(1), { timeout: 10_000 });
+      // A wake is ending the old master while Try again arrives; it cannot start a second attempt.
+      const internal = at.connections as unknown as {
+        lines: Map<string, { tries: number }>;
+      };
+      at.connections.resume();
+      const duringRestart = internal.lines.get(device.id)?.tries;
+      expect(duringRestart).toBeDefined();
+      expect(at.connections.tryAgain(device.id)).toBe(1);
+      expect(internal.lines.get(device.id)?.tries).toBe(duringRestart);
+      await vi.waitFor(() => expect(at.forwards()).toBe(2), { timeout: 10_000 });
+      writeFileSync(flag, "refuse");
+      sshd.drop();
+      await vi.waitFor(
+        () =>
+          expect(state(at.connections, device.id)).toEqual({
+            state: "stopped",
+            reason: "forwarding-refused",
+          }),
+        { timeout: 10_000 },
+      );
+      const lines = sshConnectionWords.stopped("forwarding-refused", {
+        address: sshd.address,
+        device,
+      });
+      await vi.waitFor(
+        () =>
+          expect(readFileSync(attempts, "utf8").trim().split("\n").length).toBeGreaterThanOrEqual(
+            3,
+          ),
+        { timeout: 10_000 },
+      );
+      expect(at.said.map((event) => event.text)).toEqual(lines);
+      at.connections.suspend();
+      const beforeWake = readFileSync(attempts, "utf8").trim().split("\n").length;
+      at.connections.resume();
+      at.connections.resume();
+      await vi.waitFor(
+        () =>
+          expect(readFileSync(attempts, "utf8").trim().split("\n").length).toBeGreaterThan(
+            beforeWake,
+          ),
+        { timeout: 10_000 },
+      );
+      await vi.waitFor(() =>
+        expect(state(at.connections, device.id)).toEqual({
+          state: "stopped",
+          reason: "forwarding-refused",
+        }),
+      );
+      expect(at.connections.tryAgain(device.id)).toBe(1);
+      await vi.waitFor(() =>
+        expect(state(at.connections, device.id)).toEqual({
+          state: "stopped",
+          reason: "forwarding-refused",
+        }),
+      );
+      expect(at.said.map((event) => event.text)).toEqual(lines);
+      // A different stop in the same episode must not make the forwarding warning repeat.
+      const locked = sshd.ssh({ key: "locked", remote: them.env });
+      writeFileSync(
+        locked.program,
+        readFileSync(locked.program, "utf8").replace(/^#!.*\n/, "#!/usr/bin/env node\n"),
+        { mode: 0o755 },
+      );
+      const normalWrapper = readFileSync(wrapper, "utf8");
+      writeFileSync(wrapper, normalWrapper.replace(quote(ssh.program), quote(locked.program)));
+      expect(at.connections.tryAgain(device.id)).toBe(1);
+      await vi.waitFor(() =>
+        expect(state(at.connections, device.id)).toEqual({
+          state: "stopped",
+          reason: "key-locked",
+        }),
+      );
+      const keyLines = sshConnectionWords.stopped("key-locked", { address: sshd.address, device });
+      writeFileSync(wrapper, normalWrapper);
+      expect(at.connections.tryAgain(device.id)).toBe(1);
+      await vi.waitFor(() =>
+        expect(state(at.connections, device.id)).toEqual({
+          state: "stopped",
+          reason: "forwarding-refused",
+        }),
+      );
+      expect(at.said.map((event) => event.text)).toEqual([...lines, ...keyLines]);
+      rmSync(flag);
+      await vi.waitFor(() => expect(at.forwards()).toBe(3), { timeout: 10_000 });
+      expect(at.said.map((event) => event.text)).toEqual([...lines, ...keyLines]);
+      const grant = new JoinedHome(them.work).read()?.grant;
+      if (!grant) throw new Error("Nothing joined there.");
+      const client = await connectClient(grant, {
+        dial: { target: { socket: forwarded(at.record()) } },
+      });
+      await vi.waitFor(() =>
+        expect(at.said.map((event) => event.text)).toEqual([
+          ...lines,
+          ...keyLines,
+          sshConnectionWords.back(device),
+        ]),
+      );
+      let active = 0;
+      for (const line of at.record().split("\n")) {
+        if (line.startsWith("started: work connect")) active += 1;
+        if (line === "connect ended") active -= 1;
+        expect(active).toBeLessThanOrEqual(1);
+      }
       await client.close();
     });
 

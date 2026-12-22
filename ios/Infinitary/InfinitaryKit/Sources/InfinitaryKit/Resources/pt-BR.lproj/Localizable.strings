@@ -1792,6 +1792,8 @@
 "devicesSourceTooOld" = "%1$@ tem um Infinitary antigo demais para fazer o build do código deste computador.";
 "devicesSourceTooOldNext" = "Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.";
 "devicesSourceWentBack" = "%1$@ voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.";
+"devicesSshForwardFailed" = "Não foi possível encaminhar a conexão do Infinitary por %1$@.";
+"devicesSshForwardRetrying" = "Este computador tenta novamente ao despertar e a cada poucos minutos.";
 "devicesTakesNoWork" = "%1$@ não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.";
 "devicesTerminalControlOnly" = "Ele pode controlar seu imediato pelo Infinitary aberto em %1$@ e não aceita trabalho.";
 "devicesTerminalJoinedControlOnly" = "Entrou. %1$@ não aceita trabalho para %2$@.";

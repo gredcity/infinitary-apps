@@ -43,8 +43,9 @@ import { sshRefusal } from "./sshRefusal";
  * 8, 15, then every 30 seconds, each a little early or late so computers do
  * not try at once, and from the start again once one stayed up. What only
  * a person can mend - a Mac this Mac never reached, one that answers unlike
- * before, a key refused, Remote Login that will not carry the connection,
- * Firstmate gone there or another Firstmate's - stops it until Try again.
+ * before, a key refused, Firstmate gone there or another Firstmate's - stops
+ * it until Try again. A failed forward on a paired connection gets a short
+ * retry, then the quiet timer and wake retry until work returns.
  * A key that is locked, or whose app did not answer, did not approve it or
  * is not open, stops it too, but is tried again quietly when this Mac wakes
  * and every five minutes, since the person mends it by unlocking, approving
@@ -111,6 +112,8 @@ export type SshConnectionsOptions = {
   beatMs?: number;
   /** The wait between quiet tries of a connection stopped for a reason in `QUIET_RETRY_STOPS`. */
   quietRetryMs?: number;
+  /** First retry after a forwarding failure. */
+  forwardRetryMs?: number;
   /** How long a connection must stay up before tries start over from the first wait. */
   stableMs?: number;
   /** How long a connection may read connecting before it reads reconnecting. */
@@ -123,6 +126,7 @@ export type SshConnectionsOptions = {
 
 const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000] as const;
 const QUIET_RETRY_MS = 5 * 60_000;
+const FORWARD_RETRY_MS = 5_000;
 const BEAT_MS = 15_000;
 const STABLE_MS = 60_000;
 /**
@@ -140,15 +144,15 @@ const REVOCATION_WAIT_MS = 15_000;
 export const CLEANUP_HORIZON_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
- * Why a connection stops that the person mends outside Firstmate, by
- * unlocking the key or its app, approving it there, or opening that app:
- * it is tried again quietly when this Mac wakes and every few minutes,
- * besides Try again, and the feed says it once.
+ * Stops tried again quietly when this Mac wakes and every few minutes,
+ * besides Try again: keys that may be unlocked or approved outside the app,
+ * and a failed forward on a paired connection. The feed says each once.
  */
 export const QUIET_RETRY_STOPS: ReadonlySet<SshStopReason> = new Set<SshStopReason>([
   "key-locked",
   "agent-declined",
   "agent-not-running",
+  "forwarding-refused",
 ]);
 
 type Phase =
@@ -186,6 +190,10 @@ class DeviceLine {
   toldStopped = false;
   /** Why the feed last said it stopped, until it is back or Try again: said once. */
   toldReason: SshStopReason | undefined;
+  /** The forwarding warning remains said even if a different stop follows in the same episode. */
+  toldForwarding = false;
+  /** The short forwarding retry belongs to the episode until authenticated work returns. */
+  forwardingRetried = false;
   /** A quiet try of a stopped connection is under way: Devices still says it stopped. */
   quiet = false;
   /** The feed said its work could not start; once a connection. */
@@ -311,8 +319,8 @@ export class SshConnections {
       // A Mac that left for another Firstmate is not coming back.
       if (line.reason === "other-home") continue;
       line.failures = 0;
+      if (line.reason !== "forwarding-refused") line.toldReason = undefined;
       line.reason = undefined;
-      line.toldReason = undefined;
       line.quiet = false;
       this.startConnecting(line, false, true);
       line.phase = "waiting";
@@ -568,7 +576,7 @@ export class SshConnections {
             master.write(sshMessageLine({ firstmate: "forwarded", v: SSH_MESSAGE_VERSION }));
             return;
           }
-          // Still connected, SSH there would not carry it: only a person mends that.
+          // The master is still alive, but this forward failed; a later try may work.
           if (master.alive()) {
             stopFor = "forwarding-refused";
             void master.stop();
@@ -703,8 +711,15 @@ export class SshConnections {
     line.quiet = false;
     line.upAt = null;
     this.options.changed();
-    if (QUIET_RETRY_STOPS.has(reason)) this.quietLater(line);
-    if (line.toldReason === reason) return;
+    if (QUIET_RETRY_STOPS.has(reason)) {
+      const quick = reason === "forwarding-refused" && !line.forwardingRetried;
+      if (quick) line.forwardingRetried = true;
+      this.quietLater(line, quick ? (this.options.forwardRetryMs ?? FORWARD_RETRY_MS) : undefined);
+    }
+    if (reason === "forwarding-refused") {
+      if (line.toldForwarding) return;
+      line.toldForwarding = true;
+    } else if (line.toldReason === reason) return;
     line.toldReason = reason;
     const device = this.device(line.deviceId);
     if (!device) return;
@@ -714,7 +729,7 @@ export class SshConnections {
   }
 
   /** A quiet try, after the wait, of a connection stopped for a key that may be unlocked by then. */
-  private quietLater(line: DeviceLine): void {
+  private quietLater(line: DeviceLine, wait?: number): void {
     if (!this.running || this.paused) return;
     this.clearTimer(line);
     const jitter = 0.8 + 0.4 * (this.options.random ?? Math.random)();
@@ -723,7 +738,7 @@ export class SshConnections {
         line.timer = null;
         this.quietly(line);
       },
-      Math.round((this.options.quietRetryMs ?? QUIET_RETRY_MS) * jitter),
+      Math.round((wait ?? this.options.quietRetryMs ?? QUIET_RETRY_MS) * jitter),
     );
     line.timer.unref?.();
   }
@@ -764,7 +779,11 @@ export class SshConnections {
     const line = this.lines.get(contact.deviceId);
     if (!line) return;
     // Welcomed, the episode of connecting by design is over; the next one starts its own clock.
-    if (contact.contact === "in-reach") line.fresh = false;
+    if (contact.contact === "in-reach") {
+      line.fresh = false;
+      line.forwardingRetried = false;
+      line.toldForwarding = false;
+    }
     // Its work stopped answering while SSH stays up, such as a run restarting:
     // the few minutes before it reads out of reach count from now.
     else if (line.phase === "up") this.startConnecting(line, false, true);

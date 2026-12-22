@@ -363,6 +363,8 @@
   "devicesSourceTooOld": "{device} tem um Infinitary antigo demais para fazer o build do código deste computador.",
   "devicesSourceTooOldNext": "Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.",
   "devicesSourceWentBack": "{device} voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.",
+  "devicesSshForwardFailed": "Não foi possível encaminhar a conexão do Infinitary por {address}.",
+  "devicesSshForwardRetrying": "Este computador tenta novamente ao despertar e a cada poucos minutos.",
   "devicesTakesNoWork": "{device} não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.",
   "devicesTerminalControlOnly": "Ele pode controlar seu imediato pelo Infinitary aberto em {here} e não aceita trabalho.",
   "devicesTerminalJoinedControlOnly": "Entrou. {here} não aceita trabalho para {home}.",

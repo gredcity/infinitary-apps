@@ -1574,12 +1574,15 @@ While this Mac sleeps nothing is tried; waking tries each computer not connected
 This Mac's address changing needs nothing: the forward goes to its loopback, and a new port after a restart is forwarded on the next connection.
 
 **Stopped until Try again.**
-What only a person can mend stops the tries: a Mac this Mac never reached (`host-unknown`), one that answers unlike before (`host-changed`), a key refused (`key-refused`), locked or not answered by its app (`key-locked`), not approved by its app (`agent-declined`) or held by an app that is not open (`agent-not-running`), Remote Login that will not forward (`forwarding-refused`), Infinitary gone there (`not-set-up`), or a Mac whose Infinitary runs work for another home or as another computer (`other-home`).
+A connection stops for a Mac this Mac never reached (`host-unknown`), one that answers unlike before (`host-changed`), a key refused (`key-refused`), locked or not answered by its app (`key-locked`), not approved by its app (`agent-declined`) or held by an app that is not open (`agent-not-running`), a failed forward (`forwarding-refused`), Infinitary gone there (`not-set-up`), or a Mac whose Infinitary runs work for another home or as another computer (`other-home`).
 SSH has checked that Mac answers as before, so `other-home` is that Mac, which left this first mate: Devices and the feed say its address runs work for another first mate now and to remove it here, never that it reaches another Mac or that its work catches up when it is back (`runsForAnotherFirstmate`).
 Try again and Change address are not offered on that row, and Try again for every stopped Mac skips it, because it is not coming back.
 The feed says it once, in two warning lines (`sshConnectionWords.stopped`), and once more when the computer is back after Try again ("Mac mini is connected using SSH again.").
 A key that is locked, or whose app did not answer (`key-locked`), a key its app did not approve (`agent-declined`) and a key whose app is not open (`agent-not-running`) are mended outside Infinitary, by unlocking the key, approving it in that app or opening that app (`QUIET_RETRY_STOPS`), so this Mac also tries them again quietly when it wakes and every five minutes, each a little early or late.
-Devices keeps saying it stopped while it is tried, the feed says why only once until it is back or the captain presses Try again, and the next try after it is unlocked, approved or opened brings it back by itself.
+A forwarding failure on an already paired connection gets one quiet retry after about five seconds, then quiet retries every five minutes with 20% jitter, and another on wake.
+The short retry is available again after authenticated work contact.
+This does not change the refusal during initial setup.
+Devices keeps saying it stopped while it is tried, the feed says why only once until authenticated work contact, and the next try can bring it back by itself.
 Try again (`inf:devices:try-again`) tries one computer, or every stopped one when none is named, except a Mac that left for another first mate; it changes nothing saved.
 
 **One operation at a time.**

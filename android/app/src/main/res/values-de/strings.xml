@@ -2095,6 +2095,8 @@
     <string name="devicesSourceTooOld">%1$s hat ein zu altes Infinitary, um den Code dieses Computers zu bauen.</string>
     <string name="devicesSourceTooOldNext">Installiere dort das neueste Infinitary-Release und wähle dann erneut Angleichen.</string>
     <string name="devicesSourceWentBack">%1$s ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.</string>
+    <string name="devicesSshForwardFailed">Die Verbindung von Infinitary über %1$s konnte nicht weitergeleitet werden.</string>
+    <string name="devicesSshForwardRetrying">Dieser Computer versucht es beim Aufwachen und alle paar Minuten erneut.</string>
     <string name="devicesTakesNoWork">%1$s übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.</string>
     <string name="devicesTerminalControlOnly">Er kann deinen ersten Offizier über das auf %1$s geöffnete Infinitary steuern und übernimmt keine Arbeit.</string>
     <string name="devicesTerminalJoinedControlOnly">Beigetreten. %1$s übernimmt keine Arbeit für %2$s.</string>
