@@ -267,7 +267,8 @@ describe("Google earlier-key recovery", () => {
       expect(stored).toBeTruthy();
       expect(store.read()).toEqual(expected);
       expect(renewals(google)).toHaveLength(0);
-      if (change === "remove") expect(await keys.entries()).toHaveLength(0);
+      if (change === "remove")
+        expect((await keys.entries()).map((entry) => entry.ref)).toContain(stored);
       if (change === "replace")
         expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
     },

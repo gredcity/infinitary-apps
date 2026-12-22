@@ -398,12 +398,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
             label: KEY_LABEL,
             value: Buffer.from(value, "utf8"),
           });
-          const afterKeep = store.read();
-          if (JSON.stringify(afterKeep) !== JSON.stringify(record)) {
-            if (kept === ref && afterKeep?.key !== ref)
-              await options.keys.forgetHidden(ref, GOOGLE_BROKER);
+          if (JSON.stringify(store.read()) !== JSON.stringify(record))
             throw new Error(SIGN_IN_AGAIN);
-          }
           if (kept !== ref) {
             const ownership = await options.keys.signInStatus?.([ref], GOOGLE_BROKER);
             const current = store.read();
