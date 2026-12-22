@@ -6,6 +6,7 @@ import { readResourceReporting } from "../../src/core/computers/resourceReportin
 import { claimLink, dialHome } from "../../src/core/devices/dial";
 import { HomeLink } from "../../src/core/devices/homeLink";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { PRIVATE_RESOURCE_ORDER } from "../../src/shared/resources";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
@@ -48,6 +49,7 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       cpu: { logicalCpus: 8, idleFraction: 0.625 },
       memory: { totalBytes: 16000000000, freeBytes: 2000000000, availableBytes: 10000000000 },
     };
+    const receivedOrders: { channel: string; args: unknown }[] = [];
     link = new HomeLink({
       grant,
       as: "work",
@@ -56,8 +58,11 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       onState: (state) => {
         if (state.contact === "in-reach") ready();
       },
-      onInvoke: (_channel, _args, session) =>
-        readResourceReporting(reporting, session, async () => observation),
+      onInvoke: async (channel, args, session) => {
+        receivedOrders.push({ channel, args });
+        if (channel !== PRIVATE_RESOURCE_ORDER) return null;
+        return readResourceReporting(reporting, session, async () => observation);
+      },
     });
     const notice = reportResourcePermission(reporting, link);
     stop = notice.stop;
@@ -70,6 +75,7 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
     reporting.set(true);
     await expect(resources).toContainText("37.5% CPU");
     await expect(resources).toContainText("6 / 16 GB memory");
+    expect(receivedOrders).toContainEqual({ channel: PRIVATE_RESOURCE_ORDER, args: [] });
     reporting.set(false);
     await expect(resources).not.toContainText("37.5% CPU");
   } finally {
