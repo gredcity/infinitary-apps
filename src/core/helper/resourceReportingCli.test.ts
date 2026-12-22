@@ -27,7 +27,12 @@ it("SCR-50 lets the person at a work computer control its own reporting permissi
     required: () => true,
     computer: () => "Work computer",
   });
-  const door = new LocalYesDoorServer({ folder: dataDir, yes, resourceReporting });
+  const door = new LocalYesDoorServer({
+    folder: dataDir,
+    yes,
+    resourceReporting,
+    caller: async () => ({ status: "checked", crew: false }),
+  });
   await door.open();
   async function run(args: string[]) {
     const stdout = new PassThrough();
