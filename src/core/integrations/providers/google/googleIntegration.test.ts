@@ -9,7 +9,7 @@ import {
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
 import { fencedListReminder, fencedSpans, fenceReminder } from "@shared/outsideData";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SHOOT_EVENT, STUDIO_CALENDAR } from "../../../../../tests/helpers/calendarStandIn";
 import { attachmentIdOf } from "../../../../../tests/helpers/googleMcpStandIn";
 import {
@@ -48,6 +48,7 @@ import {
   type IntegrationsService,
   mcpIntegration,
 } from "../..";
+import { MovedGoogleKeys } from "./movedKeys";
 import { GoogleClientStore, GoogleSignInStore } from "./store";
 
 /** An agent's reason, which every call to Google carries (docs/integrations.md, "The rules"). */
@@ -1155,6 +1156,49 @@ describe("Google's sign-in kept in Secrets", () => {
     expect(await keys.entries()).toEqual(before);
     expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
     expect(renewals(google)).toHaveLength(0);
+  });
+
+  it("keeps the replacement Google account after an interrupted earlier-key cleanup", async () => {
+    const removal = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(() => {
+      throw new Error("The earlier file could not be removed");
+    });
+    cleanup.push(() => removal.mockRestore());
+    let earlier!: { access: string; refresh: string };
+    let replacement!: { access: string; refresh: string };
+    let reference = "";
+    const { dir, integrations, keys, google, clock } = await fixture(
+      undefined,
+      false,
+      async (dir, google, keys) => {
+        google.knobs.account = "lena.ortiz@gmail.com";
+        earlier = google.grantEarlier([...GOOGLE_SCOPES]);
+        google.knobs.account = STAND_IN_ACCOUNT;
+        replacement = google.grantEarlier([...GOOGLE_SCOPES]);
+        reference =
+          (await keys.keys.keepHidden({
+            consumer: "google-sign-in",
+            label: "Google sign-in",
+            value: Buffer.from(replacement.refresh),
+          })) ?? "";
+        if (!reference) throw new Error("Missing replacement sign-in entry");
+        earlierKeys(dir, earlier);
+        earlierRecord(dir, reference);
+      },
+    );
+    allowIntegrationReads(integrations);
+    expect((await search(integrations)).refused).toBeUndefined();
+    expect(new GoogleSignInStore(dir).read()).toMatchObject({
+      account: STAND_IN_ACCOUNT,
+      key: reference,
+    });
+    expect(renewals(google).at(-1)?.refresh_token).toBe(replacement.refresh);
+    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+    clock.now += 3_600_000;
+    expect((await search(integrations)).refused).toBeUndefined();
+    expect(renewals(google).at(-1)?.refresh_token).toBe(replacement.refresh);
+    expect((await keys.entries()).map((entry) => entry.ref)).toContain(reference);
+    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+    removal.mockRestore();
   });
 
   it("leaves an earlier version's file in place while Secrets is locked, and moves it once unlocked", async () => {

@@ -29,6 +29,8 @@ export type AppServicesHost = {
 /** A host consumer's own credential, kept hidden (`SecretAppServices.keepHidden`). */
 export type HiddenEntryInput = {
   ref?: string;
+  /** Keep a reserved reference only if no entry already occupies it. */
+  ifAbsent?: true;
   label: string;
   value: Buffer;
   /** Kept for a program the service starts (docs/secrets.md, "Programs that keep running"). */
@@ -178,7 +180,8 @@ export class SecretAppServices {
         // A consumer replaces only its own hidden entry, never one the captain added.
         if (
           current &&
-          (current.discoverable ||
+          (input.ifAbsent ||
+            current.discoverable ||
             current.consumer !== input.consumer ||
             current.forProgram !== input.forProgram)
         )

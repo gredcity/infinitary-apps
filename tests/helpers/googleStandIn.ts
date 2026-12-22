@@ -616,6 +616,7 @@ export async function startGoogleStandIn() {
       const refresh = `1//0g${randomBytes(30).toString("base64url")}`;
       grants.set(refresh, scopes);
       grantedTo.set(refresh, client);
+      grantedFor.set(refresh, knobs.account);
       return { access: issue(refresh), refresh };
     },
     /** The keys Google issued and has not revoked; a test asserts none reaches a reader. */

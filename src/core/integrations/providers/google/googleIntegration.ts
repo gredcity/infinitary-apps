@@ -372,8 +372,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
   /**
    * The lasting key's reference. A sign-in an earlier version kept in its
    * own file moves once: the reference is written first, then the key goes
-   * into Secrets, then the file goes. An interrupted move uses the same
-   * reference only when Secrets can verify the entry's sign-in owner.
+   * into Secrets, then the file goes. A reserved reference is written only
+   * while empty; an occupied entry is never replaced by the earlier file.
    */
   const lastingKey = (): Promise<string> => {
     moving ??= (async () => {
@@ -392,22 +392,23 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
           const kept = await options.keys.keepHidden({
             consumer: GOOGLE_BROKER,
             ref,
+            ifAbsent: true,
             label: KEY_LABEL,
             value: Buffer.from(value, "utf8"),
           });
           if (kept !== ref) {
             const ownership = await options.keys.signInStatus?.([ref], GOOGLE_BROKER);
             const current = store.read();
-            if (
-              ownership === "needs-setup" &&
+            const sameSignIn =
               current?.key === ref &&
               current.signedInAt === record.signedInAt &&
-              current.client === record.client
-            ) {
+              current.client === record.client;
+            if (!sameSignIn) throw new Error(SIGN_IN_AGAIN);
+            if (ownership === "needs-setup") {
               setHealth("needs_reauth");
               throw new Error(m.integrationsGoogleSavedSignInUnverified());
             }
-            throw new Error(SECRETS_LOCKED);
+            if (ownership !== "owned") throw new Error(SECRETS_LOCKED);
           }
         }
         try {
@@ -1127,7 +1128,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         const { refused: _cleared, ...kept } = current;
         clients.write(kept);
       }
-      // Retire the replaced sign-in's owned key; an unowned entry stays in Secrets.
+      // Retire the replaced sign-in's owned key; a later move must not overwrite this sign-in.
       if (earlier?.key && earlier.key !== key)
         await options.keys.forgetHidden(earlier.key, GOOGLE_BROKER);
       try {
