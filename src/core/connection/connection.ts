@@ -1091,6 +1091,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       };
       if (refused) return reply({ ok: false, error: refused });
       const channel = frame.channel as CoreInvokeChannel;
+      if (channel === "inf:devices:home-resource-permission:set") {
+        if (!client.local) {
+          reply({ ok: false, error: "Only this computer can change home resource reporting." });
+          return;
+        }
+        if (!options.crewAtDoor) {
+          reply({ ok: false, error: "The local caller could not be verified." });
+          return;
+        }
+      }
       const actor = client.role
         ? askerOf(client.device, client.role, channel, client.changes, client.speaks, client.phone)
         : null;

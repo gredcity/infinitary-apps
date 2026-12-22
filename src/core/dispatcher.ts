@@ -582,6 +582,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:computers:resources": () => services.computerResourceFeed.read(),
     "inf:devices:home-resource-permission": () => services.homeResourcePermission.state().enabled,
+    "inf:devices:home-resource-permission:set": (enabled) => {
+      services.homeResourcePermission.set(enabled);
+      return true;
+    },
     "inf:devices:home-resource": () =>
       askedFromAView() && !askingViewLists(HOME_RESOURCE_PERMISSION)
         ? { reading: { status: "unknown", reason: "unavailable" } }

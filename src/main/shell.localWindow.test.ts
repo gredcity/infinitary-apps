@@ -54,6 +54,7 @@ describe("the window on the first mate's own computer", () => {
           events: core.events,
           devices: pairing,
           localDoor: doorDir,
+          crewAtDoor: async () => undefined,
           port: 0,
           onProblem: () => {},
         });
@@ -125,6 +126,24 @@ describe("the window on the first mate's own computer", () => {
     await expect.poll(() => pushed(at.pushes, "inf:models:changed")).toBe(1);
     await at.connection()?.close();
     await expect(at.shell.dispatch("inf:app:healthcheck", [])).rejects.toThrow();
+  });
+
+  it("SCR-50 changes the home reporting permission through the window's local door", async () => {
+    const at = homeShell();
+    let enabled = false;
+    at.own.dispatch.mockImplementation(async (channel, args) => {
+      if (channel === "inf:devices:home-resource-permission:set") {
+        enabled = args[0] === true;
+        return true;
+      }
+      if (channel === "inf:devices:home-resource-permission") return enabled;
+      return { ownCore: channel };
+    });
+    await at.shell.start();
+    expect(at.shell.ownsLocalHome()).toBe(true);
+    expect(await at.shell.dispatch("inf:devices:home-resource-permission", [])).toBe(false);
+    expect(await at.shell.dispatch("inf:devices:home-resource-permission:set", [true])).toBe(true);
+    expect(await at.shell.dispatch("inf:devices:home-resource-permission", [])).toBe(true);
   });
 
   // INF-3486: only a computer that controls the first mate names it; its own window shows

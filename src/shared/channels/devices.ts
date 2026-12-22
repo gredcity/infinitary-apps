@@ -115,6 +115,13 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: z.boolean(),
   },
+  "inf:devices:home-resource-permission:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: z.boolean(),
+  },
   "inf:devices:home-resource": {
     effect: "read",
     surface: "core",

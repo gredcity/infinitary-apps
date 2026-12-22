@@ -2129,7 +2129,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Resources lists the home and paired computers that run work, with a search and a way to select eligible paired devices in the existing inspector.
   It marks coverage and combined capacity incomplete and says readings are unavailable when no reporting source is available.
   The home reading uses a local-only sampler, separate from the public feed and scheduling, that does not start work-computer rounds or reuse a sampling window from an earlier home permission.
-  Home resource reporting is separately enabled from the home computer's own window, starts off on each core restart, and covers its measurement, declared holds and physical-system grouping.
+  Home resource reporting is separately enabled from the home computer's own window, including when the home runs in a separate background process; it starts off on each core restart and covers its measurement, declared holds and physical-system grouping.
   Withdrawing it tells compatible views to clear the reading and invalidates an in-flight reading or identity; older views without the permission-change contract receive no private home reading.
   A work computer's reading and its declared-run priority counts require its separate local reporting permission; the view removes both when that permission is withdrawn.
   A work session acknowledges its permission only after the home applies it; failed notices close that session and repeated failures back off, while an incompatible work link stays connected without reporting.

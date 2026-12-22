@@ -161,17 +161,32 @@ export function registerIpc(options: IpcOptions): void {
     );
   }
 
-  handleInvoke("inf:home-resource:permission", rendererSource, (event) => {
-    const core = shell.core();
-    if (!core || shell.showsAnother() || event.senderFrame !== event.sender.mainFrame)
+  handleInvoke("inf:home-resource:permission", rendererSource, async (event) => {
+    if (
+      !shell.ownsLocalHome() ||
+      shell.showsAnother() ||
+      event.senderFrame !== event.sender.mainFrame
+    )
       return { available: false, enabled: false };
-    return { available: true, enabled: core.services.homeResourcePermission.state().enabled };
+    try {
+      const enabled = await shell.dispatch("inf:devices:home-resource-permission", []);
+      return { available: true, enabled };
+    } catch {
+      return { available: false, enabled: false };
+    }
   });
-  handleInvoke("inf:home-resource:set-permission", rendererSource, (event, enabled) => {
-    const core = shell.core();
-    if (!core || shell.showsAnother() || event.senderFrame !== event.sender.mainFrame) return false;
-    core.services.homeResourcePermission.set(enabled);
-    return true;
+  handleInvoke("inf:home-resource:set-permission", rendererSource, async (event, enabled) => {
+    if (
+      !shell.ownsLocalHome() ||
+      shell.showsAnother() ||
+      event.senderFrame !== event.sender.mainFrame
+    )
+      return false;
+    try {
+      return await shell.dispatch("inf:devices:home-resource-permission:set", [enabled]);
+    } catch {
+      return false;
+    }
   });
 
   const tailnetSetups = new WeakMap<Core, TailnetWindowSetup>();

@@ -15916,6 +15916,24 @@
         "type": "boolean"
       }
     },
+    "inf:devices:home-resource-permission:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
     "inf:devices:home-resource": {
       "effect": "read",
       "reach": "views",

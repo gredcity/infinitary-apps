@@ -269,6 +269,10 @@ export class Shell {
     return this.mode?.kind === "home" ? this.mode.core : null;
   }
 
+  ownsLocalHome(): boolean {
+    return this.mode?.kind === "home" || this.mode?.kind === "beside";
+  }
+
   /** The kept first mate the window shows, with its id, or null while it shows this computer's own. */
   private shownView(): { id: string; view: ViewBackend } | null {
     const mode = this.mode;
