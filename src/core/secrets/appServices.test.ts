@@ -6,10 +6,10 @@ import {
   disposableCustody,
 } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { IntegrationKeys } from "../integrations/secrets";
 import { TailnetClientStore } from "../integrations/tailnetClientStore";
 import { TailnetProtectedTransport } from "../integrations/tailnetProtectedTransport";
 import { createTailnetProvider } from "../integrations/tailnetProvider";
-import type { IntegrationKeys } from "../integrations/secrets";
 import { SecretAppServices } from "./appServices";
 import { RootKeys } from "./custody";
 import { ProtectedSecrets } from "./protected";

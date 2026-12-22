@@ -10,7 +10,12 @@ export class ResourceIdentities {
     this.entries.set(endpoint, { generation: ++this.nextGeneration });
   }
 
-  async refresh(endpoint: string, allowed: boolean, supported: boolean, read: () => Promise<IdentityAnswer>): Promise<void> {
+  async refresh(
+    endpoint: string,
+    allowed: boolean,
+    supported: boolean,
+    read: () => Promise<IdentityAnswer>,
+  ): Promise<void> {
     this.invalidate(endpoint);
     const entry = this.entries.get(endpoint);
     if (!entry || !allowed || !supported) return;
@@ -24,7 +29,10 @@ export class ResourceIdentities {
     entry.identity = identity && /^[a-f0-9]{64}$/.test(identity) ? identity : null;
   }
 
-  groups(endpoints: readonly string[]): { groups: { endpoint: string; group: number | null }[]; partial: boolean } {
+  groups(endpoints: readonly string[]): {
+    groups: { endpoint: string; group: number | null }[];
+    partial: boolean;
+  } {
     const numbers = new Map<string, number>();
     let partial = false;
     const groups = endpoints.map((endpoint) => {

@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { reportResourcePermission } from "../../src/core/computers/reportResourcePermission";
 import { ResourceReporting } from "../../src/core/computers/resourceReporting";
 import { readResourceReporting } from "../../src/core/computers/resourceReportingRead";
-import { reportResourcePermission } from "../../src/core/computers/reportResourcePermission";
 import { claimLink, dialHome } from "../../src/core/devices/dial";
 import { HomeLink } from "../../src/core/devices/homeLink";
 import { scratchDir } from "../helpers/scratchDirs";

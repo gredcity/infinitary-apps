@@ -461,7 +461,10 @@ async function runCommand(
     case "resources": {
       if (rest.length !== 1 || !["on", "off", "status"].includes(rest[0] ?? "")) break;
       const enabled = rest[0] === "status" ? undefined : rest[0] === "on";
-      const answer = await askDoor(place.dataDir, { verb: "resource-reporting", ...(enabled === undefined ? {} : { enabled }) });
+      const answer = await askDoor(place.dataDir, {
+        verb: "resource-reporting",
+        ...(enabled === undefined ? {} : { enabled }),
+      });
       if (!answer) {
         io.say([m.resourceReportingNoRun()]);
         return 1;
@@ -474,7 +477,11 @@ async function runCommand(
         io.say([m.resourceDashboardUnavailable()]);
         return 1;
       }
-      io.say([answer.resourceReporting.enabled ? m.resourceReportingPermissionOn() : m.resourceReportingPermissionOff()]);
+      io.say([
+        answer.resourceReporting.enabled
+          ? m.resourceReportingPermissionOn()
+          : m.resourceReportingPermissionOff(),
+      ]);
       return 0;
     }
     // The person here answers the yes this computer's policy asks for

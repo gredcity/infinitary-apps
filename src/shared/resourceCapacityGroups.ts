@@ -28,7 +28,13 @@ export function resourceCapacityGroups(members: readonly CapacityMember[]) {
     if (!first) continue;
     const cpu = first.observation.cpu.logicalCpus;
     const memoryBytes = first.observation.memory.totalBytes;
-    if (fresh.some((reading) => reading.observation.cpu.logicalCpus !== cpu || reading.observation.memory.totalBytes !== memoryBytes)) {
+    if (
+      fresh.some(
+        (reading) =>
+          reading.observation.cpu.logicalCpus !== cpu ||
+          reading.observation.memory.totalBytes !== memoryBytes,
+      )
+    ) {
       partial = true;
       continue;
     }

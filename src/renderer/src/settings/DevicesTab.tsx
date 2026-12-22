@@ -49,6 +49,7 @@ import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
 import { DeviceAbilities, type FirstMateSwitches, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
+import { DeviceResources } from "./DeviceResources";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
   AddingRow,
@@ -67,7 +68,6 @@ import {
   WaysSection,
 } from "./DevicesLinks";
 import { DeviceTopology } from "./DeviceTopology";
-import { DeviceResources } from "./DeviceResources";
 import { readTailnets } from "./deviceTailnet";
 import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";

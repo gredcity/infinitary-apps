@@ -8,10 +8,9 @@ import {
   saveBytesIntoDownloads,
   saveIntoDownloads,
 } from "@core/files/downloadsSave";
-import type { HostCapabilities } from "@core/index";
+import type { Core, HostCapabilities } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { hostPlatform } from "@core/platform";
-import type { Core } from "@core/index";
 import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
@@ -54,9 +53,9 @@ import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
+import { TailnetWindowSetup } from "../tailnetSetup";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
-import { TailnetWindowSetup } from "../tailnetSetup";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";

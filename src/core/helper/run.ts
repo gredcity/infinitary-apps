@@ -63,13 +63,12 @@ import {
   WORK_UPDATE_ORDER,
 } from "@shared/workUpdate";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { privateResourceSample } from "../computers/privateResourceSample";
+import { reportResourcePermission } from "../computers/reportResourcePermission";
+import { readResourceIdentity } from "../computers/resourceIdentityRead";
+import { readResourcePriorities } from "../computers/resourcePriorityRead";
 import { RESOURCE_REPORTING_FILE, ResourceReporting } from "../computers/resourceReporting";
 import { readResourceReporting } from "../computers/resourceReportingRead";
-import { privateResourceSample } from "../computers/privateResourceSample";
-import { readResourcePriorities } from "../computers/resourcePriorityRead";
-import { readResourceIdentity } from "../computers/resourceIdentityRead";
-import { physicalComputerId } from "../placed/placementFacts";
-import { reportResourcePermission } from "../computers/reportResourcePermission";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { computerName } from "../devices/computerName";
@@ -99,7 +98,7 @@ import {
   requestFseventsdRestart,
 } from "../placed/fseventsdRestart";
 import { workLoadLine } from "../placed/loadLine";
-import { answerPlacementFacts } from "../placed/placementFacts";
+import { answerPlacementFacts, physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { hostPlatform } from "../platform";

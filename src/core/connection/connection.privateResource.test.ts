@@ -1,5 +1,5 @@
-import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
+import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { expect, it } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";

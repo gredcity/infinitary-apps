@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { readHomeResource } from "./computers/homeResource";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
@@ -40,6 +39,7 @@ import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { prepareComposerTurn } from "./composerTurn";
+import { readHomeResource } from "./computers/homeResource";
 import { CONTRACT_CHANGES, contractChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { setDeviceAbility } from "./devices/abilityChanges";

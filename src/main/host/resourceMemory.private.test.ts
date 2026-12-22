@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+
 const systemMemory = Object.getOwnPropertyDescriptor(process, "getSystemMemoryInfo");
 afterEach(() => {
   if (systemMemory) Object.defineProperty(process, "getSystemMemoryInfo", systemMemory);

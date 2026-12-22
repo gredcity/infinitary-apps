@@ -1,6 +1,6 @@
 import { createCipheriv, randomBytes } from "node:crypto";
-import { canonical } from "./custody";
 import { describe, expect, it } from "vitest";
+import { canonical } from "./custody";
 import {
   clearRecovery,
   openRecovery,

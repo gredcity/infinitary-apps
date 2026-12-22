@@ -45,7 +45,6 @@ import {
 } from "@shared/devices";
 import { type FmEvent, isStreamedEvent } from "@shared/events";
 import { HOME_MOVE_START_HERE, HOME_MOVED_LIVE } from "@shared/homeMove";
-import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import {
   CORE_INVOKE_CHANNELS,
   type CoreInvokeChannel,
@@ -65,6 +64,7 @@ import {
   remoteMayConnect,
   someRemoteAllowedBy,
 } from "@shared/remoteAccess";
+import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";

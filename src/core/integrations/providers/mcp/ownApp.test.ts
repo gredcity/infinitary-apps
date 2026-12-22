@@ -17,7 +17,7 @@ import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
 import { exchangeForm, oneHost } from "./ownApp";
-import { McpSignInStore, type McpSavedSignIn } from "./store";
+import { type McpSavedSignIn, McpSignInStore } from "./store";
 
 /**
  * A web MCP server whose sign-in lets no app register itself, signed in with

@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { ResourceReporting } from "./resourceReporting";
 import { readResourceIdentity } from "./resourceIdentityRead";
+import { ResourceReporting } from "./resourceReporting";
 
 const authority = {
   homePin: "home-key",

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { WorkDevices } from "../placed/workDevices";
-import { PrivateResourceReports } from "./privateResourceReports";
 import { HomeResourcePermission } from "./homeResourcePermission";
+import { PrivateResourceReports } from "./privateResourceReports";
 
 it("SCR-50 does not read home identity without permission or retain a withdrawn result", async () => {
   const permission = new HomeResourcePermission();

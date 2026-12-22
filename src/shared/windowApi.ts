@@ -34,6 +34,7 @@ import type {
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
+import type { TailnetSetupInput } from "./channels/ownWindow";
 import type {
   Idle,
   OpenExternalResult,
@@ -106,7 +107,6 @@ import type {
   IntegrationsView,
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
-import type { TailnetSetupInput } from "./channels/ownWindow";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
 import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";

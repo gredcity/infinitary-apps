@@ -1,8 +1,8 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
-import * as m from "@shared/i18n/messages.generated";
 import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
+import * as m from "@shared/i18n/messages.generated";
 import type { EffectivePolicy } from "@shared/managedPolicy";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import {

@@ -1,10 +1,10 @@
 import type { IntegrationsService } from "../integrations/service";
-import type { Repeat } from "../restClock";
 import type {
   TailnetDevice,
   TailnetInventoryAccess,
   TailnetSelection,
 } from "../integrations/tailnetInventory";
+import type { Repeat } from "../restClock";
 
 export const TAILNET_INVENTORY_REFRESH_MS = 5 * 60_000;
 const TAILNET_INVENTORY_CHECK_MS = 30_000;

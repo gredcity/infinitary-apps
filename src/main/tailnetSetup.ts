@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { LocalApprovals, type FreshAuthentication } from "@core/secrets/approvals";
 import { TailnetLocalSetup } from "@core/integrations/tailnetLocalSetup";
 import type { TailnetProvider } from "@core/integrations/tailnetProvider";
+import { type FreshAuthentication, LocalApprovals } from "@core/secrets/approvals";
 
 type WindowContext = { document: object; current: () => boolean };
 

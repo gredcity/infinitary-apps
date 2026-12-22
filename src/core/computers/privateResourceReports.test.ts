@@ -4,10 +4,10 @@ import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
-import { ResourceReporting } from "./resourceReporting";
-import { reportResourcePermission } from "./reportResourcePermission";
-import { readResourceReporting } from "./resourceReportingRead";
 import { PrivateResourceReports } from "./privateResourceReports";
+import { reportResourcePermission } from "./reportResourcePermission";
+import { ResourceReporting } from "./resourceReporting";
+import { readResourceReporting } from "./resourceReportingRead";
 
 afterEach(stopHomeLinks);
 

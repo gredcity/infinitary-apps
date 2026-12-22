@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import * as m from "@shared/i18n/messages.generated";
-import { formatDateTime, formatNumber } from "@shared/i18n/format";
-import type { InvokeResponse } from "@shared/ipc";
 import type { TailnetSetupInput } from "@shared/channels/ownWindow";
+import { formatDateTime, formatNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import type { InvokeResponse } from "@shared/ipc";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
 
 type Inventory = InvokeResponse<"inf:tailnet:inventory">;
