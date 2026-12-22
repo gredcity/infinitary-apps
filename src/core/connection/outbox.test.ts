@@ -104,24 +104,38 @@ describe("the outbox that paces what the home writes to a device", () => {
     const earlier = "e".repeat(192);
     const current = "p".repeat(64);
     const later = ["x".repeat(48), "y".repeat(48)].slice(0, count);
-    const waiters: boolean[] = [];
+    const waiters: { answered: boolean; frames: string[] }[] = [];
+    let acknowledgedPieces = 0;
+    const wait = () =>
+      out.whenAnswered((answered) => {
+        waiters.push({ answered, frames: framesRead(socket, false, acknowledgedPieces) });
+      });
     out.send(blocker);
     out.send(earlier, undefined, "result");
     out.currentLive("private", () => current);
-    out.whenAnswered((answered) => waiters.push(answered));
+    wait();
     for (const reply of later) {
       out.send(reply, undefined, "result");
-      out.whenAnswered((answered) => waiters.push(answered));
+      wait();
     }
     let answered = 0;
-    while (framesRead(socket, false).length < 2 + count && answered < socket.pings.length) {
+    const answerNext = () => {
+      acknowledgedPieces = socket.pingedAfter[answered] as number;
       socket.answer(socket.pings[answered++] as string);
+    };
+    while (framesRead(socket, false).length < 2 + count && answered < socket.pings.length) {
+      answerNext();
     }
     expect(framesRead(socket, false)).toEqual([blocker, current, ...later]);
     expect(waiters).toEqual([]);
-    while (answered < socket.pings.length) socket.answer(socket.pings[answered++] as string);
+    while (answered < socket.pings.length) answerNext();
     expect(framesRead(socket, false)).toEqual([blocker, current, ...later, earlier]);
-    expect(waiters).toEqual(Array(count + 1).fill(true));
+    expect(waiters).toEqual(
+      Array.from({ length: count + 1 }, () => ({
+        answered: true,
+        frames: [blocker, current, ...later, earlier],
+      })),
+    );
   });
 
   it("SCR-50 advances a fitting private update and short answer before an earlier long reply", () => {
