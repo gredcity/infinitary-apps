@@ -147,6 +147,39 @@ describe("the outbox that paces what the home writes to a device", () => {
     },
   );
 
+  it.each([false, true])("SCR-50 skips an oversized refused result, parts %s", (parts) => {
+    const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+    out.parts = parts;
+    const blocker = "b".repeat(128);
+    const earlier = "e".repeat(4205);
+    const notice = "n".repeat(77);
+    out.send(blocker);
+    out.send(earlier, undefined, "result");
+    out.send("r".repeat(5000), undefined, "result", () => false);
+    out.send(notice, undefined, "live");
+    socket.answerAll();
+    expect(framesRead(socket, parts)).toEqual([blocker, notice, earlier]);
+  });
+
+  it.each([false, true])(
+    "SCR-50 rechecks a promoted result before first write, parts %s",
+    (parts) => {
+      const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+      out.parts = parts;
+      const blocker = "b".repeat(128);
+      const earlier = "e".repeat(4205);
+      const notice = "n".repeat(77);
+      let checks = 0;
+      out.send(blocker);
+      out.send(earlier, undefined, "result");
+      out.send("r".repeat(44), undefined, "result", () => ++checks === 1);
+      out.send(notice, undefined, "live");
+      socket.answerAll();
+      expect(checks).toBe(2);
+      expect(framesRead(socket, parts)).toEqual([blocker, notice, earlier]);
+    },
+  );
+
   // SCR-50: a push ahead of an earlier reply can grow from 55 to 60 bytes or
   // shrink from 557. Only the bytes of the numbered replacement should pass.
   describe.each([false, true])("replaced push allowance (parts: %s)", (parts) => {
