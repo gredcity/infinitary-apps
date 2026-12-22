@@ -30,6 +30,30 @@ test("SCR-50 expires a home reading when refresh stops", async () => {
   }
 });
 
+test("SCR-50 refreshes private work reports while the resource view stays open", async () => {
+  let requests = 0;
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: false }),
+    "inf:devices:home-resource-permission": () => false,
+    "inf:devices:private-resources": () => {
+      requests++;
+      return [];
+    },
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => requests).toBeGreaterThan(0);
+    await expect.poll(() => requests, { timeout: 4_000 }).toBeGreaterThan(1);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
 test("SCR-50 does not show a home reading already at the freshness boundary", async () => {
   const home = macBookResourcesView.computers[0];
   if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");
