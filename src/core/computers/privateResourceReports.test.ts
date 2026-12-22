@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
+import { PRIVATE_RESOURCE_ORDER, PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -121,14 +121,17 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     onLive: (channel) => {
       if (channel === PRIVATE_RESOURCE_SELECTION_LIVE) notice?.reached();
     },
-    onInvoke: (_channel, _args, session) =>
-      readResourceReporting(reporting, session, async () => {
+    onInvoke: (channel, args, session) => {
+      expect(channel).toBe(PRIVATE_RESOURCE_ORDER);
+      expect(args).toEqual([]);
+      return readResourceReporting(reporting, session, async () => {
         if (hold) {
           entered();
           await held;
         }
         return observation;
-      }),
+      });
+    },
   });
   const work = new WorkDevices();
   const detach = work.attach(at.connection());

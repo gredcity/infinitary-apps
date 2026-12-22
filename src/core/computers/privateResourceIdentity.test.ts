@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { PRIVATE_RESOURCE_IDENTITY_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -34,14 +35,17 @@ it("SCR-50 reads only a permitted identity from the current work session", async
   });
   const { link, until } = follow(grant, {
     changes: ["private-resource-identity"],
-    onInvoke: (_channel, _args, session) =>
-      readResourceIdentity(reporting, session, async () => {
+    onInvoke: (channel, args, session) => {
+      expect(channel).toBe(PRIVATE_RESOURCE_IDENTITY_ORDER);
+      expect(args).toEqual([]);
+      return readResourceIdentity(reporting, session, async () => {
         if (delay) {
           entered();
           await held;
         }
         return identity;
-      }),
+      });
+    },
   });
   const work = new WorkDevices();
   const detach = work.attach(at.connection());

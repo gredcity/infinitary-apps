@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { PRIVATE_RESOURCE_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -45,7 +46,9 @@ it("SCR-50 accepts only a permitted aggregate report on the current work connect
     },
   };
   const { link, until } = follow(grant, {
-    onInvoke: async (_channel, _args, session) => {
+    onInvoke: async (channel, args, session) => {
+      expect(channel).toBe(PRIVATE_RESOURCE_ORDER);
+      expect(args).toEqual([]);
       const result = await readResourceReporting(reporting, session, async () => {
         if (delay) {
           started();

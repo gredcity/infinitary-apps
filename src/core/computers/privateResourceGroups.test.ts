@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { PRIVATE_RESOURCE_IDENTITY_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -29,8 +30,11 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
   const peer = (grant: typeof first, reporting: ResourceReporting) =>
     follow(grant, {
       changes: ["private-resource-identity"],
-      onInvoke: (_channel, _args, session) =>
-        readResourceIdentity(reporting, session, async () => identity),
+      onInvoke: (channel, args, session) => {
+        expect(channel).toBe(PRIVATE_RESOURCE_IDENTITY_ORDER);
+        expect(args).toEqual([]);
+        return readResourceIdentity(reporting, session, async () => identity);
+      },
     });
   const a = peer(first, firstPermission);
   const b = peer(second, secondPermission);

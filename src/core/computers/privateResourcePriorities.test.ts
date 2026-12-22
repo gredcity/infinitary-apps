@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { PRIVATE_RESOURCE_PRIORITIES_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -42,8 +43,11 @@ it("SCR-50 clears private work priority counts on withdrawal and rejects an old 
   ];
   const { link, until } = follow(grant, {
     changes: ["private-resource-priorities"],
-    onInvoke: async (_channel, _args, session) =>
-      readResourcePriorities(reporting, session, () => ({ runs })),
+    onInvoke: async (channel, args, session) => {
+      expect(channel).toBe(PRIVATE_RESOURCE_PRIORITIES_ORDER);
+      expect(args).toEqual([]);
+      return readResourcePriorities(reporting, session, () => ({ runs }));
+    },
   });
   const work = new WorkDevices();
   const detach = work.attach(at.connection());
