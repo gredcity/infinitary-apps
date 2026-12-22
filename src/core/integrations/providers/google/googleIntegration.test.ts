@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { eventsWords } from "@shared/automation";
+import * as m from "@shared/i18n/messages.generated";
 import {
   INTEGRATION_KIND_NAMES,
   integrationNoticeRefusal,
@@ -1125,6 +1126,35 @@ describe("Google's sign-in kept in Secrets", () => {
     expect(new GoogleSignInStore(dir).read()?.key).toBe("google-sign-in-2");
     expect((await keys.entries()).map((entry) => entry.ref)).toEqual(["google-sign-in-2"]);
     expect(existsSync(join(dir, "secrets"))).toBe(false);
+  });
+
+  it("an interrupted earlier Google key move asks for sign-in again without claiming its ownerless entry", async () => {
+    let reference = "";
+    const { dir, integrations, keys, google } = await fixture(
+      undefined,
+      false,
+      async (dir, google, keys) => {
+        const earlier = google.grantEarlier([...GOOGLE_SCOPES]);
+        reference =
+          (await keys.keys.keepHidden({
+            label: "Google sign-in",
+            value: Buffer.from(earlier.refresh),
+          })) ?? "";
+        if (!reference) throw new Error("Missing earlier sign-in entry");
+        earlierKeys(dir, earlier);
+        earlierRecord(dir, reference);
+      },
+    );
+    allowIntegrationReads(integrations);
+    const before = await keys.entries();
+    const result = await search(integrations);
+    expect(result.refused).toBe("refused");
+    expect(result.text).toContain(m.integrationsGoogleSavedSignInUnverified());
+    expect(integrations.view().integrations[0]).toMatchObject({ health: "needs_reauth" });
+    expect(new GoogleSignInStore(dir).read()?.key).toBe(reference);
+    expect(await keys.entries()).toEqual(before);
+    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+    expect(renewals(google)).toHaveLength(0);
   });
 
   it("leaves an earlier version's file in place while Secrets is locked, and moves it once unlocked", async () => {

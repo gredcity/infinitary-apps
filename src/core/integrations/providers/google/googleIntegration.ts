@@ -372,8 +372,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
   /**
    * The lasting key's reference. A sign-in an earlier version kept in its
    * own file moves once: the reference is written first, then the key goes
-   * into Secrets, then the file goes, so an interrupted move repeats onto
-   * the same entry and never leaves a second one.
+   * into Secrets, then the file goes. An interrupted move uses the same
+   * reference only when Secrets can verify the entry's sign-in owner.
    */
   const lastingKey = (): Promise<string> => {
     moving ??= (async () => {
@@ -395,7 +395,20 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
             label: KEY_LABEL,
             value: Buffer.from(value, "utf8"),
           });
-          if (kept !== ref) throw new Error(SECRETS_LOCKED);
+          if (kept !== ref) {
+            const ownership = await options.keys.signInStatus?.([ref], GOOGLE_BROKER);
+            const current = store.read();
+            if (
+              ownership === "needs-setup" &&
+              current?.key === ref &&
+              current.signedInAt === record.signedInAt &&
+              current.client === record.client
+            ) {
+              setHealth("needs_reauth");
+              throw new Error(m.integrationsGoogleSavedSignInUnverified());
+            }
+            throw new Error(SECRETS_LOCKED);
+          }
         }
         try {
           moved.remove();
@@ -818,9 +831,9 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
   };
 
   /**
-   * Forget a sign-in: here at once, then at Google and in Secrets. With no
-   * access key in memory, a renewal makes one to revoke with, under the
-   * same sign-in consent as every renewal.
+   * Remove the local sign-in and try to revoke it at Google and retire its
+   * owned Secrets entries. With no access key in memory, a renewal makes one
+   * to revoke with, under the same sign-in consent as every renewal.
    */
   const forgetSignIn = (
     record: { key?: string; client?: string } | undefined,
@@ -1114,7 +1127,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         const { refused: _cleared, ...kept } = current;
         clients.write(kept);
       }
-      // The sign-in this one replaces: its key goes, and an earlier version's file with it.
+      // Retire the replaced sign-in's owned key; an unowned entry stays in Secrets.
       if (earlier?.key && earlier.key !== key)
         await options.keys.forgetHidden(earlier.key, GOOGLE_BROKER);
       try {

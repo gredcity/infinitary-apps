@@ -742,9 +742,9 @@ export function mcpIntegration(
   });
 
   /**
-   * Tell the server's sign-in to forget a sign-in, as far as it offers and
-   * can be reached, then forget its keys here either way. An access key
-   * still in memory is revoked by itself; the lasting key through Secrets.
+   * Revoke a sign-in where the server offers it and can be reached, then
+   * retire its owned, unreferenced Secrets entries. An access key still in
+   * memory is revoked by itself; the lasting key through Secrets.
    */
   const forgetSignIn = async (
     signIn: McpSavedSignIn,
@@ -1493,7 +1493,7 @@ export function mcpIntegration(
         await dropPending(id, network, mine);
         throw error;
       }
-      // The sign-in this one replaced: the server forgets it, and so does Secrets.
+      // Revoke the replaced sign-in and retire its owned, unreferenced entries.
       if (earlier) await forgetSignIn(earlier, network, earlierToken);
     },
 
@@ -1513,7 +1513,7 @@ export function mcpIntegration(
       const removed = servers.find((entry) => entry.id === id);
       void stop(id);
       save(servers.filter((entry) => entry.id !== id));
-      // Its sign-in goes with it: the server forgets it where it offers that, and Secrets either way.
+      // Remove its record and retire only owned, unreferenced sign-in entries.
       const signIn = signIns.find((entry) => entry.id === id);
       if (signIn) {
         saveSignIns(signIns.filter((entry) => entry.id !== id));
