@@ -1,18 +1,20 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { readVmmemWslResident } from "@core/placed/windowsProcesses";
-import { readResourceMemory } from "./resourceMemory";
-
-vi.mock("@core/platform", () => ({ hostPlatform: () => "win32" }));
-vi.mock("@core/placed/windowsProcesses", () => ({ readVmmemWslResident: vi.fn(() => undefined) }));
-
 const systemMemory = Object.getOwnPropertyDescriptor(process, "getSystemMemoryInfo");
 afterEach(() => {
   if (systemMemory) Object.defineProperty(process, "getSystemMemoryInfo", systemMemory);
   else Reflect.deleteProperty(process, "getSystemMemoryInfo");
+  vi.doUnmock("@core/platform");
+  vi.doUnmock("@core/placed/windowsProcesses");
+  vi.resetModules();
   vi.clearAllMocks();
 });
 
 it("SCR-50 private aggregate memory skips the Windows process table without changing public reads", async () => {
+  vi.resetModules();
+  const readVmmemWslResident = vi.fn(() => undefined);
+  vi.doMock("@core/platform", () => ({ hostPlatform: () => "win32" }));
+  vi.doMock("@core/placed/windowsProcesses", () => ({ readVmmemWslResident }));
+  const { readResourceMemory } = await import("./resourceMemory");
   Object.defineProperty(process, "getSystemMemoryInfo", {
     configurable: true,
     value: () => ({
