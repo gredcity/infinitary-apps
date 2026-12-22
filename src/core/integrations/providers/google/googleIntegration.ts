@@ -895,8 +895,10 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
           ) {
             const currentSignIn = store.read();
             if (
-              currentSignIn?.key === earlierSignIn?.key &&
-              currentSignIn?.signedInAt === earlierSignIn?.signedInAt
+              earlierSignIn?.client === own.id &&
+              currentSignIn?.key === earlierSignIn.key &&
+              currentSignIn?.signedInAt === earlierSignIn.signedInAt &&
+              currentSignIn?.client === earlierSignIn.client
             )
               setHealth("needs_reauth");
             throw new Error(m.integrationsGoogleSavedClientUnverified());

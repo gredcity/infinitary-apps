@@ -235,6 +235,46 @@ describe("setting up the person's own Google client", () => {
     expect(integrations.view().integrations).toEqual([]);
   });
 
+  it("SCR-50 keeps a development-client sign-in healthy when an unverified personal client cannot exchange", async () => {
+    const { dir, keys, google, integrations, clock } = await googleWorld(
+      cleanup,
+      undefined,
+      false,
+      signedInEarlier,
+    );
+    const ref = await keys.keys.keepHidden({
+      label: "Google client",
+      value: Buffer.from(OWN_CLIENT_SECRET),
+    });
+    if (!ref) throw new Error("The synthetic client was not saved");
+    new GoogleClientStore(dir).write({ id: OWN_CLIENT_ID, secret: ref });
+    await expect(integrations.signIn("google", NOTICE_ACCEPTED)).rejects.toThrow(
+      "Set up the client and sign in again",
+    );
+    expect(integrations.view().integrations[0]?.health).toBe("ok");
+    expect(google.tokens).toEqual([]);
+    expect(await keys.entries()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ ref })]),
+    );
+    allowIntegrationReads(integrations);
+    clock.now += 60_000;
+    const answer = await integrations
+      .forTask("task-1")
+      .call(
+        "Google",
+        "search_mail",
+        { max: 1 },
+        undefined,
+        "To perform the task’s requested action.",
+      );
+    expect(answer.refused).toBeUndefined();
+    expect(google.tokens.at(-1)).toMatchObject({
+      grant_type: "refresh_token",
+      client_id: STAND_IN_CLIENT_ID,
+      client_secret: STAND_IN_CLIENT_SECRET,
+    });
+  });
+
   it("renews a sign-in made with a development run's own client, and moves it to the person's own client at the next sign-in", async () => {
     const { google, clock, integrations } = await googleWorld(
       cleanup,
