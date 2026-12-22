@@ -201,9 +201,13 @@ export function TailnetInventoryPanel() {
                         ? m.tailnetOffline()
                         : m.tailnetUnknown()}{" "}
                     · {m.tailnetUnmatched()} ·{" "}
-                    {Number.isFinite(seenAt)
-                      ? m.tailnetLastSeen({ time: formatDateTime(seenAt) })
-                      : m.tailnetLastSeenUnknown()}
+                    {Number.isFinite(seenAt) ? (
+                      <span className="fm-tailnet-last-seen">
+                        {m.tailnetLastSeen({ time: formatDateTime(seenAt) })}
+                      </span>
+                    ) : (
+                      m.tailnetLastSeenUnknown()
+                    )}
                   </li>
                 );
               })}

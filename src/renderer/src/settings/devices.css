@@ -839,6 +839,10 @@ select.fm-runs-on {
   margin-block-start: var(--space-3);
 }
 
+.fm-tailnet-last-seen {
+  white-space: nowrap;
+}
+
 .fm-tailnet-inventory h4,
 .fm-tailnet-inventory p {
   margin: 0;
