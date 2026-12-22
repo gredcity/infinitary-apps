@@ -1232,7 +1232,7 @@ describe("Google's sign-in kept in Secrets", () => {
     const ownership = vi.spyOn(keys.keys, "signInStatus").mockImplementation(async (...args) => {
       reached();
       await blocked;
-      return original(...args);
+      return original.apply(keys.keys, args);
     });
     cleanup.push(() => ownership.mockRestore());
     const moving = binding.moveKeys();
