@@ -43,6 +43,14 @@ const CARD_CLICKS: ActionException = ["consent", "Captain card clicks"];
 /** Operations which are not app settings, with the reason they stay outside the table. */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionException>> = {
+  "inf:devices:home-resource-permission:set": [
+    "consent",
+    "The person at the home computer changes its own private resource reporting permission",
+  ],
+  "inf:work:resource-reporting": [
+    "other-computer",
+    "A work computer reports its own locally granted resource reporting permission",
+  ],
   "inf:secrets:entry": [
     "credential",
     "The captain's trusted secure entry; never a first mate operation or an agent-authored form",
@@ -666,6 +674,14 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
  */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionException>> = {
+  "inf:home-resource:set-permission": [
+    "consent",
+    "The person at the home computer changes its own private resource reporting permission",
+  ],
+  "inf:tailnet:setup": [
+    "credential",
+    "The person supplies a dedicated inventory client and confirms its use in this computer's own window",
+  ],
   "inf:devices:join": [
     "credential",
     `Joins the first mate on another ${COMPUTER.one} with the link its person pasted; the link is a credential`,
