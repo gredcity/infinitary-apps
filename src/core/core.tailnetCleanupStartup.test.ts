@@ -5,8 +5,21 @@ import { claimedPort } from "../../tests/helpers/claimedPort";
 import { disposableCustody } from "../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startCore } from "./index";
+import type { IntegrationKeys } from "./integrations/secrets";
 import { TailnetClientStore } from "./integrations/tailnetClientStore";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
+
+const googleKeys = vi.hoisted(() => ({ current: undefined as IntegrationKeys | undefined }));
+vi.mock("./integrations/providers/google/googleIntegration", async (original) => {
+  const real = await original<typeof import("./integrations/providers/google/googleIntegration")>();
+  return {
+    ...real,
+    googleIntegration: (options: Parameters<typeof real.googleIntegration>[0]) => {
+      googleKeys.current = options.keys;
+      return real.googleIntegration(options);
+    },
+  };
+});
 
 vi.mock("./utilityQos", async (importOriginal) =>
   (await import("../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -70,6 +83,10 @@ it("SCR-50 retries pending inventory cleanup at core startup and after Secrets u
       },
     };
     core = await startCore(capabilities);
+    expect(googleKeys.current).toBeDefined();
+    expect(await googleKeys.current?.reference("Google sign-in", ["google-sign-in"])).toBe(
+      "google-sign-in-2",
+    );
     const first = core;
     await waitFor(
       () => vi.mocked(first.services.tailnet.retryCleanup).mock.calls.length > 0,

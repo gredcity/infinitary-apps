@@ -46,7 +46,7 @@ describe("Google earlier-key recovery", () => {
       undefined,
       false,
     );
-    const { google, integrations, keys, dir, binding, clock } = world;
+    const { google, integrations, keys, dir, clock } = world;
     let release!: () => void;
     const waiting = new Promise<void>((resolve) => {
       release = resolve;
@@ -99,9 +99,16 @@ describe("Google earlier-key recovery", () => {
       ]),
     );
     clock.now += 2 * 60 * 60 * 1000;
-    await binding.check("google");
+    allowIntegrationReads(integrations);
+    google.deliver({
+      from: "Lena <lena@example.com>",
+      subject: "Recovery receipt",
+      text: "Confirmed.",
+    });
+    const result = await search(integrations);
+    expect(result.refused).toBeUndefined();
+    expect(result.text).toContain("Recovery receipt");
     expect(renewals(google)).toHaveLength(1);
-    expect(new GoogleSignInStore(dir).read()?.health).not.toBe("needs_reauth");
   });
 
   it("keeps a newer personal client when an earlier save finishes after removal", async () => {
@@ -115,7 +122,7 @@ describe("Google earlier-key recovery", () => {
       undefined,
       false,
     );
-    const { integrations, keys, dir, binding } = world;
+    const { integrations, keys, dir, binding, google, clock } = world;
     const file = JSON.stringify({
       installed: { client_id: OWN_CLIENT_ID, client_secret: OWN_CLIENT_SECRET },
     });
@@ -153,7 +160,13 @@ describe("Google earlier-key recovery", () => {
       retired();
     });
     cleanup.push(() => removed.mockRestore());
-    const saving = integrations.keepClient("google", file);
+    const staleFile = JSON.stringify({
+      installed: {
+        client_id: "582093176224-stale.apps.googleusercontent.com",
+        client_secret: "GOCSPX-stale-desktop-secret",
+      },
+    });
+    const saving = integrations.keepClient("google", staleFile);
     await started;
     await binding.remove("google");
     await retirement;
@@ -162,11 +175,20 @@ describe("Google earlier-key recovery", () => {
     const newer = new GoogleClientStore(dir).read();
     release();
     await saving;
-    expect(await keys.entries()).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ ref: newer?.secret, consumer: "google-sign-in" }),
-      ]),
-    );
+    expect(new GoogleClientStore(dir).read()).toEqual(newer);
+    expect((await keys.entries()).map((entry) => entry.ref)).toEqual([newer?.secret]);
+    await integrations.signIn("google", NOTICE_ACCEPTED);
+    clock.now += 2 * 60 * 60 * 1000;
+    allowIntegrationReads(integrations);
+    google.deliver({
+      from: "Lena <lena@example.com>",
+      subject: "Client receipt",
+      text: "Confirmed.",
+    });
+    const result = await search(integrations);
+    expect(result.refused).toBeUndefined();
+    expect(result.text).toContain("Client receipt");
+    expect(renewals(google)).toHaveLength(1);
   });
 
   it.each(["cancel", "complete", "remove"] as const)(

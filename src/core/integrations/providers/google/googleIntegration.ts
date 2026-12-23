@@ -241,6 +241,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
    */
   const forgetting = new Map<string, RenewingClient>();
   const retiring = new Map<string, number>();
+  let clientGeneration = 0;
   const retire = (refs: (string | undefined)[]) => {
     const unique = [...new Set(refs.filter((ref): ref is string => !!ref))];
     for (const ref of unique) retiring.set(ref, (retiring.get(ref) ?? 0) + 1);
@@ -894,6 +895,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
   ) => {
     const renewingAs = record ? renewingClient(record) : undefined;
     const own = withClient ? clients.read() : undefined;
+    if (withClient) clientGeneration += 1;
     const current = store.read();
     const freshMoveKey =
       movingFresh &&
@@ -1009,6 +1011,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     if (!id.trim()) throw new Error("A Google client needs its client id.");
     if (!options.keys.shown()) throw new Error(NO_SECRETS);
     const earlier = clients.read();
+    const generation = ++clientGeneration;
     const releaseRetired = retire([earlier?.secret]);
     try {
       // A legacy reference cannot establish ownership, even for the same client ID.
@@ -1022,6 +1025,10 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         value: secret,
       });
       if (!ref) throw new Error(SECRETS_LOCKED);
+      if (generation !== clientGeneration) {
+        await options.keys.forgetHidden(ref, GOOGLE_BROKER);
+        return;
+      }
       try {
         clients.write({ id, secret: ref });
       } catch (error) {
