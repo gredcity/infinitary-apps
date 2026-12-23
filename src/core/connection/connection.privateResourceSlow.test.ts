@@ -20,13 +20,15 @@ import { Outbox } from "./outbox";
 afterEach(() => vi.restoreAllMocks());
 
 it.each([
-  { withdraw: false, parts: false },
-  { withdraw: true, parts: false },
-  { withdraw: false, parts: true },
-  { withdraw: true, parts: true },
+  { withdraw: false, homeWithdraw: false, parts: false },
+  { withdraw: true, homeWithdraw: false, parts: false },
+  { withdraw: false, homeWithdraw: false, parts: true },
+  { withdraw: true, homeWithdraw: false, parts: true },
+  { withdraw: false, homeWithdraw: true, parts: false },
+  { withdraw: false, homeWithdraw: true, parts: true },
 ])(
-  "SCR-50 delivers one result per queued request after withdrawal=$withdraw with parts=$parts",
-  async ({ withdraw, parts }) => {
+  "SCR-50 delivers one result per queued request after work withdrawal=$withdraw and home withdrawal=$homeWithdraw with parts=$parts",
+  async ({ withdraw, homeWithdraw, parts }) => {
     const session = {
       generation: Symbol("work"),
       changes: [
@@ -69,6 +71,7 @@ it.each([
     expect(original).toMatchObject([
       { report: { idleFraction: 0.625 }, priorities: counts, sameAsHome: true },
     ]);
+    let homeAuthority = "home-1";
     const at = await home({
       pieceBytes: 128,
       aheadTrips: 0,
@@ -88,7 +91,7 @@ it.each([
         throw new Error(channel);
       }) as CoreDispatch,
       resourceAuthority: (scope) =>
-        scope === "home" ? "home-1" : String(reports.authorityRevision()),
+        scope === "home" ? homeAuthority : String(reports.authorityRevision()),
       privateResourceSnapshot: () => reports.view(),
     });
     const grant = await at.join();
@@ -126,6 +129,7 @@ it.each([
     const queued = deferred<void>();
     const firstQueued = deferred<void>();
     const heldQueued = deferred<void>();
+    const permissionQueued = deferred<void>();
     let box: Outbox | undefined;
     const send = Outbox.prototype.send;
     vi.spyOn(Outbox.prototype, "send").mockImplementation(function (this: Outbox, ...args) {
@@ -137,6 +141,7 @@ it.each([
         box = this;
         queued.resolve();
       }
+      if (frame.id === 3) permissionQueued.resolve();
       if (frame.id === 4) heldQueued.resolve();
     });
     try {
@@ -148,6 +153,9 @@ it.each([
       const read = view.invoke("inf:devices:private-resources", []);
       await queued.promise;
       const permission = view.invoke("inf:devices:home-resource-permission", []);
+      const checkedPermission = homeWithdraw
+        ? expect(permission).rejects.toThrow("resource permission changed")
+        : expect(permission).resolves.toBe(true);
       view.sendRaw(
         JSON.stringify({
           t: "invoke",
@@ -157,7 +165,7 @@ it.each([
           held: answerDigest(JSON.stringify(original)),
         }),
       );
-      await heldQueued.promise;
+      await Promise.all([heldQueued.promise, permissionQueued.promise]);
       await round(60_000);
       await round(62_000);
       expect(
@@ -165,12 +173,13 @@ it.each([
       ).toHaveLength(2);
       expect(reports.view()).toMatchObject([{ report: { idleFraction: 0.5 }, sameAsHome: true }]);
       if (withdraw) reports.heard("work", false, "withdrawn");
+      if (homeWithdraw) homeAuthority = "home-2";
       blocking = false;
       for (const ping of held) ws.pong(ping);
       if (withdraw) await expect(read).rejects.toThrow("resource permission changed");
       else expect(await read).toEqual(original);
       expect((await ordinary).ok).toBe(true);
-      expect(await permission).toBe(true);
+      await checkedPermission;
       await expect
         .poll(() => frames.some((frame) => frame.t === "result" && frame.id === 4))
         .toBe(true);
@@ -183,6 +192,7 @@ it.each([
       const results = frames.filter((frame) => frame.t === "result");
       expect(results.map((frame) => frame.id).sort()).toEqual([1, 2, 3, 4]);
       expect(results.find((frame) => frame.id === 2)?.ok).toBe(!withdraw);
+      expect(results.find((frame) => frame.id === 3)?.ok).toBe(!homeWithdraw);
       expect(results.find((frame) => frame.id === 4)).toMatchObject(
         withdraw ? { ok: false } : { ok: true, held: true },
       );
