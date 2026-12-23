@@ -10,6 +10,7 @@ import { appPathsFor } from "../../src/core/paths";
 import type { RowAct } from "../../src/renderer/src/settings/devicesWords";
 import { COMPUTER } from "../../src/shared/deviceNames";
 import type { FirstMateRole } from "../../src/shared/firstMateRoles";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { startSshServer } from "../helpers/sshServer";
@@ -40,6 +41,9 @@ export const linkInTab = (page: Page) =>
   page.locator('[data-panel-state="open"] [data-device-link]');
 
 export const BUILDER = { name: "builder", uid: (process.getuid?.() ?? userInfo().uid) + 1000 };
+
+export const resourcesRegion = (page: Page) =>
+  page.locator("[data-devices]").getByRole("region", { name: m.resourceDashboardTitle() });
 
 export async function openDevices(page: Page) {
   await page.getByRole("button", { name: "Settings", exact: true }).click();

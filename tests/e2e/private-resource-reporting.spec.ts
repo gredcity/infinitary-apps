@@ -7,7 +7,7 @@ import { HomeLink } from "../../src/core/devices/homeLink";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { PRIVATE_RESOURCE_ORDER } from "../../src/shared/resources";
 import { deferred } from "../helpers/deferred";
-import { openDevices } from "./deviceFixtures";
+import { openDevices, resourcesRegion } from "./deviceFixtures";
 import { launchApp } from "./launch";
 
 test("SCR-50 shows a separately permitted work reading and clears it on withdrawal", async () => {
@@ -34,10 +34,6 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       joinedAt: 1000,
       homeNumber: 1,
     }));
-    let ready!: () => void;
-    const connected = new Promise<void>((resolve) => {
-      ready = resolve;
-    });
     const observation = {
       status: "sampled",
       epoch: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",
@@ -47,17 +43,15 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       memory: { totalBytes: 16000000000, freeBytes: 2000000000, availableBytes: 10000000000 },
     };
     const receivedOrders: { channel: string; args: unknown }[] = [];
-    const started = deferred<void>();
-    const delayedResult = deferred<unknown>();
+    let started = false;
+    let delayedResult: unknown;
     let delayFirst = true;
     link = new HomeLink({
       grant,
       as: "work",
       dial: (dialing, _reached, signal) => dialHome(dialing, { signal }),
       onPush: () => {},
-      onState: (state) => {
-        if (state.contact === "in-reach") ready();
-      },
+      onState: () => {},
       onInvoke: async (channel, args, session) => {
         receivedOrders.push({ channel, args });
         if (channel !== PRIVATE_RESOURCE_ORDER) return null;
@@ -65,12 +59,12 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
         const result = await readResourceReporting(reporting, session, async () => {
           if (delayed) {
             delayFirst = false;
-            started.resolve();
+            started = true;
             await release.promise;
           }
           return observation;
         });
-        if (delayed) delayedResult.resolve(result);
+        if (delayed) delayedResult = result;
         return result;
       },
     });
@@ -96,34 +90,41 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
     });
     stop = notice.stop;
     link.start();
-    await connected;
+    await expect.poll(() => workLink.state().contact).toBe("in-reach");
     await openDevices(app.page);
-    const resources = app.page.locator("[data-devices]").getByRole("region", { name: "Resources" });
+    const resources = resourcesRegion(app.page);
     const worker = resources
       .locator("li")
       .filter({ hasText: m.placeRunningAs({ user: "Builder" }) });
     await expect(worker).toBeVisible();
-    await expect(resources).not.toContainText("37.5% CPU");
+    await expect(resources).not.toContainText(
+      m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
+    );
     expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
       false,
     );
     reporting.set(true);
-    await started.promise;
+    await expect.poll(() => started).toBe(true);
     const withdrawn = reporting.set(false);
     release.resolve();
-    expect(await delayedResult.promise).toEqual({ status: "unavailable" });
+    await expect.poll(() => delayedResult).toEqual({ status: "unavailable" });
     await expect.poll(() => acknowledgments).toContainEqual(withdrawn);
     await expect(worker).toContainText(m.resourceReportingPermissionOff());
-    await expect(resources).not.toContainText("37.5% CPU");
+    await expect(resources).not.toContainText(
+      m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
+    );
     expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
       false,
     );
     reporting.set(true);
-    await expect(resources).toContainText("37.5% CPU");
-    await expect(resources).toContainText("6 / 16 GB memory");
+    await expect(resources).toContainText(
+      m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
+    );
     expect(receivedOrders).toContainEqual({ channel: PRIVATE_RESOURCE_ORDER, args: [] });
     reporting.set(false);
-    await expect(resources).not.toContainText("37.5% CPU");
+    await expect(resources).not.toContainText(
+      m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
+    );
   } finally {
     release.resolve();
     stop?.();

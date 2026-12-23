@@ -24,6 +24,7 @@ import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.StandInComputer
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,20 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class PhoneSettingsScreensTest : PhoneScreenFixture() {
+    private fun resourcesPermissionPicture(dark: Boolean, look: String) {
+        val computer = StandInComputer(mapOf(PhoneRequest.`homeResourcePermission`.raw to JsonPrimitive(false)))
+        inReach(computer, dark = dark)
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-devices").performClick()
+        val homeOff = hasText("Resource reporting permission is off for this computer.") and hasAnyAncestor(hasTestTag("resource-row-home"))
+        until { computer.answer(); compose.onAllNodes(homeOff).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(homeOff).assertIsDisplayed()
+        picture("phone-resource-summary-$look")
+    }
+
+    @Test fun resourcesPermissionLight() = resourcesPermissionPicture(dark = false, look = "light")
+    @Test @Config(qualifiers = "+night") fun resourcesPermissionDark() = resourcesPermissionPicture(dark = true, look = "dark")
+
     @Test fun devicesResourcesRemainReachableWithoutSecretsApprovals() {
         inReach(StandInComputer())
         compose.onNodeWithTag("settings-button").performClick()

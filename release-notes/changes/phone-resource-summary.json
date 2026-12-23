@@ -5,8 +5,12 @@
       "kind": "feature",
       "area": "devices",
       "title": "Your phone shows Resources in Settings → Devices",
-      "body": "Settings → Devices on your iPhone, iPad or Android phone now opens on Resources: the CPU and memory your computer measures, its running holds and the holds counted by priority, and the same for each other computer that runs work. A computer shows only what its resource reporting permission allows, and turning that permission off clears its reading on the phone at once.",
-      "noPicture": "The phone's Devices page adds a short list of text rows, one per computer, under the Resources heading it already showed.",
+      "body": "Settings → Devices on your iPhone, iPad or Android phone now shows Resources: your computer's measured CPU and memory, running holds and priority counts, plus measured CPU, memory and priority counts from each other computer that runs work. A computer shows only what its resource reporting permission allows, and turning that permission off clears its reading on the phone at once.",
+      "picture": {
+        "dark": "phone-resource-summary-dark.png",
+        "light": "phone-resource-summary-light.png",
+        "alt": "Android Devices shows Resources coverage and an off reporting permission for Studio"
+      },
       "noDocsSite": "No docs site page covers Resources in Settings → Devices yet, on the computer or the phone, so there is no page for the phone's summary to change.",
       "provenance": { "origin": "change" }
     }
