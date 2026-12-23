@@ -1,4 +1,5 @@
 import { CONNECTION_PATH } from "@shared/connection";
+import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
 import {
   PRIVATE_RESOURCE_IDENTITY_ORDER,
   PRIVATE_RESOURCE_ORDER,
@@ -12,13 +13,20 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { PrivateResourceReports } from "../computers/privateResourceReports";
 import { homeSocketUrl, pinnedSocket } from "../devices/dial";
 import type { CoreDispatch } from "../dispatcher";
+import { FramePartsReader } from "./frameParts";
+import { answerDigest } from "./heldAnswers";
 import { Outbox } from "./outbox";
 
 afterEach(() => vi.restoreAllMocks());
 
-it.each([false, true])(
-  "SCR-50 delivers a queued answer across ordinary samples and identity renewal unless withdrawn: %s",
-  async (withdraw) => {
+it.each([
+  { withdraw: false, parts: false },
+  { withdraw: true, parts: false },
+  { withdraw: false, parts: true },
+  { withdraw: true, parts: true },
+])(
+  "SCR-50 delivers one result per queued request after withdrawal=$withdraw with parts=$parts",
+  async ({ withdraw, parts }) => {
     const session = {
       generation: Symbol("work"),
       changes: [
@@ -65,10 +73,22 @@ it.each([false, true])(
       pieceBytes: 128,
       aheadTrips: 0,
       dispatch: (async (channel) => {
-        if (channel !== "inf:devices:private-resources") throw new Error(channel);
-        return reports.view();
+        if (channel === "inf:devices:private-resources") return reports.view();
+        if (channel === "inf:devices:home-resource-permission") return true;
+        if (channel === "inf:app:healthcheck") {
+          return {
+            ok: true,
+            version: "9.9.9",
+            platform: "test-os",
+            protocolVersion: PROTOCOL_VERSION,
+            capabilities: [...HOME_CAPABILITIES],
+            changes: Array.from({ length: 40 }, (_, n) => `test-contract-${n}`),
+          };
+        }
+        throw new Error(channel);
       }) as CoreDispatch,
-      resourceAuthority: () => String(reports.authorityRevision()),
+      resourceAuthority: (scope) =>
+        scope === "home" ? "home-1" : String(reports.authorityRevision()),
       privateResourceSnapshot: () => reports.view(),
     });
     const grant = await at.join();
@@ -88,24 +108,56 @@ it.each([false, true])(
     });
     const view = await connectClient(grant, {
       open: async () => ws,
+      protocolVersion: "14.0.0",
       changes: [
         "private-resource-reporting",
         "private-resource-report-ages",
         "private-resource-authority-revision",
+        "held-answers",
+        ...(parts ? ["frame-parts"] : []),
       ],
     });
+    const frames: { t: string; id?: number; ok?: boolean; held?: boolean }[] = [];
+    const decoder = new FramePartsReader();
+    ws.on("message", (raw) => {
+      const text = decoder.read(Buffer.isBuffer(raw) ? raw : String(raw));
+      if (text !== undefined) frames.push(JSON.parse(text));
+    });
     const queued = deferred<void>();
+    const firstQueued = deferred<void>();
+    const heldQueued = deferred<void>();
+    let box: Outbox | undefined;
     const send = Outbox.prototype.send;
     vi.spyOn(Outbox.prototype, "send").mockImplementation(function (this: Outbox, ...args) {
       send.apply(this, args);
-      if (args[2] === "result" && this.waiting > 0) queued.resolve();
+      if (args[2] !== "result" || this.waiting === 0) return;
+      const frame = JSON.parse(args[0]) as { id?: number };
+      if (frame.id === 1) firstQueued.resolve();
+      if (frame.id === 2) {
+        box = this;
+        queued.resolve();
+      }
+      if (frame.id === 4) heldQueued.resolve();
     });
     try {
       blocking = true;
       at.events.emit("inf:devices:private-resources", original);
       await blocked.promise;
+      const ordinary = view.invoke("inf:app:healthcheck", []);
+      await firstQueued.promise;
       const read = view.invoke("inf:devices:private-resources", []);
       await queued.promise;
+      const permission = view.invoke("inf:devices:home-resource-permission", []);
+      view.sendRaw(
+        JSON.stringify({
+          t: "invoke",
+          id: 4,
+          channel: "inf:devices:private-resources",
+          args: [],
+          held: answerDigest(JSON.stringify(original)),
+        }),
+      );
+      await heldQueued.promise;
       await round(60_000);
       await round(62_000);
       expect(
@@ -117,6 +169,23 @@ it.each([false, true])(
       for (const ping of held) ws.pong(ping);
       if (withdraw) await expect(read).rejects.toThrow("resource permission changed");
       else expect(await read).toEqual(original);
+      expect((await ordinary).ok).toBe(true);
+      expect(await permission).toBe(true);
+      await expect
+        .poll(() => frames.some((frame) => frame.t === "result" && frame.id === 4))
+        .toBe(true);
+      if (!box) throw new Error("The private result did not enter the blocked outbox");
+      const currentBox = box;
+      const drained = new Promise<boolean>((resolve) => currentBox.whenAnswered(resolve));
+      expect(await drained).toBe(true);
+      if (parts) expect(view.joined).toBeGreaterThan(0);
+      else expect(view.joined).toBe(0);
+      const results = frames.filter((frame) => frame.t === "result");
+      expect(results.map((frame) => frame.id).sort()).toEqual([1, 2, 3, 4]);
+      expect(results.find((frame) => frame.id === 2)?.ok).toBe(!withdraw);
+      expect(results.find((frame) => frame.id === 4)).toMatchObject(
+        withdraw ? { ok: false } : { ok: true, held: true },
+      );
     } finally {
       reports.dispose();
       await view.close();
