@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "Mesuré : {cpu} % CPU · {memory} / {total} Go de mémoire",
   "resourceDashboardMemoryUnknown": "Mesuré : {cpu} % CPU · mémoire indisponible",
   "resourceDashboardMissing": "Deux contrôles manqués au repos",
+  "resourceDashboardNewer": "Version plus récente",
   "resourceDashboardNoMatches": "Aucun ordinateur correspondant.",
   "resourceDashboardOlder": "Version antérieure",
   "resourceDashboardPartial": "L’ordinateur du second et les ordinateurs jumelés sont affichés. La couverture réseau et la capacité totale sont incomplètes.",

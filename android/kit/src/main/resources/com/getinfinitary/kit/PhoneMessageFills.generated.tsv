@@ -4305,6 +4305,7 @@ resourceDashboardListed	count
 resourceDashboardMeasured	cpu,memory,total	
 resourceDashboardMemoryUnknown	cpu	
 resourceDashboardMissing		
+resourceDashboardNewer		
 resourceDashboardNoMatches		
 resourceDashboardOlder		
 resourceDashboardPartial		

@@ -4843,6 +4843,7 @@
     <string name="resourceDashboardMeasured">Measured: %1$s%% CPU · %2$s / %3$s GB memory</string>
     <string name="resourceDashboardMemoryUnknown">Measured: %1$s%% CPU · memory unavailable</string>
     <string name="resourceDashboardMissing">Two idle checks missed</string>
+    <string name="resourceDashboardNewer">Newer version</string>
     <string name="resourceDashboardNoMatches">No matching computers.</string>
     <string name="resourceDashboardOlder">Older version</string>
     <string name="resourceDashboardPartial">The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.</string>

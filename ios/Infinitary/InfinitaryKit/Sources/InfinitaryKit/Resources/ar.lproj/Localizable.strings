@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "المقاس: المعالج %1$@٪ · الذاكرة %2$@ / %3$@ غيغابايت";
 "resourceDashboardMemoryUnknown" = "المقاس: المعالج %1$@٪ · الذاكرة غير متاحة";
 "resourceDashboardMissing" = "فات فحصان أثناء الخمول";
+"resourceDashboardNewer" = "إصدار أحدث";
 "resourceDashboardNoMatches" = "لا توجد أجهزة كمبيوتر مطابقة.";
 "resourceDashboardOlder" = "إصدار أقدم";
 "resourceDashboardPartial" = "يظهر كمبيوتر نائب القبطان وأجهزة الكمبيوتر المقترنة. تغطية الشبكة والسعة الإجمالية غير مكتملتين.";

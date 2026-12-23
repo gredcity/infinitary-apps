@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "Đo được: %1$@%% CPU · %2$@ / %3$@ GB bộ nhớ";
 "resourceDashboardMemoryUnknown" = "Đo được: %1$@%% CPU · không có số đo bộ nhớ";
 "resourceDashboardMissing" = "Đã bỏ lỡ hai lần kiểm tra khi nhàn rỗi";
+"resourceDashboardNewer" = "Phiên bản mới hơn";
 "resourceDashboardNoMatches" = "Không có máy tính phù hợp.";
 "resourceDashboardOlder" = "Phiên bản cũ hơn";
 "resourceDashboardPartial" = "Hiển thị máy tính của thuyền phó và các máy tính đã ghép nối. Phạm vi mạng và tổng dung lượng chưa đầy đủ.";

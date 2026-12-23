@@ -72,6 +72,7 @@ import { readTailnets } from "./deviceTailnet";
 import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { ThisComputerAlone } from "./LocalTailscaleRow";
+import { resourceTransition } from "./resourceCoverage";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
@@ -1370,9 +1371,10 @@ export function DevicesTabView(
     { id: "", name: home, selectable: false },
     ...devices.map((device) => ({
       unsupported: !deviceRunsWork(device.kind) || isPhone(device),
-      disconnected: device.inReach === false && device.otherVersion?.than !== "older",
+      disconnected: device.inReach === false && !device.otherVersion,
       restricted: given.remoteOff === true || device.abilities?.work.on === false,
       older: device.otherVersion?.than === "older",
+      transition: resourceTransition(device, props.updating.includes(device.id)),
       id: device.id,
       name: wordedDeviceLabel(device),
       selectable: !localUsers.includes(device),

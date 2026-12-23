@@ -5021,6 +5021,7 @@
     <string name="resourceDashboardMeasured">Mesuré : %1$s %% CPU · %2$s / %3$s Go de mémoire</string>
     <string name="resourceDashboardMemoryUnknown">Mesuré : %1$s %% CPU · mémoire indisponible</string>
     <string name="resourceDashboardMissing">Deux contrôles manqués au repos</string>
+    <string name="resourceDashboardNewer">Version plus récente</string>
     <string name="resourceDashboardNoMatches">Aucun ordinateur correspondant.</string>
     <string name="resourceDashboardOlder">Version antérieure</string>
     <string name="resourceDashboardPartial">L’ordinateur du second et les ordinateurs jumelés sont affichés. La couverture réseau et la capacité totale sont incomplètes.</string>

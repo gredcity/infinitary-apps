@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "Gemessen: {cpu} % CPU · {memory} / {total} GB Speicher",
   "resourceDashboardMemoryUnknown": "Gemessen: {cpu} % CPU · Speicher nicht verfügbar",
   "resourceDashboardMissing": "Zwei Prüfungen im Leerlauf verpasst",
+  "resourceDashboardNewer": "Neuere Version",
   "resourceDashboardNoMatches": "Keine passenden Computer.",
   "resourceDashboardOlder": "Ältere Version",
   "resourceDashboardPartial": "Der Computer des ersten Offiziers und gekoppelte Computer werden angezeigt. Netzwerkabdeckung und Gesamtkapazität sind unvollständig.",

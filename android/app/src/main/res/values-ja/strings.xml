@@ -4665,6 +4665,7 @@
     <string name="resourceDashboardMeasured">測定値: CPU %1$s%% · メモリ %2$s / %3$s GB</string>
     <string name="resourceDashboardMemoryUnknown">測定値: CPU %1$s%% · メモリを利用できません</string>
     <string name="resourceDashboardMissing">アイドル時の確認が2回欠落</string>
+    <string name="resourceDashboardNewer">新しいバージョン</string>
     <string name="resourceDashboardNoMatches">一致するコンピュータはありません。</string>
     <string name="resourceDashboardOlder">古いバージョン</string>
     <string name="resourceDashboardPartial">一等航海士のコンピュータとペアリング済みのコンピュータを表示しています。ネットワークの範囲と合計容量は不完全です。</string>

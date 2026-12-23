@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "Measured: {cpu}% CPU · {memory} / {total} GB memory",
   "resourceDashboardMemoryUnknown": "Measured: {cpu}% CPU · memory unavailable",
   "resourceDashboardMissing": "Two idle checks missed",
+  "resourceDashboardNewer": "Newer version",
   "resourceDashboardNoMatches": "No matching computers.",
   "resourceDashboardOlder": "Older version",
   "resourceDashboardPartial": "The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.",

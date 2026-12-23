@@ -5021,6 +5021,7 @@
     <string name="resourceDashboardMeasured">Medido: %1$s%% de CPU · %2$s / %3$s GB de memória</string>
     <string name="resourceDashboardMemoryUnknown">Medido: %1$s%% de CPU · memória indisponível</string>
     <string name="resourceDashboardMissing">Duas verificações perdidas em repouso</string>
+    <string name="resourceDashboardNewer">Versão mais recente</string>
     <string name="resourceDashboardNoMatches">Nenhum computador correspondente.</string>
     <string name="resourceDashboardOlder">Versão anterior</string>
     <string name="resourceDashboardPartial">O computador do imediato e os computadores pareados são mostrados. A cobertura da rede e a capacidade total estão incompletas.</string>

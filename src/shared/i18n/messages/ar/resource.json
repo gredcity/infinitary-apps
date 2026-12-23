@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "المقاس: المعالج {cpu}٪ · الذاكرة {memory} / {total} غيغابايت",
   "resourceDashboardMemoryUnknown": "المقاس: المعالج {cpu}٪ · الذاكرة غير متاحة",
   "resourceDashboardMissing": "فات فحصان أثناء الخمول",
+  "resourceDashboardNewer": "إصدار أحدث",
   "resourceDashboardNoMatches": "لا توجد أجهزة كمبيوتر مطابقة.",
   "resourceDashboardOlder": "إصدار أقدم",
   "resourceDashboardPartial": "يظهر كمبيوتر نائب القبطان وأجهزة الكمبيوتر المقترنة. تغطية الشبكة والسعة الإجمالية غير مكتملتين.",

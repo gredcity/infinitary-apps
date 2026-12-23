@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "Mesuré : %1$@ %% CPU · %2$@ / %3$@ Go de mémoire";
 "resourceDashboardMemoryUnknown" = "Mesuré : %1$@ %% CPU · mémoire indisponible";
 "resourceDashboardMissing" = "Deux contrôles manqués au repos";
+"resourceDashboardNewer" = "Version plus récente";
 "resourceDashboardNoMatches" = "Aucun ordinateur correspondant.";
 "resourceDashboardOlder" = "Version antérieure";
 "resourceDashboardPartial" = "L’ordinateur du second et les ordinateurs jumelés sont affichés. La couverture réseau et la capacité totale sont incomplètes.";

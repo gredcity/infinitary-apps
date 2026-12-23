@@ -1,3 +1,4 @@
+import type { DeviceView } from "@shared/devices";
 import type { HomeResource, PrivateResourceReportsView } from "@shared/resources";
 
 export type ResourceDevice = {
@@ -8,6 +9,7 @@ export type ResourceDevice = {
   restricted?: boolean;
   disconnected?: boolean;
   older?: boolean;
+  transition?: "connecting" | "reconnecting" | "updating" | "restarting" | "newer";
 };
 
 type Gap =
@@ -15,12 +17,30 @@ type Gap =
   | "restricted"
   | "disconnected"
   | "older"
+  | "connecting"
+  | "reconnecting"
+  | "updating"
+  | "restarting"
+  | "newer"
   | "off"
   | "stale"
   | "failed"
   | "missed"
   | "pending";
 type WorkReport = PrivateResourceReportsView[number];
+
+export function resourceTransition(
+  device: DeviceView,
+  updating: boolean,
+): ResourceDevice["transition"] {
+  if (device.inReach !== false) return undefined;
+  if (device.restarting) return "restarting";
+  if (updating) return "updating";
+  if (device.otherVersion?.than === "newer") return "newer";
+  if (device.ssh?.state === "connecting") return "connecting";
+  if (device.ssh?.state === "reconnecting") return "reconnecting";
+  return undefined;
+}
 
 function homeGap(home: HomeResource | undefined, enabled: boolean | undefined): Gap | undefined {
   if (enabled === false) return "off";
@@ -55,6 +75,7 @@ export function resourceCoverage(
     if (!device.id) gap = homeGap(home, enabled);
     else if (device.unsupported) gap = "unsupported";
     else if (device.restricted) gap = "restricted";
+    else if (device.transition) gap = device.transition;
     else if (device.disconnected) gap = "disconnected";
     else if (failed) gap = "failed";
     else {

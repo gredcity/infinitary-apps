@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "实测：CPU {cpu}% · 内存 {memory} / {total} GB",
   "resourceDashboardMemoryUnknown": "实测：CPU {cpu}% · 内存不可用",
   "resourceDashboardMissing": "已错过两次空闲检查",
+  "resourceDashboardNewer": "较新版本",
   "resourceDashboardNoMatches": "没有匹配的电脑。",
   "resourceDashboardOlder": "较早版本",
   "resourceDashboardPartial": "显示大副的电脑和已配对的电脑。网络覆盖范围和总容量不完整。",

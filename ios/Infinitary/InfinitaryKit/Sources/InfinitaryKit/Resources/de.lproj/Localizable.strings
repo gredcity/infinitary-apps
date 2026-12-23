@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "Gemessen: %1$@ %% CPU · %2$@ / %3$@ GB Speicher";
 "resourceDashboardMemoryUnknown" = "Gemessen: %1$@ %% CPU · Speicher nicht verfügbar";
 "resourceDashboardMissing" = "Zwei Prüfungen im Leerlauf verpasst";
+"resourceDashboardNewer" = "Neuere Version";
 "resourceDashboardNoMatches" = "Keine passenden Computer.";
 "resourceDashboardOlder" = "Ältere Version";
 "resourceDashboardPartial" = "Der Computer des ersten Offiziers und gekoppelte Computer werden angezeigt. Netzwerkabdeckung und Gesamtkapazität sind unvollständig.";

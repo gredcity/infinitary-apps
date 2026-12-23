@@ -4311,6 +4311,7 @@ object PhoneMessages {
     fun `resourceDashboardMeasured`(`cpu`: String, `memory`: String, `total`: String): String = PhoneWords.format("resourceDashboardMeasured", listOf(`cpu`, `memory`, `total`))
     fun `resourceDashboardMemoryUnknown`(`cpu`: String): String = PhoneWords.format("resourceDashboardMemoryUnknown", listOf(`cpu`))
     fun `resourceDashboardMissing`(): String = PhoneWords.format("resourceDashboardMissing", listOf())
+    fun `resourceDashboardNewer`(): String = PhoneWords.format("resourceDashboardNewer", listOf())
     fun `resourceDashboardNoMatches`(): String = PhoneWords.format("resourceDashboardNoMatches", listOf())
     fun `resourceDashboardOlder`(): String = PhoneWords.format("resourceDashboardOlder", listOf())
     fun `resourceDashboardPartial`(): String = PhoneWords.format("resourceDashboardPartial", listOf())

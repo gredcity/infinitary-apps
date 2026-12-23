@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "實測：CPU %1$@%% · 記憶體 %2$@ / %3$@ GB";
 "resourceDashboardMemoryUnknown" = "實測：CPU %1$@%% · 記憶體無法使用";
 "resourceDashboardMissing" = "已錯過兩次閒置檢查";
+"resourceDashboardNewer" = "較新版本";
 "resourceDashboardNoMatches" = "沒有相符的電腦。";
 "resourceDashboardOlder" = "較舊版本";
 "resourceDashboardPartial" = "顯示大副的電腦和已配對的電腦。網路涵蓋範圍和總容量不完整。";

@@ -3298,6 +3298,7 @@
   {"said":{"m":"resourceDashboardMeasured","a":{"cpu":"‹cpu›","memory":"‹memory›","total":"‹total›"}},"words":"Measured: ‹cpu›% CPU · ‹memory› / ‹total› GB memory"},
   {"said":{"m":"resourceDashboardMemoryUnknown","a":{"cpu":"‹cpu›"}},"words":"Measured: ‹cpu›% CPU · memory unavailable"},
   {"said":{"m":"resourceDashboardMissing"},"words":"Two idle checks missed"},
+  {"said":{"m":"resourceDashboardNewer"},"words":"Newer version"},
   {"said":{"m":"resourceDashboardNoMatches"},"words":"No matching computers."},
   {"said":{"m":"resourceDashboardOlder"},"words":"Older version"},
   {"said":{"m":"resourceDashboardPartial"},"words":"The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete."},

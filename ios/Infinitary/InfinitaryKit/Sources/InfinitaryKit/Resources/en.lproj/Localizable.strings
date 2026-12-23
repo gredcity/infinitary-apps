@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "Measured: %1$@%% CPU · %2$@ / %3$@ GB memory";
 "resourceDashboardMemoryUnknown" = "Measured: %1$@%% CPU · memory unavailable";
 "resourceDashboardMissing" = "Two idle checks missed";
+"resourceDashboardNewer" = "Newer version";
 "resourceDashboardNoMatches" = "No matching computers.";
 "resourceDashboardOlder" = "Older version";
 "resourceDashboardPartial" = "The first mate’s computer and paired computers are shown. Network coverage and combined capacity are incomplete.";

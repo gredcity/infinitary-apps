@@ -108780,6 +108780,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Two idle checks missed`;
   }
+  function resourceDashboardNewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصدار أحدث`;
+      case "de":
+        return `Neuere Version`;
+      case "es":
+        return `Versión más reciente`;
+      case "fr":
+        return `Version plus récente`;
+      case "ja":
+        return `新しいバージョン`;
+      case "ko":
+        return `더 새로운 버전`;
+      case "pt-BR":
+        return `Versão mais recente`;
+      case "ru":
+        return `Более новая версия`;
+      case "vi":
+        return `Phiên bản mới hơn`;
+      case "zh-Hans":
+        return `较新版本`;
+      case "zh-Hant":
+        return `較新版本`;
+      case "en-XA":
+        return `[Ñéŵéŕ ṽéŕšîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Newer version‬`;
+    }
+    return `Newer version`;
+  }
   function resourceDashboardNoMatches() {
     switch (currentLanguage()) {
       case "ar":
@@ -222853,6 +222884,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resourceDashboardMeasured,
     resourceDashboardMemoryUnknown,
     resourceDashboardMissing,
+    resourceDashboardNewer,
     resourceDashboardNoMatches,
     resourceDashboardOlder,
     resourceDashboardPartial,
@@ -229192,6 +229224,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resourceDashboardMeasured": ["cpu", "memory", "total"],
     "resourceDashboardMemoryUnknown": ["cpu"],
     "resourceDashboardMissing": [],
+    "resourceDashboardNewer": [],
     "resourceDashboardNoMatches": [],
     "resourceDashboardOlder": [],
     "resourceDashboardPartial": [],

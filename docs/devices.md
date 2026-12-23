@@ -2128,7 +2128,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Like every user here, it can read files in your home folder." above the map or list; on Linux the last sentence reads "Like every user here, it can read the files your home folder lets other users read.", since Linux keeps no private folders from other users and leaves it to the home folder's own permissions (`anotherUserHere`, `src/shared/deviceNames.ts`).
   Resources counts the home and every paired entry, including phones and view-only devices, before search filters the list; selecting an eligible device opens its existing inspector.
   Each entry counts once as a current measurement or a gap, not as physical capacity; the separate Tailscale count never joins those totals, even for identical names.
-  The row distinguishes an older peer without a report, an unsupported device, a restriction, disconnection, disabled permission, an outstanding first report, a stale report, a failed check and two missed idle checks.
+  The row distinguishes an older or newer connected peer without a report, an unsupported device, a restriction, SSH connection or reconnection, an update or restart, disconnection, disabled permission, an outstanding first report, a stale report, a failed check and two missed idle checks.
   A work report's last successful age and idle marker belong to its permission and session, not to Tailscale's last-seen time.
   Pressure and waiting reasons, wait durations, declared processors and memory remain separate from measurements; a fresh declaration can appear without a measurement.
   A task key opens its record by click or Enter; a title and key come only from the task board.

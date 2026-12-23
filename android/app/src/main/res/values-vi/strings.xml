@@ -4665,6 +4665,7 @@
     <string name="resourceDashboardMeasured">Đo được: %1$s%% CPU · %2$s / %3$s GB bộ nhớ</string>
     <string name="resourceDashboardMemoryUnknown">Đo được: %1$s%% CPU · không có số đo bộ nhớ</string>
     <string name="resourceDashboardMissing">Đã bỏ lỡ hai lần kiểm tra khi nhàn rỗi</string>
+    <string name="resourceDashboardNewer">Phiên bản mới hơn</string>
     <string name="resourceDashboardNoMatches">Không có máy tính phù hợp.</string>
     <string name="resourceDashboardOlder">Phiên bản cũ hơn</string>
     <string name="resourceDashboardPartial">Hiển thị máy tính của thuyền phó và các máy tính đã ghép nối. Phạm vi mạng và tổng dung lượng chưa đầy đủ.</string>

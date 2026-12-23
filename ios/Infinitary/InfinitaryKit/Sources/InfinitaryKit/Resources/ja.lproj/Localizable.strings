@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "測定値: CPU %1$@%% · メモリ %2$@ / %3$@ GB";
 "resourceDashboardMemoryUnknown" = "測定値: CPU %1$@%% · メモリを利用できません";
 "resourceDashboardMissing" = "アイドル時の確認が2回欠落";
+"resourceDashboardNewer" = "新しいバージョン";
 "resourceDashboardNoMatches" = "一致するコンピュータはありません。";
 "resourceDashboardOlder" = "古いバージョン";
 "resourceDashboardPartial" = "一等航海士のコンピュータとペアリング済みのコンピュータを表示しています。ネットワークの範囲と合計容量は不完全です。";

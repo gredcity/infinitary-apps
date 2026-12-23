@@ -4311,6 +4311,7 @@ public enum PhoneMessages {
     public static func `resourceDashboardMeasured`(`cpu`: String, `memory`: String, `total`: String) -> String { PhoneWords.format("resourceDashboardMeasured", [`cpu`, `memory`, `total`]) }
     public static func `resourceDashboardMemoryUnknown`(`cpu`: String) -> String { PhoneWords.format("resourceDashboardMemoryUnknown", [`cpu`]) }
     public static func `resourceDashboardMissing`() -> String { PhoneWords.format("resourceDashboardMissing", []) }
+    public static func `resourceDashboardNewer`() -> String { PhoneWords.format("resourceDashboardNewer", []) }
     public static func `resourceDashboardNoMatches`() -> String { PhoneWords.format("resourceDashboardNoMatches", []) }
     public static func `resourceDashboardOlder`() -> String { PhoneWords.format("resourceDashboardOlder", []) }
     public static func `resourceDashboardPartial`() -> String { PhoneWords.format("resourceDashboardPartial", []) }
@@ -11970,6 +11971,7 @@ extension PhoneWords {
         "resourceDashboardMeasured": ["cpu", "memory", "total"],
         "resourceDashboardMemoryUnknown": ["cpu"],
         "resourceDashboardMissing": [],
+        "resourceDashboardNewer": [],
         "resourceDashboardNoMatches": [],
         "resourceDashboardOlder": [],
         "resourceDashboardPartial": [],

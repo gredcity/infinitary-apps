@@ -1,3 +1,4 @@
+import type { DeviceView } from "@shared/devices";
 import { formatDateTime } from "@shared/i18n/format";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { createRoot } from "react-dom/client";
@@ -793,4 +794,51 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
     "Network coverage and combined capacity are incomplete.",
   );
   expect(resources?.textContent).toContain("Reading unavailable");
+  const transitional: DeviceView[] = [
+    {
+      ...STUDIO,
+      id: "connecting",
+      name: "Connecting Mac",
+      inReach: false,
+      ssh: { state: "connecting" },
+    },
+    {
+      ...STUDIO,
+      id: "reconnecting",
+      name: "Reconnecting Mac",
+      inReach: false,
+      ssh: { state: "reconnecting" },
+    },
+    { ...STUDIO, id: "updating", name: "Updating Mac", inReach: false, updating: true },
+    {
+      ...STUDIO,
+      id: "restarting",
+      name: "Restarting Mac",
+      inReach: false,
+      updating: true,
+      restarting: true,
+    },
+    {
+      ...STUDIO,
+      id: "newer",
+      name: "Newer Mac",
+      inReach: false,
+      otherVersion: { than: "newer", takesWork: false, updateBy: "command" },
+    },
+    { ...STUDIO, id: "stopped", name: "Stopped Mac", inReach: false, ssh: { state: "stopped" } },
+  ];
+  bridge.push("inf:devices", transitional);
+  await expect
+    .poll(() => document.querySelector("[data-device-resources]")?.textContent)
+    .toContain("Connecting Mac");
+  expect(resources?.textContent).toContain(
+    "Connecting Mac · Reading unavailable · Connecting via SSH",
+  );
+  expect(resources?.textContent).toContain(
+    "Reconnecting Mac · Reading unavailable · Reconnecting via SSH",
+  );
+  expect(resources?.textContent).toContain("Updating Mac · Reading unavailable · Updating");
+  expect(resources?.textContent).toContain("Restarting Mac · Reading unavailable · Restarting");
+  expect(resources?.textContent).toContain("Newer Mac · Reading unavailable · Newer version");
+  expect(resources?.textContent).toContain("Stopped Mac · Reading unavailable · Out of reach");
 });

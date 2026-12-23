@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "Измерено: ЦП {cpu}% · память {memory} / {total} ГБ",
   "resourceDashboardMemoryUnknown": "Измерено: ЦП {cpu}% · данные памяти недоступны",
   "resourceDashboardMissing": "Пропущены две проверки в режиме простоя",
+  "resourceDashboardNewer": "Более новая версия",
   "resourceDashboardNoMatches": "Подходящих компьютеров нет.",
   "resourceDashboardOlder": "Более старая версия",
   "resourceDashboardPartial": "Показаны компьютер старпома и сопряжённые компьютеры. Охват сети и общая ёмкость неполны.",

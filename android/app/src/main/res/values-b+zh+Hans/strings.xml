@@ -4665,6 +4665,7 @@
     <string name="resourceDashboardMeasured">实测：CPU %1$s%% · 内存 %2$s / %3$s GB</string>
     <string name="resourceDashboardMemoryUnknown">实测：CPU %1$s%% · 内存不可用</string>
     <string name="resourceDashboardMissing">已错过两次空闲检查</string>
+    <string name="resourceDashboardNewer">较新版本</string>
     <string name="resourceDashboardNoMatches">没有匹配的电脑。</string>
     <string name="resourceDashboardOlder">较早版本</string>
     <string name="resourceDashboardPartial">显示大副的电脑和已配对的电脑。网络覆盖范围和总容量不完整。</string>

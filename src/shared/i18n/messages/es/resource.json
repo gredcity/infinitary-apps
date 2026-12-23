@@ -18,6 +18,7 @@
   "resourceDashboardMeasured": "Medido: {cpu} % de CPU · {memory} / {total} GB de memoria",
   "resourceDashboardMemoryUnknown": "Medido: {cpu} % de CPU · memoria no disponible",
   "resourceDashboardMissing": "Se omitieron dos comprobaciones en reposo",
+  "resourceDashboardNewer": "Versión más reciente",
   "resourceDashboardNoMatches": "No hay computadoras coincidentes.",
   "resourceDashboardOlder": "Versión anterior",
   "resourceDashboardPartial": "Se muestran la computadora del primer oficial y las computadoras vinculadas. La cobertura de red y la capacidad total están incompletas.",

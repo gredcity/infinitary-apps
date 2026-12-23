@@ -5199,6 +5199,7 @@
     <string name="resourceDashboardMeasured">Измерено: ЦП %1$s%% · память %2$s / %3$s ГБ</string>
     <string name="resourceDashboardMemoryUnknown">Измерено: ЦП %1$s%% · данные памяти недоступны</string>
     <string name="resourceDashboardMissing">Пропущены две проверки в режиме простоя</string>
+    <string name="resourceDashboardNewer">Более новая версия</string>
     <string name="resourceDashboardNoMatches">Подходящих компьютеров нет.</string>
     <string name="resourceDashboardOlder">Более старая версия</string>
     <string name="resourceDashboardPartial">Показаны компьютер старпома и сопряжённые компьютеры. Охват сети и общая ёмкость неполны.</string>

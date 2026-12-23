@@ -5555,6 +5555,7 @@
     <string name="resourceDashboardMeasured">المقاس: المعالج %1$s٪ · الذاكرة %2$s / %3$s غيغابايت</string>
     <string name="resourceDashboardMemoryUnknown">المقاس: المعالج %1$s٪ · الذاكرة غير متاحة</string>
     <string name="resourceDashboardMissing">فات فحصان أثناء الخمول</string>
+    <string name="resourceDashboardNewer">إصدار أحدث</string>
     <string name="resourceDashboardNoMatches">لا توجد أجهزة كمبيوتر مطابقة.</string>
     <string name="resourceDashboardOlder">إصدار أقدم</string>
     <string name="resourceDashboardPartial">يظهر كمبيوتر نائب القبطان وأجهزة الكمبيوتر المقترنة. تغطية الشبكة والسعة الإجمالية غير مكتملتين.</string>

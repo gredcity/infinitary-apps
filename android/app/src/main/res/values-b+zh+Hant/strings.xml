@@ -4665,6 +4665,7 @@
     <string name="resourceDashboardMeasured">實測：CPU %1$s%% · 記憶體 %2$s / %3$s GB</string>
     <string name="resourceDashboardMemoryUnknown">實測：CPU %1$s%% · 記憶體無法使用</string>
     <string name="resourceDashboardMissing">已錯過兩次閒置檢查</string>
+    <string name="resourceDashboardNewer">較新版本</string>
     <string name="resourceDashboardNoMatches">沒有相符的電腦。</string>
     <string name="resourceDashboardOlder">較舊版本</string>
     <string name="resourceDashboardPartial">顯示大副的電腦和已配對的電腦。網路涵蓋範圍和總容量不完整。</string>

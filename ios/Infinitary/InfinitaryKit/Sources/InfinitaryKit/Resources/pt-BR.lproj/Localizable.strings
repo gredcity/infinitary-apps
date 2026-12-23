@@ -4128,6 +4128,7 @@
 "resourceDashboardMeasured" = "Medido: %1$@%% de CPU · %2$@ / %3$@ GB de memória";
 "resourceDashboardMemoryUnknown" = "Medido: %1$@%% de CPU · memória indisponível";
 "resourceDashboardMissing" = "Duas verificações perdidas em repouso";
+"resourceDashboardNewer" = "Versão mais recente";
 "resourceDashboardNoMatches" = "Nenhum computador correspondente.";
 "resourceDashboardOlder" = "Versão anterior";
 "resourceDashboardPartial" = "O computador do imediato e os computadores pareados são mostrados. A cobertura da rede e a capacidade total estão incompletas.";

@@ -4843,6 +4843,7 @@
     <string name="resourceDashboardMeasured">Gemessen: %1$s %% CPU · %2$s / %3$s GB Speicher</string>
     <string name="resourceDashboardMemoryUnknown">Gemessen: %1$s %% CPU · Speicher nicht verfügbar</string>
     <string name="resourceDashboardMissing">Zwei Prüfungen im Leerlauf verpasst</string>
+    <string name="resourceDashboardNewer">Neuere Version</string>
     <string name="resourceDashboardNoMatches">Keine passenden Computer.</string>
     <string name="resourceDashboardOlder">Ältere Version</string>
     <string name="resourceDashboardPartial">Der Computer des ersten Offiziers und gekoppelte Computer werden angezeigt. Netzwerkabdeckung und Gesamtkapazität sind unvollständig.</string>
