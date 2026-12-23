@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
+import { NOTICE_ACCEPTED } from "@shared/integrations";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   earlierKeys,
@@ -23,6 +24,69 @@ afterEach(async () => {
 const fixture = (...args: GoogleWorldOptions) => googleWorld(cleanup, ...args);
 
 describe("Google earlier-key recovery", () => {
+  it.each(["cancel", "complete", "remove"] as const)(
+    "does not reuse a missing earlier reference while replacement is pending: %s",
+    async (finish) => {
+      const world = await fixture(undefined, false, async (dir, google) => {
+        google.knobs.account = "earlier@example.com";
+        earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));
+        earlierRecord(dir, "google-sign-in");
+      });
+      const { google, integrations, keys, dir, binding } = world;
+      google.knobs.account = "replacement@example.com";
+      let release!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      let reached!: (ref: string) => void;
+      const saved = new Promise<string>((resolve) => {
+        reached = resolve;
+      });
+      const original = keys.keys.keepHidden.bind(keys.keys);
+      const hold = vi.spyOn(keys.keys, "keepHidden").mockImplementation(async (input) => {
+        const ref = await original(input);
+        if (input.label === "Google sign-in" && !input.ref && ref) {
+          reached(ref);
+          await waiting;
+        }
+        return ref;
+      });
+      cleanup.push(() => {
+        release();
+        hold.mockRestore();
+      });
+      const signing = integrations.signIn("google", NOTICE_ACCEPTED);
+      const outcome = signing.then(
+        () => "complete",
+        () => "cancelled",
+      );
+      const pending = await saved;
+      expect(pending).not.toBe("google-sign-in");
+      expect(new GoogleSignInStore(dir).read()?.key).toBe("google-sign-in");
+      await binding.moveKeys();
+      allowIntegrationReads(integrations);
+      const refused = await search(integrations);
+      expect(refused.refused).toBe("refused");
+      expect(renewals(google)).toHaveLength(0);
+      if (finish === "remove") {
+        await integrations.remove("google");
+        expect(google.revoked).toEqual([]);
+        integrations.cancelSignIn();
+      } else if (finish === "cancel") integrations.cancelSignIn();
+      release();
+      if (finish === "complete") {
+        expect(await outcome).toBe("complete");
+        expect(new GoogleSignInStore(dir).read()).toMatchObject({
+          account: "replacement@example.com",
+          key: pending,
+        });
+      } else {
+        expect(await outcome).toBe("cancelled");
+        expect((await keys.entries()).some((entry) => entry.ref === pending)).toBe(false);
+      }
+    },
+  );
+
   it("requires sign-in when an unverified saved Google key is missing", async () => {
     const { dir, integrations, keys, google } = await fixture(
       undefined,

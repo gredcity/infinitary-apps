@@ -372,8 +372,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
 
   /**
    * The lasting key's reference. A sign-in an earlier version kept in its
-   * own file moves once: the reference is written first, then the key goes
-   * into Secrets, then the file goes. A reserved reference is written only
+   * own file moves once: the reservation precedes the reference, then the key
+   * goes into Secrets and the file goes. A reserved reference is written only
    * while empty; an occupied entry is never replaced by the earlier file.
    */
   const lastingKey = (): Promise<string> => {
@@ -994,6 +994,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     // A legacy reference cannot establish ownership, even for the same client ID.
     const ref = await options.keys.keepHidden({
       consumer: GOOGLE_BROKER,
+      exclude: [earlier?.secret, store.read()?.key].filter((ref): ref is string => !!ref),
       label: CLIENT_LABEL,
       value: secret,
     });
@@ -1099,6 +1100,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       // A new sign-in keeps its key under a fresh reference, so the captain is asked again.
       const key = await options.keys.keepHidden({
         consumer: GOOGLE_BROKER,
+        exclude: [earlier?.key, own?.secret].filter((ref): ref is string => !!ref),
         label: KEY_LABEL,
         value: Buffer.from(issued.refreshToken, "utf8"),
       });

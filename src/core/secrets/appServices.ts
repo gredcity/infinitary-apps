@@ -29,6 +29,8 @@ export type AppServicesHost = {
 /** A host consumer's own credential, kept hidden (`SecretAppServices.keepHidden`). */
 export type HiddenEntryInput = {
   ref?: string;
+  /** Saved references a new entry must not reuse. */
+  exclude?: readonly string[];
   /** Keep a reserved reference only if no entry already occupies it. */
   ifAbsent?: true;
   label: string;
@@ -194,7 +196,7 @@ export class SecretAppServices {
         return written?.ref;
       }
       for (;;) {
-        const ref = await this.freshReference(owner, input.label);
+        const ref = await this.freshReference(owner, input.label, input.exclude);
         const written = await owner.protected
           .putSecret(ref, input.label, input.value, {
             ...hidden,
@@ -302,13 +304,18 @@ export class SecretAppServices {
     }
   }
 
-  private async freshReference(owner: Owner, label: string): Promise<string> {
+  private async freshReference(
+    owner: Owner,
+    label: string,
+    exclude: readonly string[] = [],
+  ): Promise<string> {
     const entries = await owner.protected.metadata();
     const ref = newReference(label, [
       ...entries.map((entry) => entry.ref),
       ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
       ...owner.protected.history().flatMap((item) => item.secrets),
       ...this.unwritten,
+      ...exclude,
     ]);
     // Taken in the same step it is picked, with no await between, so an overlapping pick passes it.
     this.unwritten.add(ref);

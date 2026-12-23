@@ -9,8 +9,7 @@ import {
 } from "../helpers/googleEarlierSignIn";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 
-// Existing recovery contract: a move interrupted after its reference is saved
-// resumes when the app starts with its disposable Secrets available.
+// A verified reservation resumes its interrupted transfer when Secrets is available.
 test("Google startup finishes a verified interrupted earlier-key move", async () => {
   test.setTimeout(120_000);
   const first = await launchSecrets();
