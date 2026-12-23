@@ -240,6 +240,18 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
    * Google, with the client they were made with.
    */
   const forgetting = new Map<string, RenewingClient>();
+  const retiring = new Map<string, number>();
+  const retire = (refs: (string | undefined)[]) => {
+    const unique = [...new Set(refs.filter((ref): ref is string => !!ref))];
+    for (const ref of unique) retiring.set(ref, (retiring.get(ref) ?? 0) + 1);
+    return () => {
+      for (const ref of unique) {
+        const remaining = (retiring.get(ref) ?? 1) - 1;
+        if (remaining) retiring.set(ref, remaining);
+        else retiring.delete(ref);
+      }
+    };
+  };
   /** Code exchanges of sign-ins in progress with the person's own client, by a one-use id. */
   const exchanges = new Map<string, { own: GoogleClientRecord; form: Record<string, string> }>();
   /** Until when Google asked each service to wait, on the app's clock. */
@@ -384,7 +396,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         const value = moved.lastingKey();
         if (value) {
           if (!options.keys.shown()) throw new Error(NO_SECRETS);
-          const ref = record.key ?? (await options.keys.reference(KEY_LABEL));
+          const ref = record.key ?? (await options.keys.reference(KEY_LABEL, [...retiring.keys()]));
           if (!ref) throw new Error(SECRETS_LOCKED);
           if (JSON.stringify(store.read()) !== JSON.stringify(record))
             throw new Error(SIGN_IN_AGAIN);
@@ -891,8 +903,14 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       JSON.stringify(current) === JSON.stringify(movingFresh.record)
         ? movingFresh.key
         : undefined;
-    store.remove();
-    if (withClient) clients.remove();
+    const releaseRetired = retire([record?.key, own?.secret]);
+    try {
+      store.remove();
+      if (withClient) clients.remove();
+    } catch (error) {
+      releaseRetired();
+      throw error;
+    }
     access = undefined;
     waits.clear();
     void letGo();
@@ -926,7 +944,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       } catch {
         // Its folder could not be removed; nothing reads it again.
       }
-    })();
+    })().finally(releaseRetired);
   };
 
   /** The code exchange for the person's own client, run inside Secrets so its secret is added there. */
@@ -994,19 +1012,27 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     // A legacy reference cannot establish ownership, even for the same client ID.
     const ref = await options.keys.keepHidden({
       consumer: GOOGLE_BROKER,
-      exclude: [earlier?.secret, store.read()?.key].filter((ref): ref is string => !!ref),
+      exclude: [
+        ...retiring.keys(),
+        ...[earlier?.secret, store.read()?.key].filter((ref): ref is string => !!ref),
+      ],
       label: CLIENT_LABEL,
       value: secret,
     });
     if (!ref) throw new Error(SECRETS_LOCKED);
+    const releaseRetired = retire([earlier?.secret]);
     try {
-      clients.write({ id, secret: ref });
-    } catch (error) {
-      await options.keys.forgetHidden(ref, GOOGLE_BROKER);
-      throw error;
+      try {
+        clients.write({ id, secret: ref });
+      } catch (error) {
+        await options.keys.forgetHidden(ref, GOOGLE_BROKER);
+        throw error;
+      }
+      if (earlier && earlier.secret !== ref)
+        await options.keys.forgetHidden(earlier.secret, GOOGLE_BROKER);
+    } finally {
+      releaseRetired();
     }
-    if (earlier && earlier.secret !== ref)
-      await options.keys.forgetHidden(earlier.secret, GOOGLE_BROKER);
     // A sign-in made with the client just replaced can no longer renew: say so
     // now, as its next renewal would, so the row offers Sign in again.
     const signedIn = store.read();
@@ -1100,7 +1126,10 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       // A new sign-in keeps its key under a fresh reference, so the captain is asked again.
       const key = await options.keys.keepHidden({
         consumer: GOOGLE_BROKER,
-        exclude: [earlier?.key, own?.secret].filter((ref): ref is string => !!ref),
+        exclude: [
+          ...retiring.keys(),
+          ...[earlier?.key, own?.secret].filter((ref): ref is string => !!ref),
+        ],
         label: KEY_LABEL,
         value: Buffer.from(issued.refreshToken, "utf8"),
       });
@@ -1161,25 +1190,30 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       await letGo();
       if (!settle()) return ended();
       access = { token: issued.accessToken, expiresAt: issued.expiresAt };
-      store.write({
-        account,
-        scopes: issued.scopes,
-        expiresAt: issued.expiresAt,
-        health: "ok",
-        signedInAt: options.now(),
-        key,
-        ...(own ? { client: own.id } : {}),
-        ...endOf(own, issued.endsAt),
-      });
-      // Google took the client again, so an earlier refusal no longer stands.
-      const current = clients.read();
-      if (own && current?.id === own.id && current.refused) {
-        const { refused: _cleared, ...kept } = current;
-        clients.write(kept);
+      const releaseRetired = retire([earlier?.key]);
+      try {
+        store.write({
+          account,
+          scopes: issued.scopes,
+          expiresAt: issued.expiresAt,
+          health: "ok",
+          signedInAt: options.now(),
+          key,
+          ...(own ? { client: own.id } : {}),
+          ...endOf(own, issued.endsAt),
+        });
+        // Google took the client again, so an earlier refusal no longer stands.
+        const current = clients.read();
+        if (own && current?.id === own.id && current.refused) {
+          const { refused: _cleared, ...kept } = current;
+          clients.write(kept);
+        }
+        // Retire the replaced sign-in's owned key; a later move must not overwrite this sign-in.
+        if (earlier?.key && earlier.key !== key)
+          await options.keys.forgetHidden(earlier.key, GOOGLE_BROKER);
+      } finally {
+        releaseRetired();
       }
-      // Retire the replaced sign-in's owned key; a later move must not overwrite this sign-in.
-      if (earlier?.key && earlier.key !== key)
-        await options.keys.forgetHidden(earlier.key, GOOGLE_BROKER);
       try {
         moved.remove();
       } catch {

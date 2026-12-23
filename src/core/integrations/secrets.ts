@@ -18,7 +18,7 @@ export interface IntegrationKeys {
   /** Whether this run keeps Secrets at all; it never opens the storage to answer. */
   shown(): boolean;
   /** A fresh reference for a key about to be kept, so a move can record it first. */
-  reference(label: string): Promise<string | undefined>;
+  reference(label: string, exclude?: readonly string[]): Promise<string | undefined>;
   /**
    * Keep a key under its reference (a fresh one without), answering it;
    * undefined when Secrets cannot now. `forProgram` marks a key a program

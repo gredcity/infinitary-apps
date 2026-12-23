@@ -1631,8 +1631,8 @@ export class SecretsSettings {
     return this.appServices.keepHidden(input);
   }
 
-  reference(label: string): Promise<string | undefined> {
-    return this.appServices.reference(label);
+  reference(label: string, exclude?: readonly string[]): Promise<string | undefined> {
+    return this.appServices.reference(label, exclude);
   }
 
   programKeys(): Promise<string[] | undefined> {

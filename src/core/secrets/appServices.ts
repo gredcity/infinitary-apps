@@ -222,9 +222,9 @@ export class SecretAppServices {
    * A reference for a hidden entry before it is written, so a move can record
    * it first. No other fresh reference takes it until a keep writes it.
    */
-  async reference(label: string): Promise<string | undefined> {
+  async reference(label: string, exclude: readonly string[] = []): Promise<string | undefined> {
     const owner = await this.host.ready(true);
-    return owner ? this.freshReference(owner, label) : undefined;
+    return owner ? this.freshReference(owner, label, exclude) : undefined;
   }
 
   /**

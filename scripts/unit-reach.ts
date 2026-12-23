@@ -1178,6 +1178,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/core.lineWait.test.ts",
       "src/main/core.privateResourceCadence.test.ts",
       "src/main/core.homeResourceWindow.test.ts",
+      "src/core/core.tailnetCleanupStartup.test.ts",
       "src/core/core.projectAccountChoices.integration.test.ts",
       "src/core/core.projects.test.ts",
       "src/core/core.settings.doors.test.ts",

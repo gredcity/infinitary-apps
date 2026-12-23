@@ -13,7 +13,7 @@ import {
 import { STAND_IN_ACCOUNT } from "../../../../../tests/helpers/googleStandIn";
 import { type GoogleWorldOptions, googleWorld } from "../../../../../tests/helpers/googleWorld";
 import { allowIntegrationReads } from "../../../../../tests/helpers/integrationApprovals";
-import { GOOGLE_SCOPES } from "../..";
+import { GOOGLE_SCOPES, googleIntegration } from "../..";
 import { MovedGoogleKeys } from "./movedKeys";
 import { GoogleSignInStore } from "./store";
 
@@ -24,6 +24,60 @@ afterEach(async () => {
 const fixture = (...args: GoogleWorldOptions) => googleWorld(cleanup, ...args);
 
 describe("Google earlier-key recovery", () => {
+  it("keeps a replacement key when an earlier removal finishes later", async () => {
+    const world = await fixture(undefined, false, async (dir, google) => {
+      google.knobs.account = "earlier@example.com";
+      earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));
+      earlierRecord(dir, "google-sign-in");
+    });
+    const { google, integrations, keys, dir } = world;
+    let release!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reached!: () => void;
+    const cleanupStarted = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    let finished!: () => void;
+    const cleanupFinished = new Promise<void>((resolve) => {
+      finished = resolve;
+    });
+    const originalUse = keys.keys.use.bind(keys.keys);
+    const use = vi.spyOn(keys.keys, "use").mockImplementation(async (input) => {
+      if (input.reason === "Infinitary tells Google to forget the Google sign-in you removed.") {
+        reached();
+        await waiting;
+      }
+      return originalUse(input);
+    });
+    cleanup.push(() => {
+      release();
+      use.mockRestore();
+    });
+    await integrations.remove("google");
+    await cleanupStarted;
+    google.knobs.account = "replacement@example.com";
+    await integrations.signIn("google", NOTICE_ACCEPTED);
+    const replacement = new GoogleSignInStore(dir).read();
+    const originalRemove = MovedGoogleKeys.prototype.remove;
+    const removed = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(function () {
+      originalRemove.call(this);
+      finished();
+    });
+    cleanup.push(() => removed.mockRestore());
+    release();
+    await cleanupFinished;
+    expect(google.revoked).toEqual([]);
+    expect(renewals(google)).toHaveLength(0);
+    expect(new GoogleSignInStore(dir).read()?.key).toBe(replacement?.key);
+    expect(await keys.entries()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ref: replacement?.key, consumer: "google-sign-in" }),
+      ]),
+    );
+  });
+
   it.each(["cancel", "complete", "remove"] as const)(
     "does not reuse a missing earlier reference while replacement is pending: %s",
     async (finish) => {
@@ -63,14 +117,39 @@ describe("Google earlier-key recovery", () => {
       const pending = await saved;
       expect(pending).not.toBe("google-sign-in");
       expect(new GoogleSignInStore(dir).read()?.key).toBe("google-sign-in");
+      const restarted = googleIntegration({
+        root: dir,
+        keys: keys.restart(),
+        client: world.setup.client,
+        endpoints: world.setup.endpoints,
+        open: async () => {},
+        now: () => world.clock.now,
+        changed: () => {},
+      });
+      await restarted.moveKeys();
       await binding.moveKeys();
       allowIntegrationReads(integrations);
       const refused = await search(integrations);
       expect(refused.refused).toBe("refused");
       expect(renewals(google)).toHaveLength(0);
       if (finish === "remove") {
+        let finished!: () => void;
+        const completed = new Promise<void>((resolve) => {
+          finished = resolve;
+        });
+        const originalRemove = MovedGoogleKeys.prototype.remove;
+        const removed = vi
+          .spyOn(MovedGoogleKeys.prototype, "remove")
+          .mockImplementation(function () {
+            originalRemove.call(this);
+            finished();
+          });
+        cleanup.push(() => removed.mockRestore());
         await integrations.remove("google");
+        await completed;
         expect(google.revoked).toEqual([]);
+        expect(renewals(google)).toHaveLength(0);
+        expect((await keys.entries()).some((entry) => entry.ref === pending)).toBe(true);
         integrations.cancelSignIn();
       } else if (finish === "cancel") integrations.cancelSignIn();
       release();
