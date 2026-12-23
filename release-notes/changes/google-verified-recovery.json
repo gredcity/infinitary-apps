@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "google-verified-recovery",
+      "kind": "fix",
+      "title": "Google asks you to sign in when a saved key is uncertain",
+      "body": "If a saved Google key is missing and an earlier sign-in cannot be verified as the same transfer, sign in again. Verified interrupted transfers still resume automatically.",
+      "area": "settings",
+      "noPicture": "The change uses the existing sign-in guidance and adds no new screen.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

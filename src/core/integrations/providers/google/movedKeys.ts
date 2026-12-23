@@ -1,4 +1,4 @@
-import { readFileSync, rmdirSync, rmSync } from "node:fs";
+import { readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -34,6 +34,28 @@ export class MovedGoogleKeys {
       return typeof value === "string" && value.length > 0 ? value : undefined;
     } catch {
       return undefined;
+    }
+  }
+
+  /** Keep the reservation beside the earlier key so a restart can distinguish it from a lost replacement. */
+  reserve(record: { account: string; signedInAt: number; client?: string; key: string }): void {
+    const file = join(this.folder, "reservation.json");
+    const temp = `${file}.${process.pid}.tmp`;
+    writeFileSync(temp, JSON.stringify(record), { mode: 0o600 });
+    renameSync(temp, file);
+  }
+
+  reserved(record: { account: string; signedInAt: number; client?: string; key: string }): boolean {
+    try {
+      const saved = JSON.parse(readFileSync(join(this.folder, "reservation.json"), "utf8"));
+      return (
+        saved.account === record.account &&
+        saved.signedInAt === record.signedInAt &&
+        saved.client === record.client &&
+        saved.key === record.key
+      );
+    } catch {
+      return false;
     }
   }
 

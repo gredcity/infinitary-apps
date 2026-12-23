@@ -462,7 +462,7 @@ A failed or replaced sign-in keeps the client; removing the row forgets its owne
 The broker declares the app's own sign-in, so every renewal, and the one that makes a key to revoke with at sign-out, runs without asking: signing in to Google in the app is the consent (INF-4096; the captain: "when the user sign-in to google in infinitary, that sign-in is already the consent").
 Who it is signed in as, what Google granted, when the access runs out, its health and its key's reference are `userData/integrations/google.json`, 0600 (`GoogleSignInStore`).
 An earlier version kept both keys in `userData/integrations/secrets/google/secrets.json`; at start, and again at the next use while Secrets is locked, the lasting key moves into Secrets and the file is removed (`MovedGoogleKeys`).
-The reference is written first, and an interrupted move writes the earlier key only if that reserved reference is still empty.
+The move records its reservation before writing the reference, and an interrupted move writes the earlier key only if that verified reservation still matches and the reference is empty. An unverified missing reference requires a fresh sign-in rather than recovering an earlier account’s key.
 An occupied owned entry is left unchanged, so a later sign-in cannot be replaced by an earlier file after an interrupted cleanup.
 If the sign-in changes while a reference is reserved or a key is stored, the earlier move stops without changing the newer sign-in or removing its remaining file.
 An ownerless entry is not overwritten or removed; the row asks for a sign-in again and the earlier file stays until recovery.

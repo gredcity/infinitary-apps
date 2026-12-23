@@ -2,12 +2,16 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { GoogleSignInStore } from "../../src/core/integrations/providers/google/store";
-import { earlierKeys, earlierRecord } from "../helpers/googleEarlierSignIn";
+import {
+  earlierKeys,
+  earlierRecord,
+  verifiedEarlierReservation,
+} from "../helpers/googleEarlierSignIn";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 
 // Existing recovery contract: a move interrupted after its reference is saved
 // resumes when the app starts with its disposable Secrets available.
-test("Google startup finishes an interrupted earlier-key move", async () => {
+test("Google startup finishes a verified interrupted earlier-key move", async () => {
   test.setTimeout(120_000);
   const first = await launchSecrets();
   let firstClosed = false;
@@ -29,6 +33,7 @@ test("Google startup finishes an interrupted earlier-key move", async () => {
     const dir = join(first.userDataDir, "integrations");
     earlierKeys(dir, { access: "synthetic-earlier-access", refresh: "synthetic-earlier-refresh" });
     earlierRecord(dir, initial.ref);
+    verifiedEarlierReservation(dir);
     const next = await launchSecrets({
       userDataDir: first.userDataDir,
       homeDir: first.homeDir,

@@ -389,17 +389,46 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
           if (JSON.stringify(store.read()) !== JSON.stringify(record))
             throw new Error(SIGN_IN_AGAIN);
           if (!record.key) {
+            moved.reserve({
+              account: record.account,
+              signedInAt: record.signedInAt,
+              client: record.client,
+              key: ref,
+            });
             record = { ...record, key: ref };
             store.write(record);
             movingFresh = { record, key: value };
+          } else if (
+            !moved.reserved({
+              account: record.account,
+              signedInAt: record.signedInAt,
+              client: record.client,
+              key: ref,
+            })
+          ) {
+            const ownership = await options.keys.signInStatus?.([ref], GOOGLE_BROKER);
+            if (JSON.stringify(store.read()) !== JSON.stringify(record))
+              throw new Error(SIGN_IN_AGAIN);
+            if (ownership === "needs-setup") {
+              setHealth("needs_reauth");
+              throw new Error(m.integrationsGoogleSavedSignInUnverified());
+            }
+            if (ownership !== "owned") throw new Error(SECRETS_LOCKED);
           }
-          const kept = await options.keys.keepHidden({
-            consumer: GOOGLE_BROKER,
-            ref,
-            ifAbsent: true,
-            label: KEY_LABEL,
-            value: Buffer.from(value, "utf8"),
-          });
+          const kept = moved.reserved({
+            account: record.account,
+            signedInAt: record.signedInAt,
+            client: record.client,
+            key: ref,
+          })
+            ? await options.keys.keepHidden({
+                consumer: GOOGLE_BROKER,
+                ref,
+                ifAbsent: true,
+                label: KEY_LABEL,
+                value: Buffer.from(value, "utf8"),
+              })
+            : undefined;
           if (JSON.stringify(store.read()) !== JSON.stringify(record))
             throw new Error(SIGN_IN_AGAIN);
           if (kept !== ref) {
@@ -407,6 +436,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
             const current = store.read();
             const sameSignIn =
               current?.key === ref &&
+              current.account === record.account &&
               current.signedInAt === record.signedInAt &&
               current.client === record.client;
             if (!sameSignIn) throw new Error(SIGN_IN_AGAIN);

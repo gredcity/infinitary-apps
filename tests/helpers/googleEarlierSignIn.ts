@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOOGLE_SCOPES, type IntegrationsService } from "../../src/core/integrations";
+import { MovedGoogleKeys } from "../../src/core/integrations/providers/google/movedKeys";
 import { GoogleSignInStore } from "../../src/core/integrations/providers/google/store";
 import { type GoogleStandIn, STAND_IN_ACCOUNT } from "./googleStandIn";
 
@@ -22,6 +23,17 @@ export function earlierRecord(dir: string, key?: string) {
     health: "ok",
     signedInAt: Date.UTC(2026, 9, 1),
     ...(key ? { key } : {}),
+  });
+}
+
+export function verifiedEarlierReservation(dir: string) {
+  const record = new GoogleSignInStore(dir).read();
+  if (!record?.key) throw new Error("Missing earlier reservation");
+  new MovedGoogleKeys(dir).reserve({
+    account: record.account,
+    signedInAt: record.signedInAt,
+    client: record.client,
+    key: record.key,
   });
 }
 
