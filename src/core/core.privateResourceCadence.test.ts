@@ -1,4 +1,5 @@
 import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import {
   PRIVATE_RESOURCE_IDENTITY_ORDER,
@@ -7,8 +8,11 @@ import {
 } from "@shared/resources";
 import { expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
+import { connectClient } from "../../tests/helpers/connectionClient";
+import { home } from "../../tests/helpers/connectionHome";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startCore } from "./index";
+import { dialLocalDoor } from "./connection/localDoor";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { ResourceSampler } from "./placed/resourceSampler";
 
@@ -88,6 +92,66 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     expect(core.services.privateResourceReports.view()).toMatchObject([
       { priorities, sameAsHome: true },
     ]);
+    const direct = await core.dispatch("inf:devices:private-resources", []);
+    expect(direct[0]?.details).toBeDefined();
+    const door = join(root, "resource-door");
+    const at = await home({
+      localDoor: door,
+      dispatch: core.dispatch,
+      events: core.events,
+      privateResourceSnapshot: () => core.services.privateResourceReports.view(),
+    });
+    await at.connection.settled();
+    const baseChanges = ["private-resource-report-ages", "private-resource-authority-revision"];
+    const local = await connectClient({} as never, {
+      as: "view",
+      open: () => dialLocalDoor(door),
+      changes: baseChanges,
+    });
+    const localDetails = await connectClient({} as never, {
+      as: "view",
+      open: () => dialLocalDoor(door),
+      changes: [...baseChanges, "resource-coverage-details"],
+    });
+    const paired = await connectClient(await at.join(), { changes: baseChanges });
+    const pairedDetails = await connectClient(await at.join(), {
+      changes: [...baseChanges, "resource-coverage-details"],
+    });
+    try {
+      expect((await local.invoke("inf:devices:private-resources", []))[0]?.details).toBeUndefined();
+      expect(
+        (await localDetails.invoke("inf:devices:private-resources", []))[0]?.details,
+      ).toBeDefined();
+      expect(
+        (await paired.invoke("inf:devices:private-resources", []))[0]?.details,
+      ).toBeUndefined();
+      expect(
+        (await pairedDetails.invoke("inf:devices:private-resources", []))[0]?.details,
+      ).toBeDefined();
+      core.events.emit(
+        "inf:devices:private-resources",
+        core.services.privateResourceReports.view(),
+      );
+      for (const client of [local, localDetails, paired, pairedDetails]) {
+        await waitFor(
+          () => client.lives.some((live) => live.channel === "inf:devices:private-resources"),
+          5_000,
+        );
+        const live = client.lives.find(
+          (entry) => entry.channel === "inf:devices:private-resources",
+        );
+        expect(live?.payload).toMatchObject([{ deviceId: "work" }]);
+        expect((live?.payload as { details?: unknown }[])[0]?.details).toBeUndefined();
+      }
+    } finally {
+      await Promise.all([
+        local.close(),
+        localDetails.close(),
+        paired.close(),
+        pairedDetails.close(),
+      ]);
+      await at.connection.close();
+    }
     await core.dispatch("inf:devices:home-resource-permission:set", [false]);
     expect(core.services.privateResourceReports.view()[0]?.sameAsHome).toBeUndefined();
     expect((await core.dispatch("inf:devices:home-resource", [])).reading.status).toBe("unknown");
