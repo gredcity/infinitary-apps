@@ -40,6 +40,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         inReach(StandInComputer())
         compose.onNodeWithTag("settings-button").performClick()
         compose.onNodeWithTag("settings-devices").performClick()
+        compose.onNodeWithTag("resource-row-home").assertIsDisplayed()
         compose.onNodeWithText("Resources").assertIsDisplayed()
         compose.onNodeWithText("This phone").assertDoesNotExist()
         picture("devices-without-secrets")

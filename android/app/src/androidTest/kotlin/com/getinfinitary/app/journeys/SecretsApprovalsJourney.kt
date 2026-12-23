@@ -111,7 +111,10 @@ class SecretsApprovalsJourney : SecretsJourney() {
         // card with the code this phone shows.
         openDevices()
         requireVisible(By.text("Resources"), "resource summary")
-        requireVisible(By.text("Reading unavailable"), "unavailable resource reading")
+        requireVisible(
+            By.res("resource-row-home").hasDescendant(By.text("Resource reporting permission is off for this computer.")),
+            "the home computer's disabled resource reporting", 20_000,
+        )
         val setUp = requireVisible(By.res("approval-switch"), "Approves secret uses")
         assertFalse("The switch starts off", setUp.isChecked)
         picture("secrets-settings")
