@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PrivateResourceReports } from "../computers/privateResourceReports";
@@ -16,6 +16,7 @@ vi.mock("../devices/computerName", async (original) => ({
   computerName: vi.fn(async () => "Synthetic work computer"),
 }));
 
+beforeEach(() => vi.mocked(computerName).mockClear());
 afterEach(stopHomeLinks);
 
 it("SCR-50 carries a work grant and private orders through the running helper", async () => {
@@ -55,7 +56,6 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
       interfaces: () => ({}),
       privateNetwork: () => false,
       system: { system: "linux", chip: "x64" },
-      resourceMemory: async () => null,
       homeFirewall: async () => null,
       say: () => {},
       retryMs: [20],
@@ -89,11 +89,20 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
     expect(reports.view()[0]?.priorities).toBeUndefined();
     expect(reports.view()[0]?.sameAsHome).toBeUndefined();
   } finally {
-    if (helper?.ok) await helper.run.stop();
-    reports?.dispose();
-    detach?.();
-    if (previous === undefined) delete process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE;
-    else process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = previous;
+    try {
+      if (helper?.ok) await helper.run.stop();
+    } finally {
+      try {
+        reports?.dispose();
+      } finally {
+        try {
+          detach?.();
+        } finally {
+          if (previous === undefined) delete process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE;
+          else process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = previous;
+        }
+      }
+    }
   }
 });
 
@@ -110,7 +119,6 @@ it("SCR-50 reports off after a higher-number welcome even when its home generati
     interfaces: () => ({}),
     privateNetwork: () => false,
     system: { system: "linux", chip: "x64" },
-    resourceMemory: async () => null,
     homeFirewall: async () => null,
     say: () => {},
     retryMs: [20],
