@@ -826,6 +826,38 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
       otherVersion: { than: "newer", takesWork: false, updateBy: "command" },
     },
     { ...STUDIO, id: "stopped", name: "Stopped Mac", inReach: false, ssh: { state: "stopped" } },
+    {
+      ...STUDIO,
+      id: "first-connect",
+      name: "First connect",
+      inReach: false,
+      seenAt: undefined,
+      ssh: { state: "connecting" },
+    },
+    {
+      ...STUDIO,
+      id: "first-retry",
+      name: "First retry",
+      inReach: false,
+      seenAt: undefined,
+      ssh: { state: "reconnecting" },
+    },
+    {
+      ...STUDIO,
+      id: "starting",
+      name: "Starting work",
+      inReach: false,
+      controlling: true,
+      workSetup: { state: "starting" },
+    },
+    {
+      ...STUDIO,
+      id: "blocked",
+      name: "Blocked work",
+      inReach: false,
+      controlling: true,
+      workSetup: { state: "blocked", reason: "background-off" },
+    },
   ];
   bridge.push("inf:devices", transitional);
   await expect
@@ -841,4 +873,14 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
   expect(resources?.textContent).toContain("Restarting Mac · Reading unavailable · Restarting");
   expect(resources?.textContent).toContain("Newer Mac · Reading unavailable · Newer version");
   expect(resources?.textContent).toContain("Stopped Mac · Reading unavailable · Out of reach");
+  expect(resources?.textContent).toContain(
+    "First connect · Reading unavailable · Connecting via SSH",
+  );
+  expect(resources?.textContent).toContain(
+    "First retry · Reading unavailable · Connecting via SSH",
+  );
+  expect(resources?.textContent).toContain("Starting work · Reading unavailable · setting up");
+  expect(resources?.textContent).toContain(
+    "Blocked work · Reading unavailable · Window connected · work not ready",
+  );
 });

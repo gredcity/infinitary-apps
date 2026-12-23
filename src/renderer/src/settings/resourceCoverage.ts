@@ -1,4 +1,4 @@
-import type { DeviceView } from "@shared/devices";
+import { type DeviceView, reachFrom } from "@shared/devices";
 import type { HomeResource, PrivateResourceReportsView } from "@shared/resources";
 
 export type ResourceDevice = {
@@ -9,7 +9,14 @@ export type ResourceDevice = {
   restricted?: boolean;
   disconnected?: boolean;
   older?: boolean;
-  transition?: "connecting" | "reconnecting" | "updating" | "restarting" | "newer";
+  transition?:
+    | "connecting"
+    | "reconnecting"
+    | "updating"
+    | "restarting"
+    | "newer"
+    | "setting-up"
+    | "work-not-ready";
 };
 
 type Gap =
@@ -22,6 +29,8 @@ type Gap =
   | "updating"
   | "restarting"
   | "newer"
+  | "setting-up"
+  | "work-not-ready"
   | "off"
   | "stale"
   | "failed"
@@ -37,8 +46,11 @@ export function resourceTransition(
   if (device.restarting) return "restarting";
   if (updating) return "updating";
   if (device.otherVersion?.than === "newer") return "newer";
-  if (device.ssh?.state === "connecting") return "connecting";
-  if (device.ssh?.state === "reconnecting") return "reconnecting";
+  if (device.workSetup?.state === "starting") return "setting-up";
+  if (device.controlling) return "work-not-ready";
+  const reach = reachFrom(device);
+  if (reach === "connecting" || reach === "reconnecting")
+    return reach === "reconnecting" && device.seenAt !== undefined ? "reconnecting" : "connecting";
   return undefined;
 }
 

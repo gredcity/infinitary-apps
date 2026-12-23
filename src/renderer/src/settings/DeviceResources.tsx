@@ -55,6 +55,8 @@ const gaps = {
   newer: m.resourceDashboardNewer,
   connecting: m.settingsDevicesMapConnectingSsh,
   reconnecting: m.settingsDevicesMapReconnectingSsh,
+  "setting-up": m.settingsDevicesSettingUp,
+  "work-not-ready": m.settingsDevicesMapWorkNotReady,
   updating: m.settingsDevicesMapUpdating,
   restarting: m.settingsDevicesMapRestarting,
   missed: m.resourceDashboardMissing,
