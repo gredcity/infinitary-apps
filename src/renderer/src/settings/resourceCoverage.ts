@@ -46,6 +46,7 @@ export function resourceTransition(
   if (device.restarting) return "restarting";
   if (updating) return "updating";
   if (device.otherVersion?.than === "newer") return "newer";
+  if (device.otherVersion?.than === "older") return undefined;
   if (device.workSetup?.state === "starting") return "setting-up";
   if (device.controlling) return "work-not-ready";
   const reach = reachFrom(device);

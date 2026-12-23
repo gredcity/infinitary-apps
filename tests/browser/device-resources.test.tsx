@@ -761,6 +761,15 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
     {
       ...MINI,
       inReach: false,
+      controlling: false,
+      otherVersion: { than: "older", takesWork: false, updateBy: "remote-login" },
+    },
+    {
+      ...MINI,
+      id: "older-window",
+      name: "Older window",
+      inReach: false,
+      controlling: true,
       otherVersion: { than: "older", takesWork: false, updateBy: "remote-login" },
     },
     { ...AIR, abilities: { control: { on: true }, work: { on: false, fixed: "joined-before" } } },
@@ -786,10 +795,11 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
     .toContain("MacBook Air · Reading unavailable · Resource reporting is not available");
   expect(resources?.textContent).toContain("Mac Studio · Reading unavailable · Out of reach");
   expect(resources?.textContent).toContain("Mac mini · Reading unavailable · Older version");
+  expect(resources?.textContent).toContain("Older window · Reading unavailable · Older version");
   expect(resources?.textContent).toContain(
     "Phone · Reading unavailable · Resource reporting is not available",
   );
-  expect(resources?.textContent).toContain("Home and paired devices: 5 · Reporting: 0 · Gaps: 5");
+  expect(resources?.textContent).toContain("Home and paired devices: 6 · Reporting: 0 · Gaps: 6");
   expect(resources?.textContent).toContain(
     "Network coverage and combined capacity are incomplete.",
   );
