@@ -32,6 +32,7 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     "INFINITARY_RESOURCE_IDENTITY_FIXTURE",
     "INFINITARY_QUOTA_FIXTURE_DIR",
     "INFINITARY_CONNECTION_LOOPBACK_PORT",
+    "NoDefaultCurrentDirectoryInExePath",
   ] as const;
   const previous = new Map(envNames.map((name) => [name, process.env[name]]));
   let heldCore: Awaited<ReturnType<typeof startCore>> | undefined;
@@ -179,34 +180,36 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     await core.dispatch("inf:devices:home-resource-permission:set", [false]);
     expect(core.services.privateResourceReports.view()[0]?.sameAsHome).toBeUndefined();
     expect((await core.dispatch("inf:devices:home-resource", [])).reading.status).toBe("unknown");
+    expect(core.services.privateResourceReports.get("work").status).toBe("sampled");
     core.services.privateResourceReports.heard("work", false, "permission-2");
     expect(core.services.privateResourceReports.get("work")).toEqual({ status: "unavailable" });
   } catch (error) {
     failures.push(error);
   } finally {
-    const closed = await Promise.allSettled(clients.map((client) => client.close()));
-    if (heldConnection) closed.push(...(await Promise.allSettled([heldConnection.close()])));
-    if (heldCore) {
-      closed.push(...(await Promise.allSettled([heldCore.dispose()])));
-      closed.push(
-        ...(await Promise.allSettled([
-          heldCore.services.workspace.poolSettled(),
-          heldCore.services.workspace.deletionsSettled(),
-        ])),
-      );
-    }
-    closed.push(...(await Promise.allSettled([catalogRefreshesSettled()])));
+    const stop = async (close: () => unknown) => {
+      try {
+        await close();
+      } catch (error) {
+        failures.push(error);
+      }
+    };
     try {
-      rmSync(root, { recursive: true, force: true });
+      await Promise.all(clients.map((client) => stop(() => client.close())));
+      if (heldConnection) await stop(() => heldConnection?.close());
+      if (heldCore) {
+        await stop(() => heldCore?.dispose());
+        await stop(() => heldCore?.services.workspace.poolSettled());
+        await stop(() => heldCore?.services.workspace.deletionsSettled());
+      }
+      await stop(() => catalogRefreshesSettled());
+      await stop(() => rmSync(root, { recursive: true, force: true }));
     } finally {
       for (const [name, value] of previous) {
         if (value === undefined) delete process.env[name];
         else process.env[name] = value;
       }
-      delete process.env.NoDefaultCurrentDirectoryInExePath;
       vi.restoreAllMocks();
     }
-    for (const result of closed) if (result.status === "rejected") failures.push(result.reason);
   }
   if (failures.length)
     throw new AggregateError(failures, "Resource summary test or cleanup failed");
