@@ -412,6 +412,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/core.connection.phonePush.test.ts` | the whole core and its connection on loopback, a stand-in relay and a stand-in usage endpoint | 60 to 120 s on its boots |
 | `src/main/homeConnection.remoteAccess.test.ts` | the whole core and home connection on loopback, with disposable Tailscale, DNS-SD, SSH route and relay boundaries | 60 s including boot |
 | `src/main/core.privateResourceCadence.test.ts` | the whole core, resource sampling and home connection on loopback, at the run's own priority | 10 s including boot |
+| `src/main/core.homeResourceWindow.test.ts` | the whole core, shown-window IPC and home connection on loopback, at the run's own priority | 10 s including boot |
 | `src/core/dispatcher.media.test.ts` | the whole core and a recording read through dispatch | 20 s (Mac slowest 3.594 s) |
 | `src/core/dispatcher.panelReads.test.ts` | the whole core on a Claude allowance fixture, the feed and a task's record read through dispatch | 60 s, including boot (Mac 6.5 s under load) |
 | `src/core/dispatcher.placement.test.ts` | the whole core, real git and a project placement change | 30 s (Mac slowest 3.683 s) |
