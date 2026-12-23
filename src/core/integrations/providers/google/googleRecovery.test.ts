@@ -254,15 +254,23 @@ describe("Google earlier-key recovery", () => {
       const moving = binding.moveKeys();
       await keeping;
       const store = new GoogleSignInStore(dir);
+      let replacementReference: string | undefined;
       if (change === "remove") {
         await integrations.remove("google");
         await cleaned;
       } else {
         const record = store.read();
         if (!record) throw new Error("Missing earlier sign-in record");
+        replacementReference = await original.call(keys.keys, {
+          consumer: "google-sign-in",
+          label: "Google sign-in",
+          value: Buffer.from(other.refresh),
+        });
+        if (!replacementReference) throw new Error("Missing replacement sign-in entry");
         store.write({
           ...record,
           account: "lena.ortiz@gmail.com",
+          key: replacementReference,
           signedInAt: record.signedInAt + 1,
         });
       }
@@ -278,8 +286,13 @@ describe("Google earlier-key recovery", () => {
         expect(google.issued()).not.toContain(earlier.refresh);
         expect(google.issued()).toContain(other.refresh);
       }
-      if (change === "replace")
+      if (change === "replace") {
+        expect((await keys.entries()).map((entry) => entry.ref)).toContain(replacementReference);
         expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+        allowIntegrationReads(integrations);
+        expect((await search(integrations)).refused).toBeUndefined();
+        expect(renewals(google).at(-1)?.refresh_token).toBe(other.refresh);
+      }
     },
   );
 
