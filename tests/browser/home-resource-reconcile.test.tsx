@@ -45,6 +45,60 @@ test("SCR-50 expires a home reading when refresh stops", async () => {
   }
 });
 
+test.each([true, false])(
+  "SCR-50 retries a failed home permission read and honors %s",
+  async (allowed) => {
+    const home = macBookResourcesView.computers[0];
+    if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");
+    let finish!: (allowed: boolean) => void;
+    const heldPermission = new Promise<boolean>((resolve) => {
+      finish = resolve;
+    });
+    let permissions = 0;
+    let readings = 0;
+    const bridge = fakeBridge({
+      "inf:home-resource:permission": () => ({ available: true, enabled: true }),
+      "inf:devices:home-resource-permission": () =>
+        ++permissions === 1 ? Promise.reject(new Error("permission unavailable")) : heldPermission,
+      "inf:devices:home-resource": () => {
+        readings++;
+        return { reading: home.reading };
+      },
+      "inf:devices:private-resources": [],
+    });
+    const { tick, restore } = resourceClock();
+    Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const root = createRoot(mount);
+    try {
+      root.render(<DeviceResources computers={[{ id: "", name: "Home", selectable: false }]} />);
+      await expect.poll(() => mount.textContent).toContain("Report failed");
+      expect(readings).toBe(0);
+      tick();
+      await expect.poll(() => permissions).toBe(2);
+      tick();
+      expect(permissions).toBe(2);
+      expect(readings).toBe(0);
+      finish(allowed);
+      if (allowed) {
+        await expect.poll(() => mount.textContent).toContain("60% CPU");
+        expect(readings).toBe(1);
+      } else {
+        await expect
+          .poll(() => mount.textContent)
+          .toContain("Resource reporting permission is off");
+        tick();
+        expect(readings).toBe(0);
+      }
+    } finally {
+      restore();
+      root.unmount();
+      mount.remove();
+    }
+  },
+);
+
 test("SCR-50 refreshes private work reports while the resource view stays open", async () => {
   let requests = 0;
   const bridge = fakeBridge({

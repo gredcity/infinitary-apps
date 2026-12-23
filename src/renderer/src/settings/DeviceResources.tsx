@@ -92,6 +92,7 @@ export function DeviceResources({
     let pending = false;
     let requestedAgain = false;
     let permissionEpoch = 0;
+    let permissionFailed = false;
     let allowed = false;
     let expiry: ReturnType<typeof setTimeout> | undefined;
     let recheck: (() => void) | undefined;
@@ -148,6 +149,7 @@ export function DeviceResources({
     const readPermission = () => {
       if (!isCurrent()) return;
       const requested = ++permissionEpoch;
+      permissionFailed = false;
       void window.infinitary.homeResourcePermission
         .status()
         .then((value) => {
@@ -173,9 +175,11 @@ export function DeviceResources({
           if (isCurrent() && permissionEpoch === requested) {
             generation++;
             allowed = false;
+            permissionFailed = true;
             setHomeEnabled(undefined);
             setHomeAt(undefined);
             clearHomeResource();
+            setHomeResource({ reading: { status: "unknown", reason: "unavailable" } });
           }
         });
     };
@@ -200,11 +204,13 @@ export function DeviceResources({
       readPermission();
     });
     readPermission();
-    const offForeground = onResourceForeground(() => {
+    const refresh = () => {
       recheck?.();
-      read();
-    });
-    const timer = setInterval(read, RESOURCE_REFRESH_MS);
+      if (permissionFailed) readPermission();
+      else read();
+    };
+    const offForeground = onResourceForeground(refresh);
+    const timer = setInterval(refresh, RESOURCE_REFRESH_MS);
     return () => {
       current = false;
       generation++;
