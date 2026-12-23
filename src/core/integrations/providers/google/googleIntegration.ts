@@ -1009,19 +1009,19 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     if (!id.trim()) throw new Error("A Google client needs its client id.");
     if (!options.keys.shown()) throw new Error(NO_SECRETS);
     const earlier = clients.read();
-    // A legacy reference cannot establish ownership, even for the same client ID.
-    const ref = await options.keys.keepHidden({
-      consumer: GOOGLE_BROKER,
-      exclude: [
-        ...retiring.keys(),
-        ...[earlier?.secret, store.read()?.key].filter((ref): ref is string => !!ref),
-      ],
-      label: CLIENT_LABEL,
-      value: secret,
-    });
-    if (!ref) throw new Error(SECRETS_LOCKED);
     const releaseRetired = retire([earlier?.secret]);
     try {
+      // A legacy reference cannot establish ownership, even for the same client ID.
+      const ref = await options.keys.keepHidden({
+        consumer: GOOGLE_BROKER,
+        exclude: [
+          ...retiring.keys(),
+          ...[earlier?.secret, store.read()?.key].filter((ref): ref is string => !!ref),
+        ],
+        label: CLIENT_LABEL,
+        value: secret,
+      });
+      if (!ref) throw new Error(SECRETS_LOCKED);
       try {
         clients.write({ id, secret: ref });
       } catch (error) {
@@ -1123,75 +1123,75 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         ...(own ? { exchange: exchangeAs(own) } : {}),
       });
       const earlier = store.read();
-      // A new sign-in keeps its key under a fresh reference, so the captain is asked again.
-      const key = await options.keys.keepHidden({
-        consumer: GOOGLE_BROKER,
-        exclude: [
-          ...retiring.keys(),
-          ...[earlier?.key, own?.secret].filter((ref): ref is string => !!ref),
-        ],
-        label: KEY_LABEL,
-        value: Buffer.from(issued.refreshToken, "utf8"),
-      });
-      // A wait that ended (Cancel, another sign-in, the time limit) undoes only
-      // this attempt and keeps the sign-in it would have replaced. Google is told
-      // to forget the grant only when no earlier sign-in stands on it, since
-      // forgetting it can end the earlier one's key too.
-      const ended = async (): Promise<never> => {
-        if (!earlier) await revoke(issued.accessToken);
-        if (key) await options.keys.forgetHidden(key, GOOGLE_BROKER);
-        throw new Error(m.integrationsSignInCancelled());
-      };
-      // A failure is final only once it takes the wait: then nothing ends the
-      // wait while Google forgets the grant and the earlier sign-in goes, and
-      // the failure's words are what the person reads.
-      const forget = async (words: string): Promise<never> => {
-        if (!settle()) return ended();
-        await revoke(issued.accessToken);
-        if (key) await options.keys.forgetHidden(key, GOOGLE_BROKER);
-        // A failed sign-in leaves none, as a replaced key always did; nothing is renewed to revoke it.
-        await forgetSignIn(earlier, undefined, false);
-        options.changed();
-        throw new Error(words);
-      };
-      // A computer without Secrets, or with it locked, keeps no sign-in: Google forgets it too.
-      if (!key) return forget(options.keys.shown() ? SECRETS_LOCKED : NO_SECRETS);
-      if (!issued.scopes.includes(GMAIL_SCOPE))
-        return forget(
-          "Google did not grant the Gmail permission. Sign in again and press Select all on Google's page.",
-        );
-      // Drive may stay unticked: the sign-in keeps Gmail and Calendar (the captain's answer 2a on INF-6447).
-      if (!GOOGLE_REQUIRED_SCOPES.every((scope) => issued.scopes.includes(scope)))
-        return forget(
-          "Google did not grant every Gmail and Calendar permission. Sign in again and press Select all on Google's page.",
-        );
-      let profile: Answer | undefined;
-      try {
-        const response = await fetchImpl(`${gmailRoot}/profile`, {
-          redirect: "error",
-          headers: { accept: "application/json", authorization: `Bearer ${issued.accessToken}` },
-          signal: AbortSignal.any([signal, timeout()]),
-        });
-        profile = {
-          status: response.status,
-          body: (await response.json().catch(() => ({}))) as Record<string, unknown>,
-        };
-      } catch {
-        profile = undefined;
-      }
-      const account = profile?.status === 200 ? profile.body.emailAddress : undefined;
-      if (typeof account !== "string" || !account)
-        return forget(
-          `Signed in, but Gmail did not say whose account it is${
-            profile ? ` (${errorOf(profile.body).message ?? `status ${profile.status}`})` : ""
-          }. Try again.`,
-        );
-      waits.clear();
-      await letGo();
-      if (!settle()) return ended();
-      access = { token: issued.accessToken, expiresAt: issued.expiresAt };
       const releaseRetired = retire([earlier?.key]);
       try {
+        // A new sign-in keeps its key under a fresh reference, so the captain is asked again.
+        const key = await options.keys.keepHidden({
+          consumer: GOOGLE_BROKER,
+          exclude: [
+            ...retiring.keys(),
+            ...[earlier?.key, own?.secret].filter((ref): ref is string => !!ref),
+          ],
+          label: KEY_LABEL,
+          value: Buffer.from(issued.refreshToken, "utf8"),
+        });
+        // A wait that ended (Cancel, another sign-in, the time limit) undoes only
+        // this attempt and keeps the sign-in it would have replaced. Google is told
+        // to forget the grant only when no earlier sign-in stands on it, since
+        // forgetting it can end the earlier one's key too.
+        const ended = async (): Promise<never> => {
+          if (!earlier) await revoke(issued.accessToken);
+          if (key) await options.keys.forgetHidden(key, GOOGLE_BROKER);
+          throw new Error(m.integrationsSignInCancelled());
+        };
+        // A failure is final only once it takes the wait: then nothing ends the
+        // wait while Google forgets the grant and the earlier sign-in goes, and
+        // the failure's words are what the person reads.
+        const forget = async (words: string): Promise<never> => {
+          if (!settle()) return await ended();
+          await revoke(issued.accessToken);
+          if (key) await options.keys.forgetHidden(key, GOOGLE_BROKER);
+          // A failed sign-in leaves none, as a replaced key always did; nothing is renewed to revoke it.
+          await forgetSignIn(earlier, undefined, false);
+          options.changed();
+          throw new Error(words);
+        };
+        // A computer without Secrets, or with it locked, keeps no sign-in: Google forgets it too.
+        if (!key) return await forget(options.keys.shown() ? SECRETS_LOCKED : NO_SECRETS);
+        if (!issued.scopes.includes(GMAIL_SCOPE))
+          return await forget(
+            "Google did not grant the Gmail permission. Sign in again and press Select all on Google's page.",
+          );
+        // Drive may stay unticked: the sign-in keeps Gmail and Calendar (the captain's answer 2a on INF-6447).
+        if (!GOOGLE_REQUIRED_SCOPES.every((scope) => issued.scopes.includes(scope)))
+          return await forget(
+            "Google did not grant every Gmail and Calendar permission. Sign in again and press Select all on Google's page.",
+          );
+        let profile: Answer | undefined;
+        try {
+          const response = await fetchImpl(`${gmailRoot}/profile`, {
+            redirect: "error",
+            headers: { accept: "application/json", authorization: `Bearer ${issued.accessToken}` },
+            signal: AbortSignal.any([signal, timeout()]),
+          });
+          profile = {
+            status: response.status,
+            body: (await response.json().catch(() => ({}))) as Record<string, unknown>,
+          };
+        } catch {
+          profile = undefined;
+        }
+        const account = profile?.status === 200 ? profile.body.emailAddress : undefined;
+        if (typeof account !== "string" || !account)
+          return await forget(
+            `Signed in, but Gmail did not say whose account it is${
+              profile ? ` (${errorOf(profile.body).message ?? `status ${profile.status}`})` : ""
+            }. Try again.`,
+          );
+        waits.clear();
+        await letGo();
+        if (!settle()) return await ended();
+        access = { token: issued.accessToken, expiresAt: issued.expiresAt };
         store.write({
           account,
           scopes: issued.scopes,
@@ -1211,24 +1211,24 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         // Retire the replaced sign-in's owned key; a later move must not overwrite this sign-in.
         if (earlier?.key && earlier.key !== key)
           await options.keys.forgetHidden(earlier.key, GOOGLE_BROKER);
+        try {
+          moved.remove();
+        } catch {
+          // Nothing reads it again.
+        }
+        // The sign-in answers once its first check does, or after a short wait, so the row's first
+        // reading already says what Google refuses; later answers reach the row on their own (`heard`).
+        await new Promise<void>((resolve) => {
+          const cancel = schedule(resolve, GOOGLE_SIGN_IN_PROBE_WAIT_MS);
+          void probe().finally(() => {
+            cancel();
+            resolve();
+          });
+        });
+        return GOOGLE_ID;
       } finally {
         releaseRetired();
       }
-      try {
-        moved.remove();
-      } catch {
-        // Nothing reads it again.
-      }
-      // The sign-in answers once its first check does, or after a short wait, so the row's first
-      // reading already says what Google refuses; later answers reach the row on their own (`heard`).
-      await new Promise<void>((resolve) => {
-        const cancel = schedule(resolve, GOOGLE_SIGN_IN_PROBE_WAIT_MS);
-        void probe().finally(() => {
-          cancel();
-          resolve();
-        });
-      });
-      return GOOGLE_ID;
     },
     check: async () => {
       if (!store.read()) return;

@@ -10,12 +10,16 @@ import {
   searchGoogle as search,
   verifiedEarlierReservation,
 } from "../../../../../tests/helpers/googleEarlierSignIn";
-import { STAND_IN_ACCOUNT } from "../../../../../tests/helpers/googleStandIn";
+import {
+  OWN_CLIENT_ID,
+  OWN_CLIENT_SECRET,
+  STAND_IN_ACCOUNT,
+} from "../../../../../tests/helpers/googleStandIn";
 import { type GoogleWorldOptions, googleWorld } from "../../../../../tests/helpers/googleWorld";
 import { allowIntegrationReads } from "../../../../../tests/helpers/integrationApprovals";
 import { GOOGLE_SCOPES, googleIntegration } from "../..";
 import { MovedGoogleKeys } from "./movedKeys";
-import { GoogleSignInStore } from "./store";
+import { GoogleClientStore, GoogleSignInStore } from "./store";
 
 const cleanup: (() => void | Promise<void>)[] = [];
 afterEach(async () => {
@@ -25,12 +29,24 @@ const fixture = (...args: GoogleWorldOptions) => googleWorld(cleanup, ...args);
 
 describe("Google earlier-key recovery", () => {
   it("keeps a replacement key when an earlier removal finishes later", async () => {
-    const world = await fixture(undefined, false, async (dir, google) => {
-      google.knobs.account = "earlier@example.com";
-      earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));
-      earlierRecord(dir, "google-sign-in");
-    });
-    const { google, integrations, keys, dir } = world;
+    const world = await googleWorld(
+      cleanup,
+      undefined,
+      false,
+      async (dir, google) => {
+        google.knobs.account = "earlier@example.com";
+        earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));
+        earlierRecord(dir, "google-sign-in");
+        const store = new GoogleSignInStore(dir);
+        const earlier = store.read();
+        if (!earlier) throw new Error("Missing disposable earlier sign-in");
+        store.write({ ...earlier, client: OWN_CLIENT_ID });
+        new GoogleClientStore(dir).write({ id: OWN_CLIENT_ID, secret: "google-client" });
+      },
+      undefined,
+      false,
+    );
+    const { google, integrations, keys, dir, binding, clock } = world;
     let release!: () => void;
     const waiting = new Promise<void>((resolve) => {
       release = resolve;
@@ -58,10 +74,16 @@ describe("Google earlier-key recovery", () => {
     await integrations.remove("google");
     await cleanupStarted;
     google.knobs.account = "replacement@example.com";
+    await integrations.keepClient(
+      "google",
+      JSON.stringify({ installed: { client_id: OWN_CLIENT_ID, client_secret: OWN_CLIENT_SECRET } }),
+    );
     await integrations.signIn("google", NOTICE_ACCEPTED);
     const replacement = new GoogleSignInStore(dir).read();
     const originalRemove = MovedGoogleKeys.prototype.remove;
-    const removed = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(function () {
+    const removed = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(function (
+      this: MovedGoogleKeys,
+    ) {
       originalRemove.call(this);
       finished();
     });
@@ -74,6 +96,75 @@ describe("Google earlier-key recovery", () => {
     expect(await keys.entries()).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ ref: replacement?.key, consumer: "google-sign-in" }),
+      ]),
+    );
+    clock.now += 2 * 60 * 60 * 1000;
+    await binding.check();
+    expect(renewals(google)).toHaveLength(1);
+    expect(new GoogleSignInStore(dir).read()?.health).not.toBe("needs_reauth");
+  });
+
+  it("keeps a newer personal client when an earlier save finishes after removal", async () => {
+    const world = await googleWorld(
+      cleanup,
+      undefined,
+      false,
+      async (dir) => {
+        new GoogleClientStore(dir).write({ id: OWN_CLIENT_ID, secret: "google-client" });
+      },
+      undefined,
+      false,
+    );
+    const { integrations, keys, dir, binding } = world;
+    const file = JSON.stringify({
+      installed: { client_id: OWN_CLIENT_ID, client_secret: OWN_CLIENT_SECRET },
+    });
+    let release!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reached!: () => void;
+    const started = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    const original = keys.keys.keepHidden.bind(keys.keys);
+    let first = true;
+    const held = vi.spyOn(keys.keys, "keepHidden").mockImplementation(async (input) => {
+      if (input.label === "Google client" && first) {
+        first = false;
+        reached();
+        await waiting;
+      }
+      return original(input);
+    });
+    cleanup.push(() => {
+      release();
+      held.mockRestore();
+    });
+    let retired!: () => void;
+    const retirement = new Promise<void>((resolve) => {
+      retired = resolve;
+    });
+    const originalRemove = MovedGoogleKeys.prototype.remove;
+    const removed = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(function (
+      this: MovedGoogleKeys,
+    ) {
+      originalRemove.call(this);
+      retired();
+    });
+    cleanup.push(() => removed.mockRestore());
+    const saving = integrations.keepClient("google", file);
+    await started;
+    await binding.remove();
+    await retirement;
+    await Promise.resolve();
+    await integrations.keepClient("google", file);
+    const newer = new GoogleClientStore(dir).read();
+    release();
+    await saving;
+    expect(await keys.entries()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ref: newer?.secret, consumer: "google-sign-in" }),
       ]),
     );
   });
@@ -127,6 +218,9 @@ describe("Google earlier-key recovery", () => {
         changed: () => {},
       });
       await restarted.moveKeys();
+      await restarted.check();
+      expect(renewals(google)).toHaveLength(0);
+      expect(new GoogleSignInStore(dir).read()?.health).toBe("needs_reauth");
       await binding.moveKeys();
       allowIntegrationReads(integrations);
       const refused = await search(integrations);
@@ -138,12 +232,12 @@ describe("Google earlier-key recovery", () => {
           finished = resolve;
         });
         const originalRemove = MovedGoogleKeys.prototype.remove;
-        const removed = vi
-          .spyOn(MovedGoogleKeys.prototype, "remove")
-          .mockImplementation(function () {
-            originalRemove.call(this);
-            finished();
-          });
+        const removed = vi.spyOn(MovedGoogleKeys.prototype, "remove").mockImplementation(function (
+          this: MovedGoogleKeys,
+        ) {
+          originalRemove.call(this);
+          finished();
+        });
         cleanup.push(() => removed.mockRestore());
         await integrations.remove("google");
         await completed;

@@ -744,7 +744,7 @@ export async function createServices(
   const integrationBrokers: SecretBroker[] = [];
   const integrationKeys: IntegrationKeys = usageRoutes.keys({
     shown: () => host.secrets !== undefined,
-    reference: async (label) => integrationSecrets?.reference(label),
+    reference: async (label, exclude) => integrationSecrets?.reference(label, exclude),
     keepHidden: async (input) => integrationSecrets?.keepHidden(input),
     programKeys: async () => integrationSecrets?.programKeys(),
     signInStatus: async (refs, owner) =>
