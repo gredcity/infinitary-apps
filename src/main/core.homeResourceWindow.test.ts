@@ -44,6 +44,9 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
   ] as const;
   const previous = new Map(names.map((name) => [name, process.env[name]]));
   let shell: Shell | undefined;
+  let core: Awaited<ReturnType<typeof startCore>> | undefined;
+  let connection: ReturnType<typeof openHomeConnection> | undefined;
+  let started = false;
   try {
     process.env.PI_OFFLINE = "1";
     process.env.INFINITARY_MEMORY_PRESSURE = "normal";
@@ -51,12 +54,16 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
     process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(await claimedPort());
     quotaFixture("home-window-quota-");
     const host = fakeHost(root).host;
-    const core = await startCore(host);
+    core = await startCore(host);
+    const homeCore = core;
     shell = new Shell({
       joined: new JoinedHome(join(root, "joined"), () => {}),
-      startCore: async () => core,
-      startConnection: (home) => openHomeConnection(home, () => "Home Mac", {}),
-      localDoor: () => core.paths.localDoorDir,
+      startCore: async () => homeCore,
+      startConnection: (home) => {
+        connection = openHomeConnection(home, () => "Home Mac", {});
+        return connection;
+      },
+      localDoor: () => homeCore.paths.localDoorDir,
       broadcast: () => {},
       notifications: { supported: () => false, focused: () => true, show: () => {} },
       deviceName: async () => "Home Mac",
@@ -66,6 +73,7 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
       updates: ownUpdates().updates,
     });
     await shell.start();
+    started = true;
     registerIpc({
       shell,
       host,
@@ -145,17 +153,27 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
       await shell?.dispose();
     } finally {
       try {
-        await catalogRefreshesSettled();
+        if (!started) {
+          try {
+            await connection?.close();
+          } finally {
+            await core?.dispose();
+          }
+        }
       } finally {
         try {
-          rmSync(root, { recursive: true, force: true });
+          await catalogRefreshesSettled();
         } finally {
-          for (const [name, value] of previous) {
-            if (value === undefined) delete process.env[name];
-            else process.env[name] = value;
+          try {
+            rmSync(root, { recursive: true, force: true });
+          } finally {
+            for (const [name, value] of previous) {
+              if (value === undefined) delete process.env[name];
+              else process.env[name] = value;
+            }
+            vi.restoreAllMocks();
+            ipc.handlers.clear();
           }
-          vi.restoreAllMocks();
-          ipc.handlers.clear();
         }
       }
     }
