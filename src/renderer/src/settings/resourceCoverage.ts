@@ -53,8 +53,8 @@ export function resourceCoverage(
     let gap: Gap | undefined;
     let work: WorkReport | undefined;
     if (!device.id) gap = homeGap(home, enabled);
-    else if (device.restricted) gap = "restricted";
     else if (device.unsupported) gap = "unsupported";
+    else if (device.restricted) gap = "restricted";
     else if (device.disconnected) gap = "disconnected";
     else if (failed) gap = "failed";
     else {

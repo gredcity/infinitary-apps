@@ -1370,7 +1370,7 @@ export function DevicesTabView(
     { id: "", name: home, selectable: false },
     ...devices.map((device) => ({
       unsupported: !deviceRunsWork(device.kind) || isPhone(device),
-      disconnected: device.inReach === false,
+      disconnected: device.inReach === false && device.otherVersion?.than !== "older",
       restricted: given.remoteOff === true || device.abilities?.work.on === false,
       older: device.otherVersion?.than === "older",
       id: device.id,

@@ -756,7 +756,22 @@ test("SCR-50 shows synthetic inventory only when all connection states are known
 
 test("SCR-50 includes the home and paired work computers in incomplete coverage", async () => {
   const bridge = fakeBridge(freshHome());
-  bridge.answer("inf:devices:list", [MINI, AIR, STUDIO]);
+  bridge.answer("inf:devices:list", [
+    {
+      ...MINI,
+      inReach: false,
+      otherVersion: { than: "older", takesWork: false, updateBy: "remote-login" },
+    },
+    { ...AIR, abilities: { control: { on: true }, work: { on: false, fixed: "joined-before" } } },
+    STUDIO,
+    {
+      ...AIR,
+      id: "phone",
+      name: "Phone",
+      system: "ios",
+      abilities: { control: { on: true }, work: { on: false, fixed: "phone" } },
+    },
+  ]);
   await openSize();
   await openWindow(bridge);
   await openDevices();
@@ -770,7 +785,10 @@ test("SCR-50 includes the home and paired work computers in incomplete coverage"
     .toContain("MacBook Air · Reading unavailable · Resource reporting is not available");
   expect(resources?.textContent).toContain("Mac Studio · Reading unavailable · Out of reach");
   expect(resources?.textContent).toContain("Mac mini · Reading unavailable · Older version");
-  expect(resources?.textContent).toContain("Home and paired devices: 4 · Reporting: 0 · Gaps: 4");
+  expect(resources?.textContent).toContain(
+    "Phone · Reading unavailable · Resource reporting is not available",
+  );
+  expect(resources?.textContent).toContain("Home and paired devices: 5 · Reporting: 0 · Gaps: 5");
   expect(resources?.textContent).toContain(
     "Network coverage and combined capacity are incomplete.",
   );
