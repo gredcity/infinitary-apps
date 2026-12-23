@@ -59,6 +59,7 @@ it("SCR-50 gives each in-memory authorization a new revision", () => {
   expect(second.enabled).toBe(true);
   expect(withdrawn.revision).not.toBe(first.revision);
   expect(second.revision).not.toBe(withdrawn.revision);
+  expect(second.revision).not.toBe(first.revision);
   expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
 });
 
