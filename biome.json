@@ -409,6 +409,7 @@
         "!src/core/core.connection.test.ts",
         "!src/core/core.connection.phonePush.test.ts",
         "!src/main/homeConnection.remoteAccess.test.ts",
+        "!src/main/core.privateResourceCadence.test.ts",
         "!src/core/dispatcher.media.test.ts",
         "!src/core/dispatcher.panelReads.test.ts",
         "!src/core/dispatcher.placement.test.ts",

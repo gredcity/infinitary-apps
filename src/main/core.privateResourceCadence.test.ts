@@ -34,41 +34,52 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     "INFINITARY_CONNECTION_LOOPBACK_PORT",
   ] as const;
   const previous = new Map(envNames.map((name) => [name, process.env[name]]));
-  process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(await claimedPort());
-  process.env.PI_OFFLINE = "1";
-  process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = identity;
-  process.env.INFINITARY_MEMORY_PRESSURE = "normal";
-  quotaFixture("infinitary-private-cadence-quota-");
-  const core = await startCore(fakeHost(root).host);
-  const session = {
-    generation: Symbol("work-session"),
-    changes: [
-      "private-resource-reporting",
-      "private-resource-priorities",
-      "private-resource-identity",
-    ],
+  let heldCore: Awaited<ReturnType<typeof startCore>> | undefined;
+  let heldConnection: ReturnType<typeof openHomeConnection> | undefined;
+  const clients: Awaited<ReturnType<typeof connectClient>>[] = [];
+  const failures: unknown[] = [];
+  const track = (client: Awaited<ReturnType<typeof connectClient>>) => {
+    clients.push(client);
+    return client;
   };
-  const work = core.services.workDevices;
-  vi.spyOn(work, "workSession").mockReturnValue(session);
-  const priorities = { running: [1, 0, 0, 0], waiting: [0, 0, 1, 0] };
-  const ask = vi.spyOn(work, "ask").mockImplementation(async (_device, channel) => {
-    if (channel === PRIVATE_RESOURCE_IDENTITY_ORDER) return identity;
-    if (channel === PRIVATE_RESOURCE_PRIORITIES_ORDER) return priorities;
-    if (channel !== PRIVATE_RESOURCE_ORDER) throw new Error(channel);
-    return {
-      status: "sampled",
-      sampleMs: 250,
-      logicalCpus: 8,
-      idleFraction: 0.625,
-      memoryTotalBytes: 16_000_000_000,
-    };
-  });
-  const sample = vi.spyOn(ResourceSampler.prototype, "read").mockResolvedValue(reading.observation);
-  vi.spyOn(core.services.computerResources, "refresh").mockResolvedValue({
-    status: "unknown",
-    reason: "unavailable",
-  });
   try {
+    process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(await claimedPort());
+    process.env.PI_OFFLINE = "1";
+    process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = identity;
+    process.env.INFINITARY_MEMORY_PRESSURE = "normal";
+    quotaFixture("infinitary-private-cadence-quota-");
+    const core = await startCore(fakeHost(root).host);
+    heldCore = core;
+    const session = {
+      generation: Symbol("work-session"),
+      changes: [
+        "private-resource-reporting",
+        "private-resource-priorities",
+        "private-resource-identity",
+      ],
+    };
+    const work = core.services.workDevices;
+    vi.spyOn(work, "workSession").mockReturnValue(session);
+    const priorities = { running: [1, 0, 0, 0], waiting: [0, 0, 1, 0] };
+    const ask = vi.spyOn(work, "ask").mockImplementation(async (_device, channel) => {
+      if (channel === PRIVATE_RESOURCE_IDENTITY_ORDER) return identity;
+      if (channel === PRIVATE_RESOURCE_PRIORITIES_ORDER) return priorities;
+      if (channel !== PRIVATE_RESOURCE_ORDER) throw new Error(channel);
+      return {
+        status: "sampled",
+        sampleMs: 250,
+        logicalCpus: 8,
+        idleFraction: 0.625,
+        memoryTotalBytes: 16_000_000_000,
+      };
+    });
+    const sample = vi
+      .spyOn(ResourceSampler.prototype, "read")
+      .mockResolvedValue(reading.observation);
+    vi.spyOn(core.services.computerResources, "refresh").mockResolvedValue({
+      status: "unknown",
+      reason: "unavailable",
+    });
     core.services.privateResourceReports.heard("work", true, "permission-1");
     await core.dispatch("inf:devices:home-resource-permission:set", [true]);
     core.services.computerResourceFeed.read();
@@ -99,6 +110,7 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     expect(direct[0]?.details).toBeDefined();
     const door = core.paths.localDoorDir;
     const connection = openHomeConnection(core, () => "Home Mac", {});
+    heldConnection = connection;
     await connection.settled();
     const joinView = async () => {
       const invite = core.services.devices.invite({ kind: "view" });
@@ -106,79 +118,96 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
       return claimLink(invite.link, { kind: "view", name: "Test Mac" });
     };
     const baseChanges = ["private-resource-report-ages", "private-resource-authority-revision"];
-    const local = await connectClient({} as never, {
-      as: "view",
-      open: () => dialLocalDoor(door),
-      changes: baseChanges,
-    });
-    const localDetails = await connectClient({} as never, {
-      as: "view",
-      open: () => dialLocalDoor(door),
-      changes: [...baseChanges, "resource-coverage-details"],
-    });
-    const paired = await connectClient(await joinView(), { changes: baseChanges });
-    const pairedDetails = await connectClient(await joinView(), {
-      changes: [...baseChanges, "resource-coverage-details"],
+    const local = track(
+      await connectClient({} as never, {
+        as: "view",
+        open: () => dialLocalDoor(door),
+        changes: baseChanges,
+      }),
+    );
+    const localDetails = track(
+      await connectClient({} as never, {
+        as: "view",
+        open: () => dialLocalDoor(door),
+        changes: [...baseChanges, "resource-coverage-details"],
+      }),
+    );
+    const paired = track(await connectClient(await joinView(), { changes: baseChanges }));
+    const pairedDetails = track(
+      await connectClient(await joinView(), {
+        changes: [...baseChanges, "resource-coverage-details"],
+      }),
+    );
+    const localSummary = await local.invoke("inf:devices:private-resources", []);
+    expect(localSummary).toMatchObject([{ deviceId: "work" }]);
+    expect(localSummary[0]?.details).toBeUndefined();
+    expect(
+      (await localDetails.invoke("inf:devices:private-resources", []))[0]?.details,
+    ).toBeDefined();
+    const pairedSummary = await paired.invoke("inf:devices:private-resources", []);
+    expect(pairedSummary).toMatchObject([{ deviceId: "work" }]);
+    expect(pairedSummary[0]?.details).toBeUndefined();
+    expect(
+      (await pairedDetails.invoke("inf:devices:private-resources", []))[0]?.details,
+    ).toBeDefined();
+    const emitted: unknown[] = [];
+    const stopEvents = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:devices:private-resources") emitted.push(payload);
     });
     try {
-      const localSummary = await local.invoke("inf:devices:private-resources", []);
-      expect(localSummary).toMatchObject([{ deviceId: "work" }]);
-      expect(localSummary[0]?.details).toBeUndefined();
-      expect(
-        (await localDetails.invoke("inf:devices:private-resources", []))[0]?.details,
-      ).toBeDefined();
-      const pairedSummary = await paired.invoke("inf:devices:private-resources", []);
-      expect(pairedSummary).toMatchObject([{ deviceId: "work" }]);
-      expect(pairedSummary[0]?.details).toBeUndefined();
-      expect(
-        (await pairedDetails.invoke("inf:devices:private-resources", []))[0]?.details,
-      ).toBeDefined();
-      const emitted: unknown[] = [];
-      const stopEvents = core.events.subscribe((channel, payload) => {
-        if (channel === "inf:devices:private-resources") emitted.push(payload);
-      });
       core.services.privateResourceReports.heard("work", true, "permission-2");
-      stopEvents();
-      expect(emitted).toMatchObject([[{ deviceId: "work" }]]);
-      expect((emitted[0] as { details?: unknown }[])[0]?.details).toBeUndefined();
-      for (const client of [local, localDetails, paired, pairedDetails]) {
-        await waitFor(
-          () => client.lives.some((live) => live.channel === "inf:devices:private-resources"),
-          5_000,
-        );
-        const live = client.lives.find(
-          (entry) => entry.channel === "inf:devices:private-resources",
-        );
-        expect(live).toBeDefined();
-        if (!live) throw new Error("Missing private resource update");
-        expect(live.payload).toMatchObject([{ deviceId: "work" }]);
-        expect((live.payload as { details?: unknown }[])[0]?.details).toBeUndefined();
-      }
     } finally {
-      await Promise.all([
-        local.close(),
-        localDetails.close(),
-        paired.close(),
-        pairedDetails.close(),
-      ]);
-      await connection.close();
+      stopEvents();
     }
+    expect(emitted).toMatchObject([[{ deviceId: "work" }]]);
+    expect((emitted[0] as { details?: unknown }[])[0]?.details).toBeUndefined();
+    for (const client of [local, localDetails, paired, pairedDetails]) {
+      await waitFor(
+        () => client.lives.some((live) => live.channel === "inf:devices:private-resources"),
+        5_000,
+      );
+      const live = client.lives.find((entry) => entry.channel === "inf:devices:private-resources");
+      expect(live).toBeDefined();
+      if (!live) throw new Error("Missing private resource update");
+      expect(live.payload).toMatchObject([{ deviceId: "work" }]);
+      expect((live.payload as { details?: unknown }[])[0]?.details).toBeUndefined();
+    }
+    await core.services.privateResourceReports.refresh("work");
+    await core.services.privateResourceReports.refreshIdentity("work");
+    expect(core.services.privateResourceReports.get("work").status).toBe("sampled");
+    expect(core.services.privateResourceReports.view()[0]?.sameAsHome).toBe(true);
     await core.dispatch("inf:devices:home-resource-permission:set", [false]);
     expect(core.services.privateResourceReports.view()[0]?.sameAsHome).toBeUndefined();
     expect((await core.dispatch("inf:devices:home-resource", [])).reading.status).toBe("unknown");
     core.services.privateResourceReports.heard("work", false, "permission-2");
     expect(core.services.privateResourceReports.get("work")).toEqual({ status: "unavailable" });
+  } catch (error) {
+    failures.push(error);
   } finally {
-    await core.dispose();
-    await core.services.workspace.poolSettled();
-    await core.services.workspace.deletionsSettled();
-    await catalogRefreshesSettled();
-    rmSync(root, { recursive: true, force: true });
-    for (const [name, value] of previous) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
+    const closed = await Promise.allSettled(clients.map((client) => client.close()));
+    if (heldConnection) closed.push(...(await Promise.allSettled([heldConnection.close()])));
+    if (heldCore) {
+      closed.push(...(await Promise.allSettled([heldCore.dispose()])));
+      closed.push(
+        ...(await Promise.allSettled([
+          heldCore.services.workspace.poolSettled(),
+          heldCore.services.workspace.deletionsSettled(),
+        ])),
+      );
     }
-    delete process.env.NoDefaultCurrentDirectoryInExePath;
-    vi.restoreAllMocks();
+    closed.push(...(await Promise.allSettled([catalogRefreshesSettled()])));
+    try {
+      rmSync(root, { recursive: true, force: true });
+    } finally {
+      for (const [name, value] of previous) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+      delete process.env.NoDefaultCurrentDirectoryInExePath;
+      vi.restoreAllMocks();
+    }
+    for (const result of closed) if (result.status === "rejected") failures.push(result.reason);
   }
+  if (failures.length)
+    throw new AggregateError(failures, "Resource summary test or cleanup failed");
 }, 60_000);
