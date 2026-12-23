@@ -99,7 +99,7 @@ describe("Google earlier-key recovery", () => {
       ]),
     );
     clock.now += 2 * 60 * 60 * 1000;
-    await binding.check();
+    await binding.check("google");
     expect(renewals(google)).toHaveLength(1);
     expect(new GoogleSignInStore(dir).read()?.health).not.toBe("needs_reauth");
   });
@@ -155,7 +155,7 @@ describe("Google earlier-key recovery", () => {
     cleanup.push(() => removed.mockRestore());
     const saving = integrations.keepClient("google", file);
     await started;
-    await binding.remove();
+    await binding.remove("google");
     await retirement;
     await Promise.resolve();
     await integrations.keepClient("google", file);
@@ -218,7 +218,7 @@ describe("Google earlier-key recovery", () => {
         changed: () => {},
       });
       await restarted.moveKeys();
-      await restarted.check();
+      await restarted.check("google");
       expect(renewals(google)).toHaveLength(0);
       expect(new GoogleSignInStore(dir).read()?.health).toBe("needs_reauth");
       await binding.moveKeys();
