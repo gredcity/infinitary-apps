@@ -7,6 +7,7 @@ import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore"
 import { claimedPort } from "../../tests/helpers/claimedPort";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { ownUpdates } from "../../tests/helpers/shellStandIns";
+import { HomeLink } from "../core/devices/homeLink";
 import { JoinedHome } from "../core/devices/joinedHome";
 import { startCore } from "../core/index";
 import { catalogRefreshesSettled } from "../core/pi/modelRuntime";
@@ -46,7 +47,7 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
   let shell: Shell | undefined;
   let core: Awaited<ReturnType<typeof startCore>> | undefined;
   let connection: ReturnType<typeof openHomeConnection> | undefined;
-  let started = false;
+  let localLink: HomeLink | undefined;
   try {
     process.env.PI_OFFLINE = "1";
     process.env.INFINITARY_MEMORY_PRESSURE = "normal";
@@ -64,6 +65,12 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
         return connection;
       },
       localDoor: () => homeCore.paths.localDoorDir,
+      localWindow: {
+        link: (options) => {
+          localLink = new HomeLink(options);
+          return localLink;
+        },
+      },
       broadcast: () => {},
       notifications: { supported: () => false, focused: () => true, show: () => {} },
       deviceName: async () => "Home Mac",
@@ -73,7 +80,6 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
       updates: ownUpdates().updates,
     });
     await shell.start();
-    started = true;
     registerIpc({
       shell,
       host,
@@ -149,15 +155,20 @@ it("SCR-50 withdraws home readings and identity through the shown window", async
     await refusedReading;
     expect(reports.view()[0]?.sameAsHome).toBeUndefined();
   } finally {
+    const shellOwnsCore = core !== undefined && shell?.core() === core;
     try {
       await shell?.dispose();
     } finally {
       try {
-        if (!started) {
+        if (!shellOwnsCore) {
           try {
-            await connection?.close();
+            localLink?.close();
           } finally {
-            await core?.dispose();
+            try {
+              await connection?.close();
+            } finally {
+              await core?.dispose();
+            }
           }
         }
       } finally {
