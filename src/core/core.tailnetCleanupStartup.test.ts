@@ -24,6 +24,22 @@ vi.mock("./integrations/tailnetProvider", async (importOriginal) => {
   };
 });
 
+async function closeCore(core: Awaited<ReturnType<typeof startCore>>) {
+  const failures: unknown[] = [];
+  for (const close of [
+    () => core.dispose(),
+    () => core.services.workspace.poolSettled(),
+    () => core.services.workspace.deletionsSettled(),
+  ]) {
+    try {
+      await close();
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  if (failures.length) throw new AggregateError(failures, "Core cleanup failed");
+}
+
 it("SCR-50 retries pending inventory cleanup at core startup and after Secrets unlock", async () => {
   const root = scratchDir("infinitary-tailnet-cleanup-startup-");
   const names = [
@@ -36,6 +52,7 @@ it("SCR-50 retries pending inventory cleanup at core startup and after Secrets u
   const previous = new Map(names.map((name) => [name, process.env[name]]));
   const custody = disposableCustody();
   let core: Awaited<ReturnType<typeof startCore>> | undefined;
+  let testFailure: unknown;
   try {
     process.env.PI_OFFLINE = "1";
     process.env.INFINITARY_MEMORY_PRESSURE = "normal";
@@ -73,36 +90,58 @@ it("SCR-50 retries pending inventory cleanup at core startup and after Secrets u
       apiTailnetId: null,
       enabled: false,
     });
-    await core.dispose();
-    await core.services.workspace.poolSettled();
-    await core.services.workspace.deletionsSettled();
+    const closing = core;
     core = undefined;
+    await closeCore(closing);
     custody.state = "locked";
     core = await startCore(capabilities);
     const provider = core.services.tailnet;
-    await waitFor(() => vi.mocked(provider.retryCleanup).mock.calls.length > 0, 5_000);
+    await waitFor(() => vi.mocked(provider.retryCleanup).mock.calls.length > 0, 1_000);
     expect(provider.resume).toHaveBeenCalledOnce();
+    await Promise.all(vi.mocked(provider.retryCleanup).mock.results.map((result) => result.value));
     expect(store.read()?.stage).toBe("pending");
     const startupCalls = vi.mocked(provider.retryCleanup).mock.calls.length;
     await core.dispatch("inf:secrets:action", [{ kind: "unlock" }]);
-    await waitFor(() => vi.mocked(provider.retryCleanup).mock.calls.length > startupCalls, 5_000);
-    await waitFor(() => !store.present(), 5_000);
+    await vi.waitFor(
+      () =>
+        expect(vi.mocked(provider.retryCleanup).mock.calls.length).toBeGreaterThan(startupCalls),
+      { timeout: 1_000 },
+    );
+    await Promise.all(
+      vi
+        .mocked(provider.retryCleanup)
+        .mock.results.slice(startupCalls)
+        .map((result) => result.value),
+    );
+    expect(store.present()).toBe(false);
     expect(custody.state).toBe("open");
     expect(await core.services.secrets.signInStatus([ref], "tailscale-inventory-client")).toBe(
       "needs-setup",
     );
-  } finally {
-    if (core) {
-      await core.dispose();
-      await core.services.workspace.poolSettled();
-      await core.services.workspace.deletionsSettled();
+  } catch (error) {
+    testFailure = error;
+  }
+  {
+    const failures: unknown[] = testFailure === undefined ? [] : [testFailure];
+    const closing = core;
+    core = undefined;
+    for (const cleanup of [
+      () => closing && closeCore(closing),
+      () => catalogRefreshesSettled(),
+      () => rmSync(root, { recursive: true, force: true }),
+    ]) {
+      try {
+        await cleanup();
+      } catch (error) {
+        failures.push(error);
+      }
     }
-    await catalogRefreshesSettled();
     for (const [name, value] of previous) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
-    rmSync(root, { recursive: true, force: true });
     vi.restoreAllMocks();
+    if (failures.length === 1) throw failures[0];
+    if (failures.length) throw new AggregateError(failures, "Test and fixture cleanup failed");
   }
-});
+}, 10_000);
