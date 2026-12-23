@@ -218,7 +218,9 @@ struct PhoneSettingsSheet: View {
             if let google { PhoneGoogleSection(session: session, google: google) }
         case .devices:
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-                PhoneResourcesSection(session: session).padding(.bottom, PhoneTheme.space3)
+                PhoneResourcesSection(session: session)
+                    .id(ObjectIdentifier(session))
+                    .padding(.bottom, PhoneTheme.space3)
                 Text(device).font(PhoneFont.headline)
                 Text(capability).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                 Text(PhoneMessages.phoneSettingsConversationStays()).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)

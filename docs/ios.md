@@ -1137,6 +1137,7 @@ A withdrawn permission clears what it covered before anything is read again: the
 Home and work refresh independently: while one read is out, ticks and live changes for it request at most one more read and never delay the other.
 Leaving the page or losing actual contact clears both sets of readings and invalidates their pending answers, even on a redial too short to change the reach label.
 The next connection reads both again, and a reopen on a kept connection checks their age before any new answer.
+If the computer in use changes while Devices stays open, the section starts a new reader for that session and shows none of the earlier computer's readings.
 A missing CPU fraction leaves the reading unavailable; missing or inconsistent memory leaves a valid CPU figure beside “memory unavailable”.
 Only a permitted report with both complete sets of priority counts supplies priority lines, and an absent list of home runs supplies no hold count.
 The sample has no computer to read, so its page says the reading is unavailable.
