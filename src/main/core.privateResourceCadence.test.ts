@@ -213,4 +213,4 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
   }
   if (failures.length)
     throw new AggregateError(failures, "Resource summary test or cleanup failed");
-}, 60_000);
+}, 10_000);
