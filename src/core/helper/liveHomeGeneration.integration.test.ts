@@ -3,9 +3,11 @@ import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { PrivateResourceReports } from "../computers/privateResourceReports";
 import { computerName } from "../devices/computerName";
 import { HOME_NUMBER_FILE } from "../devices/homeNumber";
 import { JoinedHome } from "../devices/joinedHome";
+import { WorkDevices } from "../placed/workDevices";
 import { askDoor } from "../policy/localYesDoor";
 import { startHelper } from "./run";
 
@@ -15,6 +17,85 @@ vi.mock("../devices/computerName", async (original) => ({
 }));
 
 afterEach(stopHomeLinks);
+
+it("SCR-50 carries a work grant and private orders through the running helper", async () => {
+  const identity = "a".repeat(64);
+  const previous = process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE;
+  process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = identity;
+  let reports: PrivateResourceReports | undefined;
+  let detach: (() => void) | undefined;
+  let helper: Awaited<ReturnType<typeof startHelper>> | undefined;
+  try {
+    const at = await home({
+      onWorkReporting: (device, enabled, revision) => reports?.heard(device, enabled, revision),
+    });
+    const grant = await at.joinWork();
+    const work = new WorkDevices();
+    detach = work.attach(at.connection());
+    let sample = () => {};
+    reports = new PrivateResourceReports(
+      work,
+      Date.now,
+      async () => identity,
+      () => true,
+      undefined,
+      (listener) => {
+        sample = listener;
+        return () => {
+          sample = () => {};
+        };
+      },
+    );
+    const dir = scratchDir("resource-live-orders-");
+    new JoinedHome(dir).join(grant, 1734379200000);
+    helper = startHelper({
+      dataDir: dir,
+      homeFolder: scratchDir("resource-live-home-"),
+      homeAddresses: () => [],
+      interfaces: () => ({}),
+      privateNetwork: () => false,
+      system: { system: "linux", chip: "x64" },
+      resourceMemory: async () => null,
+      homeFirewall: async () => null,
+      say: () => {},
+      retryMs: [20],
+    });
+    if (!helper.ok) throw new Error(helper.reason);
+    await expect.poll(() => work.workSession(grant.deviceId)).toBeDefined();
+    await expect
+      .poll(async () => (await askDoor(dir, { verb: "resource-reporting", enabled: true }))?.ok)
+      .toBe(true);
+    await expect
+      .poll(() => reports?.view().some((row) => row.deviceId === grant.deviceId && row.enabled))
+      .toBe(true);
+    sample();
+    await expect
+      .poll(() => reports?.view())
+      .toMatchObject([
+        {
+          deviceId: grant.deviceId,
+          sameAsHome: true,
+          priorities: { running: [0, 0, 0, 0], waiting: [0, 0, 0, 0] },
+        },
+      ]);
+    expect(await askDoor(dir, { verb: "resource-reporting", enabled: false })).toMatchObject({
+      ok: true,
+    });
+    await expect
+      .poll(() => reports?.view())
+      .toMatchObject([
+        { deviceId: grant.deviceId, enabled: false, report: { status: "unavailable" } },
+      ]);
+    expect(reports.view()[0]?.priorities).toBeUndefined();
+    expect(reports.view()[0]?.sameAsHome).toBeUndefined();
+  } finally {
+    if (helper?.ok) await helper.run.stop();
+    reports?.dispose();
+    detach?.();
+    if (previous === undefined) delete process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE;
+    else process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = previous;
+  }
+});
 
 it("SCR-50 reports off after a higher-number welcome even when its home generation cannot be saved", async () => {
   const notices: boolean[] = [];
