@@ -458,6 +458,67 @@ test("SCR-50 rejects a delayed home reading after permission withdrawal starts",
   }
 });
 
+test("SCR-50 does not replay cached home details while withdrawal is pending", async () => {
+  const home = macBookResourcesView.computers[0];
+  if (home?.reading.status !== "fresh") throw new Error("Missing fresh home reading");
+  let finishSetter!: (value: boolean) => void;
+  const setter = new Promise<boolean>((resolve) => {
+    finishSetter = resolve;
+  });
+  let requests = 0;
+  const clock = resourceClock();
+  const bridge = fakeBridge({
+    "inf:home-resource:permission": () => ({ available: true, enabled: true }),
+    "inf:devices:home-resource-permission": () => true,
+    "inf:home-resource:set-permission": () => setter,
+    "inf:devices:home-resource": () => {
+      requests++;
+      return {
+        reading: home.reading,
+        load: {
+          status: "fresh",
+          runs: [
+            {
+              id: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",
+              taskId: "build",
+              demand: { cpu: 2, memoryBytes: 4294967296 },
+              state: "running",
+              ahead: 0,
+              priority: 0,
+            },
+          ],
+        },
+      };
+    },
+    "inf:devices:private-resources": [],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  try {
+    root.render(<DeviceResources />);
+    await expect.poll(() => mount.textContent).toContain("60% CPU");
+    await expect.poll(() => mount.textContent).toContain("Declared holds: 1");
+    await userEvent.click(page.getByRole("button", { name: "Turn off", exact: true }));
+    const afterWithdrawal = requests;
+    bridge.push("inf:devices:home-resource-permission", false);
+    window.dispatchEvent(new Event("focus"));
+    clock.tick();
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    expect(mount.textContent).not.toContain("60% CPU");
+    expect(mount.textContent).not.toContain("Declared holds: 1");
+    expect(requests).toBe(afterWithdrawal);
+  } finally {
+    finishSetter(true);
+    root.unmount();
+    mount.remove();
+    clock.restore();
+  }
+});
+
 test("SCR-50 rereads local permission after a setter answer even without a push", async () => {
   const home = macBookResourcesView.computers[0];
   if (!home) throw new Error("Missing recorded home reading");

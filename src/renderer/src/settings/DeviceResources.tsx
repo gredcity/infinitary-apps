@@ -118,10 +118,12 @@ export function DeviceResources({
           if (!isCurrent() || generation !== requested) return;
           const age = value.reading.status === "fresh" ? value.reading.ageMs : 0;
           const expire = () => {
+            if (!isCurrent() || generation !== requested || !allowed) return;
             clearHomeResource();
             setHomeResource({ reading: { status: "unknown", reason: "stale" } });
           };
           recheck = () => {
+            if (!isCurrent() || generation !== requested || !allowed) return;
             const elapsed = resourceElapsed(Date.now() - wallStart, performance.now() - clockStart);
             const remaining = RESOURCE_MAX_AGE_MS - elapsed - age;
             if (remaining <= 0) return expire();
