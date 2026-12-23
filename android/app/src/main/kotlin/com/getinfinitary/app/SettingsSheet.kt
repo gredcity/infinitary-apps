@@ -78,7 +78,7 @@ private enum class SettingsPage { List, Computer, Appearance, Integrations, Devi
 /**
  * Settings, the iPhone's `PhoneSettingsSheet` with what this phone does: Your computer (Leave and Forget), Appearance
  * (the computer's crew grouping, theme, text size, language), Integrations (Google's sign-in on the computer), Devices
- * while the computer offers Secrets approvals, Notifications, and General: the version, the computer's own update and
+ * with Resources and available Secrets approvals, Notifications, and General: the version, the computer's own update and
  * the privacy policy. A page opens over the list and back, Escape or its Back returns to it.
  */
 @Composable
@@ -104,7 +104,7 @@ fun SettingsSheet(
             when {
                 opening == "appearance" && appearance != null -> SettingsPage.Appearance
                 opening == "integrations" && googleState?.read == true -> SettingsPage.Integrations
-                opening == "devices" && approves -> SettingsPage.Devices
+                opening == "devices" -> SettingsPage.Devices
                 else -> SettingsPage.List
             },
         )
@@ -161,12 +161,10 @@ fun SettingsSheet(
                                 PhoneIcons.plug, "settings-integrations",
                             ) { page = SettingsPage.Integrations }
                         }
-                        if (approves) {
-                            SettingsRow(
-                                PhoneMessages.`phoneSettingsDevices`(), PhoneMessages.`phoneSettingsSecretsApprovals`(),
-                                PhoneIcons.phone, "settings-devices",
-                            ) { page = SettingsPage.Devices }
-                        }
+                        SettingsRow(
+                            PhoneMessages.`phoneSettingsDevices`(), PhoneMessages.`resourceDashboardTitle`(),
+                            PhoneIcons.phone, "settings-devices",
+                        ) { page = SettingsPage.Devices }
                     }
                     val pushes = home.pushes
                     if (pushes != null && !session.isSample) Group { CardAlertsSettings(pushes, session) }
@@ -200,8 +198,10 @@ fun SettingsSheet(
                 SettingsPage.Devices -> {
                     Heading(PhoneMessages.`phoneSettingsDevices`())
                     ResourcesSection(session)
-                    Text(PhoneMessages.`phoneSettingsThisPhone`(), style = PhoneFonts.headline, color = palette.text)
-                    if (secrets != null) ApprovalsSection(session, secrets)
+                    if (approves && secrets != null) {
+                        Text(PhoneMessages.`phoneSettingsThisPhone`(), style = PhoneFonts.headline, color = palette.text)
+                        ApprovalsSection(session, secrets)
+                    }
                 }
                 SettingsPage.Appearance -> if (appearance != null) {
                     Heading(PhoneMessages.`phoneSettingsAppearance`())

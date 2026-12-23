@@ -306,7 +306,7 @@ The strip under the panel, or under its card on Home, shows Waiting for your com
 
 ### Settings
 
-Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, Notifications ("Card alerts"), Integrations once the computer in use answered its connections, Devices while the computer offers Secrets approvals ("Secrets approvals"), and General, with the app's version and that computer's own update under it.
+Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, Notifications ("Card alerts"), Integrations once the computer in use answered its connections, Devices with Resources and available Secrets approvals ("Secrets approvals"), and General, with the app's version and that computer's own update under it.
 General ends with **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy (`PhoneContract.privacyPolicyPage`) in the phone's browser, as the iPhone's General does (`docs/ios.md`, "Native shell and component ownership"); Google Play's Privacy policy declaration asks for that link inside the app as well as on the listing.
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
 Above them it shows the computer's own Group crew animation by project switch, as the computer's Appearance does, once the computer reads that switch (`crew-grouping`) and two projects of the person's own are on its board, or once it is on; turning it changes the computer's setting with `inf:settings:crew-grouping:set`, so the computer's scene and every phone's follow, and a computer that cannot group the crew leaves it out and groups by computer.
@@ -363,7 +363,7 @@ Its approval key is a P-256 key in Android Keystore, made for this one purpose, 
 Each signature needs the person now: a Class 3 fingerprint or face, or the screen lock, through androidx.biometric's prompt, one prompt per decision.
 Android 10 cannot tie the screen lock to one signature, so there the key signs only within a few seconds of the screen lock's own question, asked for that decision.
 A phone with no screen lock keeps no key and says to set one; removing the screen lock makes Android drop the key, and turning approvals on again offers a new one.
-Settings → Devices, shown while the computer's Secrets are set up and open, holds the Approves secret uses switch, the eight-digit code to compare with the computer's card, or that this phone can allow uses; turning it off is the computer's, so the phone says where.
+Settings → Devices holds the Approves secret uses switch while the computer's Secrets are set up and open, the eight-digit code to compare with the computer's card, or that this phone can allow uses; turning it off is the computer's, so the phone says where.
 The enrollment card's Confirm stays the computer's: the phone says to do it there and sends nothing (`PhoneSecrets.onComputer`).
 On a use's card the phone keeps Only this time, Not now and Allow for this task, signs every row its press did not read unticked in `infinitary-secrets-decision/2`, and a cancelled prompt leaves the use waiting with a line saying nothing was confirmed.
 An ask to keep a secret draws one masked field per secret on the card's face, and a bring card one tick row per secret, sending only the pass and the ticked ids; a bring that hands kept keys to its program is signed as an Only this time is (`PhoneSecretAsk.kt`, `PhoneSecretBring.kt`).
@@ -373,7 +373,7 @@ The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and t
 ### Resources in Devices
 
 Settings → Devices opens on Resources, as the iPhone's does (`docs/ios.md`, "Resources in Devices"): the computer in use and each other computer that runs work, with only what each one's reporting permission lets a paired view read, read every two seconds while the page shows and cleared at once when a permission is withdrawn, the page closes or the computer goes out of reach (`ResourcesSection`, `PhoneResources` in the kit).
-The page itself shows while the computer offers Secrets approvals ("Secrets approvals"), so a phone whose computer offers none does not reach Resources.
+The page and its Resources section remain available without Secrets approvals; the approval controls show only when the computer offers them ("Secrets approvals").
 Home and work refresh independently, with at most one follow-up waiting for either read.
 A lost connection clears both immediately, even if the reach label stays unchanged through a fast redial.
 The page checks age on reopen using elapsed time including deep sleep.

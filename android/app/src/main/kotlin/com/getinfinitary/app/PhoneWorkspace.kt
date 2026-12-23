@@ -97,7 +97,6 @@ import com.getinfinitary.kit.PhoneNotice
 import com.getinfinitary.kit.PhoneOwnThemes
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRequest
-import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
@@ -288,7 +287,7 @@ fun PhoneWorkspace(
             section == "general" -> { settingsAt = null; sheet = PhoneSheet.Settings; true }
             section == "appearance" && appearance != null -> { settingsAt = section; sheet = PhoneSheet.Settings; true }
             section == "integrations" && google?.state?.value?.read == true -> { settingsAt = section; sheet = PhoneSheet.Settings; true }
-            section == "devices" && secrets != null && secrets.standing != PhoneSecrets.Standing.Unavailable ->
+            section == "devices" ->
                 { settingsAt = section; sheet = PhoneSheet.Settings; true }
             else -> false
         }

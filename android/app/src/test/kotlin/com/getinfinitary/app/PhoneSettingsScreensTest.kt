@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.getinfinitary.kit.JoinedMac
@@ -21,6 +22,7 @@ import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneRequest
+import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.StandInComputer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,6 +36,29 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class PhoneSettingsScreensTest : PhoneScreenFixture() {
+    @Test fun devicesResourcesRemainReachableWithoutSecretsApprovals() {
+        inReach(StandInComputer())
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-devices").performClick()
+        compose.onNodeWithText("Resources").assertIsDisplayed()
+        compose.onNodeWithText("This phone").assertDoesNotExist()
+        picture("devices-without-secrets")
+    }
+
+    @Test fun devicesOpeningDoesNotRequireSecretsApprovals() {
+        val computer = StandInComputer()
+        val session = PhoneSession(mac, { computer }, scope, "1.0.0")
+        val home = PhoneHome(context, scope, "1.0.0")
+        compose.setContent {
+            PhoneLook(dark = false) {
+                SettingsSheet(home, session, null, null, false, opening = "devices", onClose = {})
+            }
+        }
+        compose.onNodeWithTag("settings-back").assertIsDisplayed()
+        compose.onNodeWithText("Resources").assertIsDisplayed()
+        compose.onNodeWithText("This phone").assertDoesNotExist()
+    }
+
     @Test fun settingsOffersTheComputerAppearanceAndVersion() {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
