@@ -3,6 +3,54 @@ import { expect, it, vi } from "vitest";
 import { ComputerLoads } from "../placed/computerLoads";
 import { PrivateResourceReports } from "./privateResourceReports";
 
+it("SCR-50 counts repeated idle checks while one work reading remains silent, then recovers", async () => {
+  vi.useFakeTimers();
+  const session = { generation: Symbol(), changes: ["private-resource-reporting"] };
+  let release: (value: unknown) => void = () => {};
+  const silent = new Promise<unknown>((resolve) => {
+    release = resolve;
+  });
+  const sample = {
+    status: "sampled",
+    sampleMs: 250,
+    logicalCpus: 8,
+    idleFraction: 0.5,
+    memoryTotalBytes: 16_000_000_000,
+  };
+  const ask = vi.fn(async (_id: string, channel: string) =>
+    channel === PRIVATE_RESOURCE_ORDER ? silent : null,
+  );
+  const reports = new PrivateResourceReports({
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask,
+  });
+  const loads = { currentRuns: () => undefined };
+  try {
+    reports.heard("work", true, "enabled");
+    await vi.advanceTimersByTimeAsync(65_000);
+    expect(reports.view(loads)[0]?.details).toMatchObject({ failed: true, missed: false });
+    await vi.advanceTimersByTimeAsync(55_000);
+    expect(reports.view(loads)[0]?.details).toMatchObject({ failed: true, missed: true });
+    expect(ask.mock.calls.filter(([, channel]) => channel === PRIVATE_RESOURCE_ORDER)).toHaveLength(
+      1,
+    );
+    release(sample);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reports.get("work")).toEqual({ status: "unavailable" });
+    ask.mockImplementation(async (_id, channel) =>
+      channel === PRIVATE_RESOURCE_ORDER ? sample : null,
+    );
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(reports.get("work")).toMatchObject({ status: "sampled" });
+    expect(reports.view(loads)[0]?.details).toMatchObject({ failed: false, missed: false });
+  } finally {
+    release(null);
+    reports.dispose();
+    vi.useRealTimers();
+  }
+});
+
 it("SCR-50 keeps idle report age, missed checks and current declarations only within the selected grant", async () => {
   vi.useFakeTimers();
   const session = {

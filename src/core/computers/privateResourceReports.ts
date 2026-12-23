@@ -23,7 +23,13 @@ type Grant = {
   failed: boolean;
 };
 type IdentityRun = { grant: Grant; at: number; pending: boolean };
-type PendingRead = { grant: Grant; result: Promise<void>; cancel: () => void };
+type PendingRead = {
+  grant: Grant;
+  result: Promise<void>;
+  expired: boolean;
+  idleDue: boolean;
+  cancel: () => void;
+};
 type Priorities = NonNullable<Awaited<ReturnType<typeof readPrivateResourcePriorities>>>;
 const IDENTITY_REFRESH_MS = 60_000;
 const IDLE_REFRESH_MS = 60_000;
@@ -311,6 +317,7 @@ export class PrivateResourceReports {
     let timedOut = false;
     const timeout = setTimeout(() => {
       timedOut = true;
+      pending.expired = true;
       if (current()) {
         remove();
         this.notify();
@@ -318,9 +325,11 @@ export class PrivateResourceReports {
       finish();
     }, RESOURCE_READ_TIMEOUT_MS);
     timeout.unref();
-    const pending = {
+    const pending: PendingRead = {
       grant,
       result,
+      expired: false,
+      idleDue: false,
       cancel: () => {
         timedOut = true;
         clearTimeout(timeout);
@@ -374,11 +383,20 @@ export class PrivateResourceReports {
 
   refresh(deviceId: string, idle = false): Promise<void> {
     const grant = this.grants.get(deviceId);
-    if (!grant?.enabled) return Promise.resolve();
+    if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session)
+      return Promise.resolve();
+    const existing = this.pending.get(deviceId);
+    if (idle && existing?.grant === grant) {
+      if (existing.expired) {
+        grant.missed++;
+        grant.failed = true;
+        this.notify();
+      } else existing.idleDue = true;
+    }
     const failed = () => {
       this.removeReading(deviceId);
       grant.failed = true;
-      if (idle) grant.missed++;
+      if (idle || this.pending.get(deviceId)?.idleDue) grant.missed++;
     };
     return this.boundedRead(
       deviceId,
