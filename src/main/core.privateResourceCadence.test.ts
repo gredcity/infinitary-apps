@@ -10,14 +10,14 @@ import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore"
 import { claimedPort } from "../../tests/helpers/claimedPort";
 import { connectClient } from "../../tests/helpers/connectionClient";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { startCore } from "./index";
-import { openHomeConnection } from "../main/homeConnection";
-import { dialLocalDoor } from "./connection/localDoor";
-import { claimLink } from "./devices/dial";
-import { catalogRefreshesSettled } from "./pi/modelRuntime";
-import { ResourceSampler } from "./placed/resourceSampler";
+import { dialLocalDoor } from "../core/connection/localDoor";
+import { claimLink } from "../core/devices/dial";
+import { startCore } from "../core/index";
+import { catalogRefreshesSettled } from "../core/pi/modelRuntime";
+import { ResourceSampler } from "../core/placed/resourceSampler";
+import { openHomeConnection } from "./homeConnection";
 
-vi.mock("./utilityQos", async (importOriginal) =>
+vi.mock("../core/utilityQos", async (importOriginal) =>
   (await import("../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
@@ -149,8 +149,10 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
         const live = client.lives.find(
           (entry) => entry.channel === "inf:devices:private-resources",
         );
-        expect(live?.payload).toMatchObject([{ deviceId: "work" }]);
-        expect((live?.payload as { details?: unknown }[])[0]?.details).toBeUndefined();
+        expect(live).toBeDefined();
+        if (!live) throw new Error("Missing private resource update");
+        expect(live.payload).toMatchObject([{ deviceId: "work" }]);
+        expect((live.payload as { details?: unknown }[])[0]?.details).toBeUndefined();
       }
     } finally {
       await Promise.all([
