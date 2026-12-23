@@ -6,6 +6,7 @@ import { claimLink, dialHome } from "../../src/core/devices/dial";
 import { HomeLink } from "../../src/core/devices/homeLink";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { PRIVATE_RESOURCE_ORDER } from "../../src/shared/resources";
+import { deferred } from "../helpers/deferred";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 
@@ -16,6 +17,7 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
   });
   let link: HomeLink | undefined;
   let stop: (() => void) | undefined;
+  const release = deferred<void>();
   try {
     const invitation = await app.page.evaluate(() =>
       window.infinitary.devices.invite({ kind: "work" }),
@@ -45,6 +47,9 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       memory: { totalBytes: 16000000000, freeBytes: 2000000000, availableBytes: 10000000000 },
     };
     const receivedOrders: { channel: string; args: unknown }[] = [];
+    const started = deferred<void>();
+    const delayedResult = deferred<unknown>();
+    let delayFirst = true;
     link = new HomeLink({
       grant,
       as: "work",
@@ -56,7 +61,17 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       onInvoke: async (channel, args, session) => {
         receivedOrders.push({ channel, args });
         if (channel !== PRIVATE_RESOURCE_ORDER) return null;
-        return readResourceReporting(reporting, session, async () => observation);
+        const delayed = delayFirst;
+        const result = await readResourceReporting(reporting, session, async () => {
+          if (delayed) {
+            delayFirst = false;
+            started.resolve();
+            await release.promise;
+          }
+          return observation;
+        });
+        if (delayed) delayedResult.resolve(result);
+        return result;
       },
     });
     const notice = reportResourcePermission(reporting, link);
@@ -67,6 +82,19 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
     const resources = app.page.locator("[data-devices]").getByRole("region", { name: "Resources" });
     await expect(resources).toContainText(m.placeRunningAs({ user: "Builder" }));
     await expect(resources).not.toContainText("37.5% CPU");
+    expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
+      false,
+    );
+    reporting.set(true);
+    await started.promise;
+    reporting.set(false);
+    release.resolve();
+    expect(await delayedResult.promise).toEqual({ status: "unavailable" });
+    await expect(resources).toContainText(m.resourceReportingPermissionOff());
+    await expect(resources).not.toContainText("37.5% CPU");
+    expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
+      false,
+    );
     reporting.set(true);
     await expect(resources).toContainText("37.5% CPU");
     await expect(resources).toContainText("6 / 16 GB memory");
@@ -74,6 +102,7 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
     reporting.set(false);
     await expect(resources).not.toContainText("37.5% CPU");
   } finally {
+    release.resolve();
     stop?.();
     link?.close();
     await app.close();
