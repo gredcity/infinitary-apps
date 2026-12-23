@@ -41,7 +41,7 @@ import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browser
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { prepareComposerTurn } from "./composerTurn";
 import { readHomeResource } from "./computers/homeResource";
-import { CONTRACT_CHANGES, contractChange } from "./connection/contractChanges";
+import { CONTRACT_CHANGES, contractChange, listsChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { setDeviceAbility } from "./devices/abilityChanges";
 import { isCaptainInput } from "./devices/captainPlaces";
@@ -1632,6 +1632,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     const answer = isCaptainInput(channel, actor)
       ? () => services.captainPlaces.during(routed)
       : routed;
+    if (
+      channel === "inf:devices:private-resources" &&
+      viewer?.localOwner &&
+      !listsChange(viewer.changes, RESOURCE_DETAILS)
+    ) {
+      return answer().then((result) => {
+        const reports = result as InvokeResponse<"inf:devices:private-resources">;
+        return reports.map(({ details: _details, ...summary }) => summary) as InvokeResponse<C>;
+      });
+    }
     return actor?.kind === "captain" && actor.view
       ? asAView(answer, {
           view: actor.view,

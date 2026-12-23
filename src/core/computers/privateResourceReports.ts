@@ -54,6 +54,7 @@ export class PrivateResourceReports {
   private readonly listeners = new Set<() => void>();
   private disposed = false;
   private lastRefresh: number | undefined;
+  private lastActiveRound: number | undefined;
   private lastNotice: number | undefined;
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly stop: () => void;
@@ -69,7 +70,10 @@ export class PrivateResourceReports {
     onSample: (listener: () => void) => () => void = () => () => {},
   ) {
     this.stop = work.onWorkSession((deviceId) => this.clear(deviceId));
-    this.stopFeed = onSample(() => this.refreshAll());
+    this.stopFeed = onSample(() => {
+      this.lastActiveRound = this.now();
+      this.refreshAll();
+    });
     this.idleTimer = setInterval(() => this.refreshAll(true), IDLE_REFRESH_MS);
     this.idleTimer.unref();
   }
@@ -245,6 +249,13 @@ export class PrivateResourceReports {
     if (this.disposed) return;
     const now = this.now();
     if (
+      idle &&
+      this.lastActiveRound !== undefined &&
+      now >= this.lastActiveRound &&
+      now - this.lastActiveRound <= RESOURCE_REFRESH_MS * 2
+    )
+      return;
+    if (
       this.lastRefresh !== undefined &&
       now >= this.lastRefresh &&
       now - this.lastRefresh < RESOURCE_REFRESH_MS
@@ -385,6 +396,7 @@ export class PrivateResourceReports {
     const grant = this.grants.get(deviceId);
     if (!grant?.enabled || this.work.workSession(deviceId)?.generation !== grant.session)
       return Promise.resolve();
+    const started = this.now();
     const existing = this.pending.get(deviceId);
     if (idle && existing?.grant === grant) {
       if (existing.expired) {
@@ -396,7 +408,8 @@ export class PrivateResourceReports {
     const failed = () => {
       this.removeReading(deviceId);
       grant.failed = true;
-      if (idle || this.pending.get(deviceId)?.idleDue) grant.missed++;
+      const activeSinceRead = this.lastActiveRound !== undefined && this.lastActiveRound >= started;
+      if ((idle || this.pending.get(deviceId)?.idleDue) && !activeSinceRead) grant.missed++;
     };
     return this.boundedRead(
       deviceId,
@@ -404,7 +417,8 @@ export class PrivateResourceReports {
       () => readPrivateResources(this.work, deviceId),
       (report, at, clockAt) => {
         if (report.status !== "sampled") return failed();
-        grant.last = { at, clockAt, idle };
+        const activeSinceRead = this.lastActiveRound !== undefined && this.lastActiveRound >= at;
+        grant.last = { at, clockAt, idle: idle && !activeSinceRead };
         grant.missed = 0;
         grant.failed = false;
         this.removeReading(deviceId);

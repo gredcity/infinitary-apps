@@ -51,6 +51,49 @@ it("SCR-50 counts repeated idle checks while one work reading remains silent, th
   }
 });
 
+it("SCR-50 does not count idle misses during continuous active resource rounds", async () => {
+  vi.useFakeTimers();
+  const session = { generation: Symbol(), changes: ["private-resource-reporting"] };
+  let sampled: () => void = () => {};
+  let release: (value: unknown) => void = () => {};
+  const silent = new Promise<unknown>((resolve) => {
+    release = resolve;
+  });
+  const ask = vi.fn(async (_id: string, channel: string) =>
+    channel === PRIVATE_RESOURCE_ORDER ? silent : null,
+  );
+  const reports = new PrivateResourceReports(
+    { workSession: () => session, onWorkSession: () => () => {}, ask },
+    Date.now,
+    undefined,
+    undefined,
+    undefined,
+    (listener) => {
+      sampled = listener;
+      return () => {};
+    },
+  );
+  const loads = { currentRuns: () => undefined };
+  try {
+    reports.heard("work", true, "enabled");
+    sampled();
+    const feed = setInterval(() => sampled(), 2_000);
+    try {
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(reports.view(loads)[0]?.details).toMatchObject({ missed: false });
+      expect(
+        ask.mock.calls.filter(([, channel]) => channel === PRIVATE_RESOURCE_ORDER),
+      ).toHaveLength(1);
+    } finally {
+      clearInterval(feed);
+    }
+  } finally {
+    release(null);
+    reports.dispose();
+    vi.useRealTimers();
+  }
+});
+
 it("SCR-50 keeps idle report age, missed checks and current declarations only within the selected grant", async () => {
   vi.useFakeTimers();
   const session = {

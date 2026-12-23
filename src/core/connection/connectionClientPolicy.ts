@@ -92,17 +92,8 @@ export function askerOf(
     return null;
   // A client of the local door asks as the window on this computer always
   // has: everything but the work requests, as the captain himself.
-  if (role === "view" && device === LOCAL_DEVICE) {
-    if (isWorkInvokeChannel(channel)) return null;
-    if (channel === "inf:devices:private-resources")
-      return {
-        kind: "captain",
-        view: LOCAL_CLIENT,
-        viewVersion: version,
-        ...(changes ? { viewChanges: changes } : {}),
-      };
-    return { kind: "captain" };
-  }
+  if (role === "view" && device === LOCAL_DEVICE)
+    return isWorkInvokeChannel(channel) ? null : { kind: "captain" };
   if (
     role === "view" &&
     SECRETS_PAGE.has(channel) &&
