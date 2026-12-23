@@ -103,7 +103,7 @@ extension ReadOnlySession {
         return await withTaskGroup(of: Dial.self) { group in
             for attempt in directAttempts { group.addTask { await Self.open(attempt) } }
             for (tsAddresses, delay) in tailscaleSteps {
-                group.addTask {
+                group.addTask { @Sendable in
                     if delay > .zero { try? await Task.sleep(for: delay) }
                     guard !Task.isCancelled, let proxy = await proxyProvider?() else { return .failed(status: nil) }
                     return await Self.openTailscale(tsAddresses, pin: pin, phone: phone, proxy: proxy) { transport in

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-kit-swift-6-build",
+      "reason": "Internal: the phone kit compiles for local Swift 6 tests without changing how the app connects or reads replies."
+    }
+  ]
+}
