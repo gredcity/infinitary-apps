@@ -94,6 +94,49 @@ it("SCR-50 does not count idle misses during continuous active resource rounds",
   }
 });
 
+it("SCR-50 treats private-only polling as active and idle checks survive wall-clock rollback", async () => {
+  vi.useFakeTimers();
+  const session = { generation: Symbol(), changes: ["private-resource-reporting"] };
+  let silent = true;
+  let release: (value: unknown) => void = () => {};
+  const pending = new Promise<unknown>((resolve) => {
+    release = resolve;
+  });
+  const ask = vi.fn(async (_id: string, channel: string) =>
+    channel === PRIVATE_RESOURCE_ORDER && silent ? pending : { status: "unavailable" },
+  );
+  const reports = new PrivateResourceReports({
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask,
+  });
+  const loads = { currentRuns: () => undefined };
+  try {
+    reports.heard("work", true, "enabled");
+    reports.refreshAll();
+    const poll = setInterval(() => reports.refreshAll(), 2_000);
+    try {
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(reports.view(loads)[0]?.details).toMatchObject({ missed: false });
+      expect(
+        ask.mock.calls.filter(([, channel]) => channel === PRIVATE_RESOURCE_ORDER),
+      ).toHaveLength(1);
+    } finally {
+      clearInterval(poll);
+    }
+    release(null);
+    await vi.advanceTimersByTimeAsync(0);
+    silent = false;
+    vi.setSystemTime(Date.now() - 3_600_000);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(reports.view(loads)[0]?.details).toMatchObject({ failed: true, missed: true });
+  } finally {
+    release(null);
+    reports.dispose();
+    vi.useRealTimers();
+  }
+});
+
 it("SCR-50 keeps idle report age, missed checks and current declarations only within the selected grant", async () => {
   vi.useFakeTimers();
   const session = {
