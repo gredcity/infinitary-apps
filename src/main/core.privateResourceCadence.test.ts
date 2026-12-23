@@ -49,7 +49,12 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = identity;
     process.env.INFINITARY_MEMORY_PRESSURE = "normal";
     quotaFixture("infinitary-private-cadence-quota-");
-    const core = await startCore(fakeHost(root).host);
+    const memory = vi.fn(async () => ({
+      totalBytes: 16_000_000_000,
+      freeBytes: 8_000_000_000,
+      availableBytes: 8_000_000_000,
+    }));
+    const core = await startCore({ ...fakeHost(root).host, resourceMemory: memory });
     heldCore = core;
     const session = {
       generation: Symbol("work-session"),
@@ -74,9 +79,13 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
         memoryTotalBytes: 16_000_000_000,
       };
     });
-    const sample = vi
-      .spyOn(ResourceSampler.prototype, "read")
-      .mockResolvedValue(reading.observation);
+    const sample = vi.spyOn(ResourceSampler.prototype, "read").mockImplementation(async function (
+      this: ResourceSampler,
+    ) {
+      const options = Reflect.get(this, "options") as { memory?: () => Promise<unknown> };
+      await options.memory?.();
+      return reading.observation;
+    });
     vi.spyOn(core.services.computerResources, "refresh").mockResolvedValue({
       status: "unknown",
       reason: "unavailable",
@@ -92,6 +101,7 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
       });
     }
     expect(sample).toHaveBeenCalledOnce();
+    expect(memory).toHaveBeenCalledWith(expect.objectContaining({ allowProcessTable: false }));
     await waitFor(
       () => ask.mock.calls.some(([, channel]) => channel === PRIVATE_RESOURCE_ORDER),
       5_000,

@@ -1,10 +1,13 @@
 import { X509Certificate } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { macBookResourcesView } from "@shared/macBookResourceReading";
+import { PRIVATE_RESOURCE_ORDER } from "@shared/resources";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PrivateResourceReports } from "../computers/privateResourceReports";
+import * as privateSample from "../computers/privateResourceSample";
 import { RESOURCE_REPORTING_FILE } from "../computers/resourceReporting";
 import { computerName } from "../devices/computerName";
 import { HOME_NUMBER_FILE } from "../devices/homeNumber";
@@ -29,6 +32,19 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
   let reports: PrivateResourceReports | undefined;
   let detach: (() => void) | undefined;
   let helper: Awaited<ReturnType<typeof startHelper>> | undefined;
+  const observation = macBookResourcesView.computers[0]?.reading;
+  if (observation?.status !== "fresh") throw new Error("Missing recorded resource observation");
+  const memory = vi.fn(async () => ({
+    totalBytes: 16_000_000_000,
+    freeBytes: 8_000_000_000,
+    availableBytes: 8_000_000_000,
+  }));
+  const sampling = vi
+    .spyOn(privateSample, "privateResourceSample")
+    .mockImplementation(async (options) => {
+      await options.memory?.();
+      return observation.observation;
+    });
   try {
     const at = await home({
       onWorkReporting: (device, enabled, revision) => reports?.heard(device, enabled, revision),
@@ -73,6 +89,7 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
       interfaces: () => ({}),
       privateNetwork: () => false,
       system: { system: "linux", chip: "x64" },
+      resourceMemory: memory,
       homeFirewall: async () => null,
       say: () => {},
       retryMs: [20],
@@ -101,6 +118,8 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
           priorities: { running: [0, 0, 0, 0], waiting: [0, 0, 0, 0] },
         },
       ]);
+    await expect.poll(() => memory.mock.calls.length).toBeGreaterThan(0);
+    expect(memory).toHaveBeenCalledWith(expect.objectContaining({ allowProcessTable: false }));
     expect(await askDoor(dir, { verb: "resource-reporting", enabled: false })).toMatchObject({
       ok: true,
     });
@@ -111,6 +130,11 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
       ]);
     expect(reports.view()[0]?.priorities).toBeUndefined();
     expect(reports.view()[0]?.sameAsHome).toBeUndefined();
+    const before = sampling.mock.calls.length;
+    expect(await work.ask(grant.deviceId, PRIVATE_RESOURCE_ORDER, [])).toEqual({
+      status: "unavailable",
+    });
+    expect(sampling).toHaveBeenCalledTimes(before);
   } finally {
     try {
       if (helper?.ok) await helper.run.stop();
@@ -121,6 +145,7 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
         try {
           detach?.();
         } finally {
+          sampling.mockRestore();
           if (previous === undefined) delete process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE;
           else process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = previous;
         }
