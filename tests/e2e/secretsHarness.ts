@@ -37,6 +37,8 @@ export async function secretsArea(page: Page, area: (typeof SECRETS_AREAS)[numbe
   return summary;
 }
 
+export const INVENTORY_DEVICE_NAME = "Office desktop";
+
 /** Test-owned host resources only; the app, controller, IPC, native chrome and sealed files are real. */
 export type SecretsJourney = {
   custody: DisposableCustody;
@@ -196,7 +198,7 @@ export async function secretsEntry(
             }
             if (url === 'https://api.tailscale.com/api/v2/tailnet/T1234CNTRL/devices' && init?.method === 'GET') {
               fixture.tailnetRequests.lists++;
-              return new Response(JSON.stringify({ devices: [{ nodeId: 'node-1', name: 'Office desktop', connectedToControl: true, lastSeen: null, os: 'macOS' }] }));
+              return new Response(JSON.stringify({ devices: [{ nodeId: 'node-1', name: ${JSON.stringify(INVENTORY_DEVICE_NAME)}, connectedToControl: true, lastSeen: null, os: 'macOS' }] }));
             }
             if (url.startsWith('https://api.tailscale.com/')) throw new Error('Unexpected synthetic inventory request');
             return send(input, init);

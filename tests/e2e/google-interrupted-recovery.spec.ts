@@ -15,7 +15,7 @@ test("Google startup finishes an interrupted earlier-key move", async () => {
   try {
     const initial = await first.app.evaluate(async () => {
       const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
-      const ref = await fixture.core.services.secrets.reference("Google sign-in");
+      const ref = await fixture.onTurn((core) => core.services.secrets.reference("Google sign-in"));
       if (!ref) throw new Error("Disposable Secrets did not start");
       return {
         ref,
@@ -38,15 +38,20 @@ test("Google startup finishes an interrupted earlier-key move", async () => {
     });
     reopened = next;
     await expect
-      .poll(async () =>
-        next.app.evaluate(async (_electron, ref) => {
+      .poll(async () => {
+        const ownership = await next.app.evaluate(async (_electron, ref) => {
           const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
-          return fixture.core.services.secrets.signInStatus([ref], "google-sign-in");
-        }, initial.ref),
-      )
-      .toBe("owned");
-    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(false);
-    expect(new GoogleSignInStore(dir).read()?.key).toBe(initial.ref);
+          return fixture.onTurn((core) =>
+            core.services.secrets.signInStatus([ref], "google-sign-in"),
+          );
+        }, initial.ref);
+        return {
+          ownership,
+          oldFile: existsSync(join(dir, "secrets", "google", "secrets.json")),
+          ref: new GoogleSignInStore(dir).read()?.key,
+        };
+      })
+      .toEqual({ ownership: "owned", oldFile: false, ref: initial.ref });
   } finally {
     if (reopened) await reopened.close();
     else if (!firstClosed) await first.close();

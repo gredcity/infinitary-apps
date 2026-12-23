@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { reportResourcePermission } from "../../src/core/computers/reportResourcePermission";
 import { ResourceReporting } from "../../src/core/computers/resourceReporting";
 import { readResourceReporting } from "../../src/core/computers/resourceReportingRead";
 import { dialHome } from "../../src/core/devices/dial";
@@ -10,10 +9,11 @@ import {
   PRIVATE_RESOURCE_ORDER,
   PRIVATE_RESOURCE_PRIORITIES_ORDER,
 } from "../../src/shared/resources";
-import { clusterFixture } from "./clusterFixture";
-import { openDevices, resourcesRegion } from "./deviceFixtures";
+import { clusterComputerName, clusterFixture } from "./clusterFixture";
+import { observeResourcePermission, openDevices, resourceWorker } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { expectRecordBody, recordCard } from "./rails";
+import { shownEntry } from "./stack";
 
 test("SCR-50 opens a task waiting on a work computer's memory pressure", async () => {
   const peers: DeviceGrant[] = [];
@@ -83,32 +83,14 @@ test("SCR-50 opens a task waiting on a work computer's memory pressure", async (
       },
     });
     const workLink = link;
-    const acknowledgments: unknown[] = [];
-    stop = reportResourcePermission(reporting, {
-      state: () => workLink.state(),
-      connection: () => workLink.connection(),
-      reconnect: (welcome) => workLink.reconnect(welcome),
-      invoke: async (channel, args) => {
-        const answer = await workLink.invoke(channel, args);
-        if (
-          channel === "inf:work:resource-reporting" &&
-          Array.isArray(args) &&
-          answer &&
-          typeof answer === "object" &&
-          "ok" in answer &&
-          answer.ok === true
-        )
-          acknowledgments.push(args[0]);
-        return answer;
-      },
-    }).stop;
+    const { acknowledgments, stop: stopNotice } = observeResourcePermission(reporting, workLink);
+    stop = stopNotice;
     link.start();
     await expect.poll(() => workLink.state().contact).toBe("in-reach");
     const enabled = reporting.set(true);
     await expect.poll(() => acknowledgments).toContainEqual(enabled);
     await openDevices(app.page);
-    const resources = resourcesRegion(app.page);
-    const worker = resources.locator("li").filter({ hasText: "Studio Mac 1" });
+    const worker = resourceWorker(app.page, clusterComputerName(1));
     await expect(worker).toContainText(m.resourceDashboardPressure());
     await expect(worker).toContainText(
       m.resourceDashboardMeasured({ cpu: "90", memory: "15", total: "16" }),
@@ -124,9 +106,7 @@ test("SCR-50 opens a task waiting on a work computer's memory pressure", async (
     await key.click();
     await expect(recordCard(app.page)).toHaveAttribute("data-task-record", "sample-1-0");
     await expectRecordBody(app.page);
-    await expect(
-      recordCard(app.page).locator('xpath=ancestor::*[@data-stage-entry="shown"][1]'),
-    ).toHaveCSS("opacity", "1");
+    await expect(shownEntry(app.page)).toHaveCSS("opacity", "1");
   } finally {
     stop?.();
     link?.close();

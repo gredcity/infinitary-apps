@@ -9,6 +9,8 @@ import { seedTask, type TaskSeed } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { type DeviceGrant, parsePairingLink } from "../../src/shared/devices";
 import { scratchDir } from "../helpers/scratchDirs";
+export const clusterComputerName = (index: number) => `Studio Mac ${index}`;
+
 /**
  * `counts[m]` idle crewmates on computer `m` (0 is this Mac), as
  * `sample-<m>-<i>`; `relate` then adds rows and relationships among them,
@@ -36,7 +38,7 @@ export function clusterFixture(
       {
         code: parsePairingLink(link).code,
         kind: "work",
-        name: `Studio Mac ${i}`,
+        name: clusterComputerName(i),
         user: { name: "builder", uid: 502 },
       },
       {

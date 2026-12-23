@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { reportResourcePermission } from "../../src/core/computers/reportResourcePermission";
 import { ResourceReporting } from "../../src/core/computers/resourceReporting";
 import { readResourceReporting } from "../../src/core/computers/resourceReportingRead";
 import { claimLink, dialHome } from "../../src/core/devices/dial";
@@ -7,7 +6,12 @@ import { HomeLink } from "../../src/core/devices/homeLink";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { PRIVATE_RESOURCE_ORDER } from "../../src/shared/resources";
 import { deferred } from "../helpers/deferred";
-import { openDevices, resourcesRegion } from "./deviceFixtures";
+import {
+  observeResourcePermission,
+  openDevices,
+  resourcesRegion,
+  resourceWorker,
+} from "./deviceFixtures";
 import { launchApp } from "./launch";
 
 test("SCR-50 shows a separately permitted work reading and clears it on withdrawal", async () => {
@@ -69,37 +73,18 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       },
     });
     const workLink = link;
-    const acknowledgments: unknown[] = [];
-    const notice = reportResourcePermission(reporting, {
-      state: () => workLink.state(),
-      connection: () => workLink.connection(),
-      reconnect: (welcome) => workLink.reconnect(welcome),
-      invoke: async (channel, args) => {
-        const answer = await workLink.invoke(channel, args);
-        if (
-          channel === "inf:work:resource-reporting" &&
-          Array.isArray(args) &&
-          answer &&
-          typeof answer === "object" &&
-          "ok" in answer &&
-          answer.ok === true
-        )
-          acknowledgments.push(args[0]);
-        return answer;
-      },
-    });
-    stop = notice.stop;
+    const { acknowledgments, stop: stopNotice } = observeResourcePermission(reporting, workLink);
+    stop = stopNotice;
     link.start();
     await expect.poll(() => workLink.state().contact).toBe("in-reach");
     await openDevices(app.page);
     const resources = resourcesRegion(app.page);
-    const worker = resources
-      .locator("li")
-      .filter({ hasText: m.placeRunningAs({ user: "Builder" }) });
+    const worker = resourceWorker(app.page, m.placeRunningAs({ user: "Builder" }));
     await expect(worker).toBeVisible();
     await expect(resources).not.toContainText(
       m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
     );
+    await expect(resources).not.toContainText(m.resourceDashboardMemoryUnknown({ cpu: "37.5" }));
     expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
       false,
     );
@@ -113,6 +98,7 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
     await expect(resources).not.toContainText(
       m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
     );
+    await expect(resources).not.toContainText(m.resourceDashboardMemoryUnknown({ cpu: "37.5" }));
     expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
       false,
     );
@@ -121,10 +107,13 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
     );
     expect(receivedOrders).toContainEqual({ channel: PRIVATE_RESOURCE_ORDER, args: [] });
-    reporting.set(false);
+    const finalWithdrawal = reporting.set(false);
+    await expect.poll(() => acknowledgments).toContainEqual(finalWithdrawal);
+    await expect(worker).toContainText(m.resourceReportingPermissionOff());
     await expect(resources).not.toContainText(
       m.resourceDashboardMeasured({ cpu: "37.5", memory: "6", total: "16" }),
     );
+    await expect(resources).not.toContainText(m.resourceDashboardMemoryUnknown({ cpu: "37.5" }));
   } finally {
     release.resolve();
     stop?.();

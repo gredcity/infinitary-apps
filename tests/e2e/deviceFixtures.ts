@@ -6,6 +6,9 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import type { DeviceView } from "@shared/devices";
 import type { WorkOutcome } from "@shared/remoteLogin";
 import electronPath from "electron";
+import { reportResourcePermission } from "../../src/core/computers/reportResourcePermission";
+import type { ResourceReporting } from "../../src/core/computers/resourceReporting";
+import type { HomeLink } from "../../src/core/devices/homeLink";
 import { appPathsFor } from "../../src/core/paths";
 import type { RowAct } from "../../src/renderer/src/settings/devicesWords";
 import { COMPUTER } from "../../src/shared/deviceNames";
@@ -44,6 +47,32 @@ export const BUILDER = { name: "builder", uid: (process.getuid?.() ?? userInfo()
 
 export const resourcesRegion = (page: Page) =>
   page.locator("[data-devices]").getByRole("region", { name: m.resourceDashboardTitle() });
+
+export const resourceWorker = (page: Page, name: string) =>
+  resourcesRegion(page).getByRole("listitem").filter({ hasText: name });
+
+export function observeResourcePermission(reporting: ResourceReporting, link: HomeLink) {
+  const acknowledgments: unknown[] = [];
+  const notice = reportResourcePermission(reporting, {
+    state: () => link.state(),
+    connection: () => link.connection(),
+    reconnect: (welcome) => link.reconnect(welcome),
+    invoke: async (channel, args) => {
+      const answer = await link.invoke(channel, args);
+      if (
+        channel === "inf:work:resource-reporting" &&
+        Array.isArray(args) &&
+        answer &&
+        typeof answer === "object" &&
+        "ok" in answer &&
+        answer.ok === true
+      )
+        acknowledgments.push(args[0]);
+      return answer;
+    },
+  });
+  return { acknowledgments, stop: notice.stop };
+}
 
 export async function openDevices(page: Page) {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
