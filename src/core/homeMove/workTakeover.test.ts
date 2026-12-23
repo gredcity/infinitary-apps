@@ -21,6 +21,7 @@ import {
   oldHome,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   CLAUDE,
   CODEX,
@@ -33,7 +34,10 @@ import {
   world,
   writeJson,
 } from "../../../tests/helpers/workTakeoverWorld";
+import { ResourceReporting } from "../computers/resourceReporting";
+import { JoinedHome } from "../devices/joinedHome";
 import { HandOverEnd } from "../helper/handOverEnd";
+import { reportingHomeMoves } from "../helper/movedHomeWork";
 import { AccountVault } from "../pi/accountVault";
 import { STANDBY_DIR } from "../standby/keeper";
 import {
@@ -252,6 +256,71 @@ function serviceHost(calls: string[]) {
 }
 
 describe("the hand-over inside the arrive", () => {
+  it(
+    "SCR-50 keeps work reporting withdrawn when an arriving home rolls back its hand-over",
+    async () => {
+      const calls: string[] = [];
+      let handedOver = false;
+      const observed: boolean[] = [];
+      const joined = new JoinedHome(scratchDir("reporting-rollback-"));
+      const reporting = new ResourceReporting(() => ({
+        homePin: "home",
+        deviceId: DEVICE,
+        localPin: "local",
+        joinedAt: 1734379200000,
+        homeNumber: joined.homeNumber(),
+      }));
+      const enabled = reporting.set(true);
+      const moves = reportingHomeMoves(
+        joined,
+        undefined,
+        () => {},
+        () => {},
+        () => handedOver,
+        reporting,
+      );
+      const to = destination(
+        async () => {
+          expect(handedOver).toBe(true);
+          moves.onHomeNumber?.(2);
+          observed.push(reporting.state().enabled);
+          return false;
+        },
+        undefined,
+        undefined,
+        (homeData) => {
+          const host = serviceHost(calls)(homeData);
+          return {
+            ...host,
+            stop: async () => {
+              handedOver = true;
+              await host.stop();
+            },
+            resume: () => {
+              handedOver = false;
+              observed.push(reporting.state().enabled);
+              host.resume();
+            },
+          };
+        },
+      );
+      const workDir = join(to.homeData, "work");
+      serviceFolder(workDir);
+      const { outgoing, progress } = move(oldHome(), to);
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "failed" });
+      expect(calls).toEqual([
+        "stop, its sign-ins there",
+        "first step",
+        "resume, its sign-ins there",
+      ]);
+      expect(observed).toEqual([false, false]);
+      expect(joined.homeNumber()).toBe(1);
+      expect(reporting.state().revision).not.toBe(enabled.revision);
+    },
+    TIMEOUT_MS,
+  );
+
   it(
     "stops the service before anything moves, and a first mate that does not start takes it all back and resumes the service",
     async () => {
