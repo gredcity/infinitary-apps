@@ -74,23 +74,46 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
         return result;
       },
     });
-    const notice = reportResourcePermission(reporting, link);
+    const workLink = link;
+    const acknowledgments: unknown[] = [];
+    const notice = reportResourcePermission(reporting, {
+      state: () => workLink.state(),
+      connection: () => workLink.connection(),
+      reconnect: (welcome) => workLink.reconnect(welcome),
+      invoke: async (channel, args) => {
+        const answer = await workLink.invoke(channel, args);
+        if (
+          channel === "inf:work:resource-reporting" &&
+          Array.isArray(args) &&
+          answer &&
+          typeof answer === "object" &&
+          "ok" in answer &&
+          answer.ok === true
+        )
+          acknowledgments.push(args[0]);
+        return answer;
+      },
+    });
     stop = notice.stop;
     link.start();
     await connected;
     await openDevices(app.page);
     const resources = app.page.locator("[data-devices]").getByRole("region", { name: "Resources" });
-    await expect(resources).toContainText(m.placeRunningAs({ user: "Builder" }));
+    const worker = resources
+      .locator("li")
+      .filter({ hasText: m.placeRunningAs({ user: "Builder" }) });
+    await expect(worker).toBeVisible();
     await expect(resources).not.toContainText("37.5% CPU");
     expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
       false,
     );
     reporting.set(true);
     await started.promise;
-    reporting.set(false);
+    const withdrawn = reporting.set(false);
     release.resolve();
     expect(await delayedResult.promise).toEqual({ status: "unavailable" });
-    await expect(resources).toContainText(m.resourceReportingPermissionOff());
+    await expect.poll(() => acknowledgments).toContainEqual(withdrawn);
+    await expect(worker).toContainText(m.resourceReportingPermissionOff());
     await expect(resources).not.toContainText("37.5% CPU");
     expect(await app.page.evaluate(() => window.infinitary.devices.homeResourcePermission())).toBe(
       false,
