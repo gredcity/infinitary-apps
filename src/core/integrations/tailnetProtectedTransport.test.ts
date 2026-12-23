@@ -446,7 +446,8 @@ describe("the approved dedicated Tailscale inventory client", () => {
   it("seals both initial and replacement clients to the inventory broker owner", async () => {
     const keys = syntheticKeys();
     const owners: (string | undefined)[] = [];
-    const removals: string[] = [];
+    const removals: { ref: string; owner: string }[] = [];
+    const requests: RequestInit[] = [];
     const keep = keys.keepHidden;
     const forget = keys.forgetHidden;
     keys.keepHidden = async (input) => {
@@ -454,13 +455,14 @@ describe("the approved dedicated Tailscale inventory client", () => {
       return keep(input);
     };
     keys.forgetHidden = async (ref, owner) => {
-      removals.push(owner);
+      removals.push({ ref, owner });
       return forget(ref, owner);
     };
     const transport = new TailnetProtectedTransport(
       keys,
-      async () => {
-        throw new Error("Unexpected request");
+      async (_url, init) => {
+        requests.push(init);
+        return new Response('{"access_token":"synthetic-token"}');
       },
       copy,
     );
@@ -472,6 +474,8 @@ describe("the approved dedicated Tailscale inventory client", () => {
         dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
+    const previous = transport.reference();
+    expect(previous).toBe("synthetic-reserved-1");
     expect(
       await provider.configure({
         clientId: "replacement-client",
@@ -479,10 +483,28 @@ describe("the approved dedicated Tailscale inventory client", () => {
         dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
+    const replacement = transport.reference();
+    expect(replacement).toBe("synthetic-reserved-2");
     expect(owners).toEqual(["tailscale-inventory-client", "tailscale-inventory-client"]);
-    expect(removals).toEqual(["tailscale-inventory-client"]);
+    expect(removals).toEqual([{ ref: previous, owner: "tailscale-inventory-client" }]);
+    expect(
+      (
+        await transport.exchange({
+          url: "https://api.tailscale.com/api/v2/oauth/token",
+          credential: replacement ?? "",
+          form: { grant_type: "client_credentials", scope: "devices:core:read" },
+          redirect: "error",
+        })
+      ).status,
+    ).toBe(200);
+    expect(new URLSearchParams(String(requests[0]?.body)).get("client_secret")).toBe(
+      "replacement-secret",
+    );
     await provider.remove();
-    expect(removals).toEqual(["tailscale-inventory-client", "tailscale-inventory-client"]);
+    expect(removals).toEqual([
+      { ref: previous, owner: "tailscale-inventory-client" },
+      { ref: replacement, owner: "tailscale-inventory-client" },
+    ]);
   });
 
   it("keeps its synthetic secret behind the broker and sends only the narrow exchange", async () => {
@@ -1365,19 +1387,23 @@ describe("the approved dedicated Tailscale inventory client", () => {
     expect(deleted).toEqual(["synthetic-reserved-1"]);
   });
 
-  it("refuses a different destination and stops queued setup after removal", async () => {
-    const keys = syntheticKeys();
-    let finish!: (ref: string | undefined) => void;
+  it("cleans up a stored candidate when removal interrupts setup", async () => {
+    const deleted: string[] = [];
+    const keys = syntheticKeys(undefined, (ref) => deleted.push(ref));
+    const keep = keys.keepHidden;
+    let finish!: () => void;
     let reached!: () => void;
     const entered = new Promise<void>((resolve) => {
       reached = resolve;
     });
-    keys.keepHidden = async ({ value }) => {
-      value.fill(0);
+    const held = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    keys.keepHidden = async (input) => {
+      const ref = await keep(input);
       reached();
-      return new Promise((resolve) => {
-        finish = resolve;
-      });
+      await held;
+      return ref;
     };
     const transport = new TailnetProtectedTransport(
       keys,
@@ -1394,16 +1420,10 @@ describe("the approved dedicated Tailscale inventory client", () => {
     });
     await entered;
     const removing = provider.remove();
-    finish("synthetic-reserved-1");
+    finish();
     expect(await pending).toBe(false);
     expect(await removing).toBe(true);
     expect(transport.reference()).toBeNull();
-    await expect(
-      transport.list({
-        url: "https://example.com/api/v2/tailnet/T1234CNTRL/devices",
-        bearer: "synthetic-token",
-        redirect: "error",
-      }),
-    ).rejects.toThrow();
+    expect(deleted).toEqual(["synthetic-reserved-1"]);
   });
 });

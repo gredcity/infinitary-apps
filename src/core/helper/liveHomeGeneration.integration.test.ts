@@ -1,3 +1,4 @@
+import { X509Certificate } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { PrivateResourceReports } from "../computers/privateResourceReports";
 import { RESOURCE_REPORTING_FILE } from "../computers/resourceReporting";
 import { computerName } from "../devices/computerName";
 import { HOME_NUMBER_FILE } from "../devices/homeNumber";
+import { keyPin } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { WorkDevices } from "../placed/workDevices";
 import { askDoor } from "../policy/localYesDoor";
@@ -52,7 +54,17 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
     new JoinedHome(dir).join(grant, 1734379200000);
     writeFileSync(
       join(dir, RESOURCE_REPORTING_FILE),
-      JSON.stringify({ version: 1, enabled: true }),
+      JSON.stringify({
+        version: 1,
+        enabled: true,
+        authority: {
+          homePin: grant.homeKey,
+          deviceId: grant.deviceId,
+          localPin: keyPin(new X509Certificate(grant.cert).publicKey),
+          joinedAt: 1734379200000,
+          homeNumber: 1,
+        },
+      }),
     );
     helper = startHelper({
       dataDir: dir,
@@ -116,6 +128,50 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
     }
   }
 });
+
+it.each(["damaged", "obstructed"] as const)(
+  "SCR-50 ignores a %s legacy reporting path in the running helper",
+  async (legacy) => {
+    const at = await home();
+    const grant = await at.joinWork();
+    const dir = scratchDir("resource-legacy-");
+    new JoinedHome(dir).join(grant, 1734379200000);
+    const path = join(dir, RESOURCE_REPORTING_FILE);
+    if (legacy === "damaged") writeFileSync(path, '{"version":1,');
+    else mkdirSync(path);
+    const started = startHelper({
+      dataDir: dir,
+      homeFolder: scratchDir("resource-legacy-home-"),
+      homeAddresses: () => [],
+      interfaces: () => ({}),
+      privateNetwork: () => false,
+      system: { system: "linux", chip: "x64" },
+      homeFirewall: async () => null,
+      say: () => {},
+      retryMs: [20],
+    });
+    if (!started.ok) throw new Error(started.reason);
+    try {
+      await expect.poll(() => started.run.state().contact).toBe("in-reach");
+      await expect
+        .poll(() => askDoor(dir, { verb: "resource-reporting" }))
+        .toMatchObject({
+          ok: true,
+          resourceReporting: { enabled: false },
+        });
+      expect(await askDoor(dir, { verb: "resource-reporting", enabled: true })).toMatchObject({
+        ok: true,
+        resourceReporting: { enabled: true },
+      });
+      expect(await askDoor(dir, { verb: "resource-reporting", enabled: false })).toMatchObject({
+        ok: true,
+        resourceReporting: { enabled: false },
+      });
+    } finally {
+      await started.run.stop();
+    }
+  },
+);
 
 it("SCR-50 reports off after a higher-number welcome even when its home generation cannot be saved", async () => {
   const notices: boolean[] = [];
