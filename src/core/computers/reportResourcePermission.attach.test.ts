@@ -1,7 +1,5 @@
-import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
 import { PrivateResourceReports } from "./privateResourceReports";
 import { reportResourcePermission } from "./reportResourcePermission";
@@ -27,16 +25,13 @@ it("SCR-50 does not acknowledge an unattached work notice and reconciles after a
     },
   });
   const grant = await at.joinWork();
-  const reporting = new ResourceReporting(
-    join(scratchDir("report-before-attach-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: grant.deviceId,
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: grant.deviceId,
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   reporting.set(true);
   let notice: ReturnType<typeof reportResourcePermission> | undefined;
   const followed = follow(grant, {

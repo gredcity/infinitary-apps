@@ -1,6 +1,4 @@
-import { join } from "node:path";
 import { expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ResourceReporting } from "./resourceReporting";
 import { readResourceReporting } from "./resourceReportingRead";
 
@@ -27,10 +25,7 @@ const observation = {
 };
 
 it("SCR-50 returns aggregate use only while reporting and the selected session remain authorized", async () => {
-  const reporting = new ResourceReporting(
-    join(scratchDir("resource-reporting-read-"), "permission.json"),
-    () => authority,
-  );
+  const reporting = new ResourceReporting(() => authority);
   let current = true;
   const session = { current: () => current };
   let samples = 0;
@@ -61,10 +56,7 @@ it("SCR-50 returns aggregate use only while reporting and the selected session r
 it.each(["permission", "repeated-enable", "session"] as const)(
   "SCR-50 discards a sample if %s changes while it is in flight",
   async (change) => {
-    const reporting = new ResourceReporting(
-      join(scratchDir("resource-reporting-race-"), "permission.json"),
-      () => authority,
-    );
+    const reporting = new ResourceReporting(() => authority);
     reporting.set(true);
     let current = true;
     let release!: (value: unknown) => void;

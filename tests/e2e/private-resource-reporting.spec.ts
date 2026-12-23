@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { reportResourcePermission } from "../../src/core/computers/reportResourcePermission";
 import { ResourceReporting } from "../../src/core/computers/resourceReporting";
@@ -7,7 +6,6 @@ import { claimLink, dialHome } from "../../src/core/devices/dial";
 import { HomeLink } from "../../src/core/devices/homeLink";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { PRIVATE_RESOURCE_ORDER } from "../../src/shared/resources";
-import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 
@@ -27,16 +25,13 @@ test("SCR-50 shows a separately permitted work reading and clears it on withdraw
       name: "Office desktop",
       user: { name: "builder", uid: (process.getuid?.() ?? 0) + 1 },
     });
-    const reporting = new ResourceReporting(
-      join(scratchDir("reporting-journey-"), "permission.json"),
-      () => ({
-        homePin: "home-key",
-        deviceId: grant.deviceId,
-        localPin: "worker-key",
-        joinedAt: 1000,
-        homeNumber: 1,
-      }),
-    );
+    const reporting = new ResourceReporting(() => ({
+      homePin: "home-key",
+      deviceId: grant.deviceId,
+      localPin: "worker-key",
+      joinedAt: 1000,
+      homeNumber: 1,
+    }));
     let ready!: () => void;
     const connected = new Promise<void>((resolve) => {
       ready = resolve;

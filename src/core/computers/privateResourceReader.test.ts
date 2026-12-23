@@ -1,8 +1,6 @@
-import { join } from "node:path";
 import { PRIVATE_RESOURCE_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
 import { readPrivateResources } from "./privateResourceReader";
 import { ResourceReporting } from "./resourceReporting";
@@ -13,16 +11,13 @@ afterEach(stopHomeLinks);
 it("SCR-50 accepts only a permitted aggregate report on the current work connection", async () => {
   const at = await home();
   const grant = await at.joinWork();
-  const reporting = new ResourceReporting(
-    join(scratchDir("private-resource-wire-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: grant.deviceId,
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: grant.deviceId,
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   let started!: () => void;
   let release!: () => void;
   let delay = false;

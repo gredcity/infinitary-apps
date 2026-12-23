@@ -464,22 +464,24 @@ describe("the approved dedicated Tailscale inventory client", () => {
       },
       copy,
     );
+    const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
     expect(
-      await transport.setDedicatedClient({
-        id: "synthetic-client",
-        secret: Buffer.from("synthetic-secret"),
-        readOnlyClient: true,
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
     expect(
-      await transport.setDedicatedClient({
-        id: "replacement-client",
-        secret: Buffer.from("replacement-secret"),
-        readOnlyClient: true,
+      await provider.configure({
+        clientId: "replacement-client",
+        clientSecret: Buffer.from("replacement-secret"),
+        dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
     expect(owners).toEqual(["tailscale-inventory-client", "tailscale-inventory-client"]);
-    await transport.removeClient();
+    expect(removals).toEqual(["tailscale-inventory-client"]);
+    await provider.remove();
     expect(removals).toEqual(["tailscale-inventory-client", "tailscale-inventory-client"]);
   });
 
@@ -493,9 +495,14 @@ describe("the approved dedicated Tailscale inventory client", () => {
       },
       copy,
     );
+    const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
     const secret = Buffer.from("synthetic-secret");
     expect(
-      await transport.setDedicatedClient({ id: "synthetic-client", secret, readOnlyClient: true }),
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: secret,
+        dedicatedReadOnlyClient: true,
+      }),
     ).toBe(true);
     expect(secret.every((byte) => byte === 0)).toBe(true);
     const ref = transport.reference();
@@ -871,16 +878,17 @@ describe("the approved dedicated Tailscale inventory client", () => {
       },
       copy,
     );
+    const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
     expect(
-      await transport.setDedicatedClient({
-        id: "synthetic-client",
-        secret: Buffer.from("synthetic-secret"),
-        readOnlyClient: true,
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
     const exchange = transport.exchange({
       url: "https://api.tailscale.com/api/v2/oauth/token",
-      credential: "synthetic-ref",
+      credential: transport.reference() ?? "",
       form: { grant_type: "client_credentials", scope: "devices:core:read" },
       redirect: "error",
     });
@@ -918,17 +926,18 @@ describe("the approved dedicated Tailscale inventory client", () => {
       },
       copy,
     );
+    const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
     expect(
-      await transport.setDedicatedClient({
-        id: "synthetic-client",
-        secret: Buffer.from("synthetic-secret"),
-        readOnlyClient: true,
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
     transport.selectNamespace("T1234CNTRL");
     const input = {
       url: "https://api.tailscale.com/api/v2/oauth/token",
-      credential: "synthetic-ref",
+      credential: transport.reference() ?? "",
       form: { grant_type: "client_credentials" as const, scope: "devices:core:read" as const },
       redirect: "error" as const,
     };
@@ -1276,35 +1285,41 @@ describe("the approved dedicated Tailscale inventory client", () => {
   });
 
   it("retains the previous client when its replacement is invalid", async () => {
+    const keys = syntheticKeys();
     const transport = new TailnetProtectedTransport(
-      syntheticKeys(),
+      keys,
       async () => {
         throw new Error("Unexpected request");
       },
       copy,
     );
+    const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
     expect(
-      await transport.setDedicatedClient({
-        id: "synthetic-client",
-        secret: Buffer.from("synthetic-secret"),
-        readOnlyClient: true,
+      await provider.configure({
+        clientId: "synthetic-client",
+        clientSecret: Buffer.from("synthetic-secret"),
+        dedicatedReadOnlyClient: true,
       }),
     ).toBe(true);
     const previous = transport.reference();
     const replacement = Buffer.from("replacement-secret");
     expect(
-      await transport.setDedicatedClient({ id: "", secret: replacement, readOnlyClient: true }),
+      await provider.configure({
+        clientId: "",
+        clientSecret: replacement,
+        dedicatedReadOnlyClient: true,
+      }),
     ).toBe(false);
     expect(transport.reference()).toBe(previous);
     expect(replacement.every((byte) => byte === 0)).toBe(true);
     if (!previous) throw new Error("The synthetic client was not saved");
+    keys.reference = async () => previous;
     const reused = Buffer.from("replacement-secret");
     expect(
-      await transport.setDedicatedClient({
-        id: "replacement-client",
-        secret: reused,
-        readOnlyClient: true,
-        ref: previous,
+      await provider.configure({
+        clientId: "replacement-client",
+        clientSecret: reused,
+        dedicatedReadOnlyClient: true,
       }),
     ).toBe(false);
     expect(transport.reference()).toBe(previous);
@@ -1353,8 +1368,13 @@ describe("the approved dedicated Tailscale inventory client", () => {
   it("refuses a different destination and stops queued setup after removal", async () => {
     const keys = syntheticKeys();
     let finish!: (ref: string | undefined) => void;
+    let reached!: () => void;
+    const entered = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
     keys.keepHidden = async ({ value }) => {
       value.fill(0);
+      reached();
       return new Promise((resolve) => {
         finish = resolve;
       });
@@ -1366,14 +1386,17 @@ describe("the approved dedicated Tailscale inventory client", () => {
       },
       copy,
     );
-    const pending = transport.setDedicatedClient({
-      id: "synthetic-client",
-      secret: Buffer.from("synthetic-secret"),
-      readOnlyClient: true,
+    const provider = createTailnetProvider(transport, () => 1000, syntheticStore());
+    const pending = provider.configure({
+      clientId: "synthetic-client",
+      clientSecret: Buffer.from("synthetic-secret"),
+      dedicatedReadOnlyClient: true,
     });
-    await transport.removeClient();
-    finish("synthetic-ref");
+    await entered;
+    const removing = provider.remove();
+    finish("synthetic-reserved-1");
     expect(await pending).toBe(false);
+    expect(await removing).toBe(true);
     expect(transport.reference()).toBeNull();
     await expect(
       transport.list({

@@ -33,10 +33,7 @@ export class ResourceReporting {
     }
   }
 
-  constructor(
-    _path: string,
-    private readonly authority: () => Authority | null,
-  ) {}
+  constructor(private readonly authority: () => Authority | null) {}
 
   state(): { enabled: boolean; revision: string } {
     let current: string | null = null;

@@ -23,7 +23,7 @@ it.each([false, true])(
       },
     });
     const grant = await at.joinWork();
-    const reporting = new ResourceReporting("unused", () => ({
+    const reporting = new ResourceReporting(() => ({
       homePin: "home",
       deviceId: grant.deviceId,
       localPin: "worker",

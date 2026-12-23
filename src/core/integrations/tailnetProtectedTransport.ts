@@ -122,54 +122,6 @@ export class TailnetProtectedTransport implements TailnetSyntheticTransport {
     }
   }
 
-  async setDedicatedClient(input: {
-    id: string;
-    secret: Buffer;
-    readOnlyClient: true;
-    ref?: string;
-  }): Promise<boolean> {
-    this.invalidate();
-    const generation = this.generation;
-    const previous = this.client;
-    this.listUrl = null;
-    this.issuedBearer = null;
-    try {
-      if (
-        !input.id.trim() ||
-        input.id !== input.id.trim() ||
-        input.id.length > 256 ||
-        input.readOnlyClient !== true ||
-        !input.secret.length ||
-        !this.keys.shown()
-      )
-        return false;
-      const ref = input.ref ?? (previous ? await this.reserveReference() : undefined);
-      if (previous && (!ref || ref === previous.ref)) return false;
-      const kept = await this.saveCandidate(input.id, input.secret, ref);
-      if (!kept) return false;
-      if (generation !== this.generation) {
-        await this.keys.forgetHidden(kept, BROKER);
-        return false;
-      }
-      if (
-        previous &&
-        previous.ref !== kept &&
-        !(await this.keys.forgetHidden(previous.ref, BROKER))
-      ) {
-        await this.keys.forgetHidden(kept, BROKER);
-        return false;
-      }
-      if (generation !== this.generation) {
-        await this.keys.forgetHidden(kept, BROKER);
-        return false;
-      }
-      this.client = { id: input.id, ref: kept };
-      return true;
-    } finally {
-      input.secret.fill(0);
-    }
-  }
-
   async saveCandidate(id: string, secret: Buffer, ref?: string): Promise<string | undefined> {
     if (!id.trim() || id !== id.trim() || id.length > 256 || !secret.length || !this.keys.shown())
       return undefined;

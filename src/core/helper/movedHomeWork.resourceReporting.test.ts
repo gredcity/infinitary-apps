@@ -22,7 +22,7 @@ it("SCR-50 revokes the live reporting grant before a home generation change even
     },
     1734379200000,
   );
-  const reporting = new ResourceReporting(join(dir, "old-permission.json"), () => ({
+  const reporting = new ResourceReporting(() => ({
     homePin: "home",
     deviceId: "studio",
     localPin: "local",

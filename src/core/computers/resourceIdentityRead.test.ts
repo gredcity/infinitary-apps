@@ -1,6 +1,4 @@
-import { join } from "node:path";
 import { expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { readResourceIdentity } from "./resourceIdentityRead";
 import { ResourceReporting } from "./resourceReporting";
 
@@ -14,10 +12,7 @@ const authority = {
 const identity = "a".repeat(64);
 
 it("SCR-50 reads a grouping identity only for an authorized work session", async () => {
-  const reporting = new ResourceReporting(
-    join(scratchDir("resource-identity-"), "permission.json"),
-    () => authority,
-  );
+  const reporting = new ResourceReporting(() => authority);
   let calls = 0;
   let current = true;
   let guard: (() => boolean) | undefined;
@@ -45,10 +40,7 @@ it("SCR-50 reads a grouping identity only for an authorized work session", async
 it.each(["permission", "repeated-enable", "session"] as const)(
   "SCR-50 rejects a grouping identity if %s changes before it is returned",
   async (change) => {
-    const reporting = new ResourceReporting(
-      join(scratchDir("resource-identity-race-"), "permission.json"),
-      () => authority,
-    );
+    const reporting = new ResourceReporting(() => authority);
     reporting.set(true);
     let current = true;
     let release!: (value: string) => void;

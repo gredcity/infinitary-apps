@@ -1,9 +1,7 @@
-import { join } from "node:path";
 import { currentLanguage, setCurrentLanguage } from "@shared/i18n/current";
 import { PRIVATE_RESOURCE_ORDER, PRIVATE_RESOURCE_SELECTION_LIVE } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
 import { PrivateResourceReports } from "./privateResourceReports";
 import { reportResourcePermission } from "./reportResourcePermission";
@@ -95,16 +93,13 @@ it("SCR-50 drops a private report when consent changes or its work session ends"
     },
   });
   const grant = await at.joinWork();
-  const reporting = new ResourceReporting(
-    join(scratchDir("report-cache-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: grant.deviceId,
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: grant.deviceId,
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   const observation = {
     status: "sampled",
     epoch: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",

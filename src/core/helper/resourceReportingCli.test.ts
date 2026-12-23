@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { OWN_IDENTITY } from "@shared/codeNames";
 import { currentLanguage, setCurrentLanguage } from "@shared/i18n/current";
@@ -18,10 +17,7 @@ it("SCR-50 lets the person at a work computer control its own reporting permissi
     joinedAt: 1734379200000,
     homeNumber: 1,
   };
-  const resourceReporting = new ResourceReporting(
-    join(dataDir, "resource-reporting.json"),
-    () => authority,
-  );
+  const resourceReporting = new ResourceReporting(() => authority);
   const yes = createLocalYes({
     folder: dataDir,
     required: () => true,

@@ -1,8 +1,6 @@
-import { join } from "node:path";
 import { PRIVATE_RESOURCE_IDENTITY_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
 import { readPrivateResourceIdentity } from "./privateResourceIdentity";
 import { readResourceIdentity } from "./resourceIdentityRead";
@@ -13,16 +11,13 @@ afterEach(stopHomeLinks);
 it("SCR-50 reads only a permitted identity from the current work session", async () => {
   const at = await home();
   const grant = await at.joinWork();
-  const reporting = new ResourceReporting(
-    join(scratchDir("private-resource-identity-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: grant.deviceId,
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: grant.deviceId,
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   const identity = "a".repeat(64);
   let delay = false;
   let entered!: () => void;

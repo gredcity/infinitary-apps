@@ -1,6 +1,4 @@
-import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { contractChange } from "../connection/contractChanges";
 import type { HomeLinkState } from "../devices/homeLink";
 import { reportResourcePermission } from "./reportResourcePermission";
@@ -15,10 +13,7 @@ it("SCR-50 sends one withdrawal when authority changes during a notice", () => {
     homeNumber: 1,
   };
   let reads = 0;
-  const reporting = new ResourceReporting(
-    join(scratchDir("report-notice-"), "reporting.json"),
-    () => (++reads === 1 ? authority : null),
-  );
+  const reporting = new ResourceReporting(() => (++reads === 1 ? authority : null));
   const notices: unknown[] = [];
   const state: HomeLinkState = {
     contact: "in-reach",
@@ -51,10 +46,7 @@ it("SCR-50 sends one withdrawal when authority changes during a notice", () => {
 });
 
 it("SCR-50 leaves an ineligible helper link connected without sending a permission notice", () => {
-  const reporting = new ResourceReporting(
-    join(scratchDir("report-ineligible-"), "permission.json"),
-    () => null,
-  );
+  const reporting = new ResourceReporting(() => null);
   const state: HomeLinkState = {
     contact: "in-reach",
     access: null,
@@ -83,16 +75,13 @@ it("SCR-50 leaves an ineligible helper link connected without sending a permissi
 it("SCR-50 limits repeated rejected enables across welcomes", async () => {
   vi.useFakeTimers();
   try {
-    const reporting = new ResourceReporting(
-      join(scratchDir("report-reject-"), "permission.json"),
-      () => ({
-        homePin: "home",
-        deviceId: "work",
-        localPin: "worker",
-        joinedAt: 1000,
-        homeNumber: 1,
-      }),
-    );
+    const reporting = new ResourceReporting(() => ({
+      homePin: "home",
+      deviceId: "work",
+      localPin: "worker",
+      joinedAt: 1000,
+      homeNumber: 1,
+    }));
     reporting.set(true);
     const state: HomeLinkState = {
       contact: "in-reach",
@@ -145,10 +134,7 @@ it("SCR-50 disconnects on a superseded enable but not the initial off on a new w
       joinedAt: 1734379200000,
       homeNumber: 1,
     };
-    const reporting = new ResourceReporting(
-      join(scratchDir("report-notice-"), "reporting.json"),
-      () => authority,
-    );
+    const reporting = new ResourceReporting(() => authority);
     let welcome = 1;
     const sent: boolean[] = [];
     const reconnects: number[] = [];

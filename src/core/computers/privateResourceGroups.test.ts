@@ -1,8 +1,6 @@
-import { join } from "node:path";
 import { PRIVATE_RESOURCE_IDENTITY_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
 import { PrivateResourceReports } from "./privateResourceReports";
 import { readResourceIdentity } from "./resourceIdentityRead";
@@ -15,7 +13,7 @@ it("SCR-50 groups work endpoints only while their own reporting grants remain cu
   const first = await at.joinWork();
   const second = await at.joinWork();
   const permission = (deviceId: string) =>
-    new ResourceReporting(join(scratchDir("resource-groups-"), "permission.json"), () => ({
+    new ResourceReporting(() => ({
       homePin: "home-key",
       deviceId,
       localPin: "work-key",

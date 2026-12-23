@@ -67,7 +67,7 @@ import { privateResourceSample } from "../computers/privateResourceSample";
 import { reportResourcePermission } from "../computers/reportResourcePermission";
 import { readResourceIdentity } from "../computers/resourceIdentityRead";
 import { readResourcePriorities } from "../computers/resourcePriorityRead";
-import { RESOURCE_REPORTING_FILE, ResourceReporting } from "../computers/resourceReporting";
+import { ResourceReporting } from "../computers/resourceReporting";
 import { readResourceReporting } from "../computers/resourceReportingRead";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -290,7 +290,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // Each task's key as its home opened it here, once the conversations
   // have loaded (below); none before, as a computer given no work has none.
   let taskKeyOf = (_task: string): string | null => null;
-  const resourceReporting = new ResourceReporting(join(dataDir, RESOURCE_REPORTING_FILE), () => {
+  const resourceReporting = new ResourceReporting(() => {
     const current = joinedHome.read();
     if (!current) return null;
     return {

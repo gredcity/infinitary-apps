@@ -1,20 +1,15 @@
-import { join } from "node:path";
 import { expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { readResourcePriorities } from "./resourcePriorityRead";
 import { ResourceReporting } from "./resourceReporting";
 
 it("SCR-50 counts every two-run priority pair once, running holds apart from waiting ones", () => {
-  const reporting = new ResourceReporting(
-    join(scratchDir("priority-pairs-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: "work-device",
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: "work-device",
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   reporting.set(true);
   const expected = [
     [

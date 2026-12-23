@@ -5,7 +5,6 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ResourceReporting } from "./resourceReporting";
 
 it("SCR-50 keeps resource reporting off until this computer opts in and binds it to its home", () => {
-  const path = join(scratchDir("resource-reporting-"), "reporting.json");
   const authority = {
     homePin: "home-public-key",
     deviceId: "work-computer",
@@ -14,11 +13,11 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
     homeNumber: 1,
   };
   let current = authority;
-  const reporting = new ResourceReporting(path, () => current);
+  const reporting = new ResourceReporting(() => current);
   expect(reporting.state().enabled).toBe(false);
   const enabled = reporting.set(true);
   expect(enabled.enabled).toBe(true);
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+  expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
   for (const changed of [
     { ...authority, homeNumber: 2 },
     { ...authority, homePin: "other-home-public-key" },
@@ -27,7 +26,7 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
     { ...authority, deviceId: "other-work-computer" },
   ]) {
     let active = authority;
-    const instance = new ResourceReporting(path, () => active);
+    const instance = new ResourceReporting(() => active);
     const grant = instance.set(true);
     active = changed;
     const revoked = instance.state();
@@ -43,7 +42,7 @@ it("SCR-50 keeps resource reporting off until this computer opts in and binds it
   expect(reporting.state().enabled).toBe(false);
   const disabled = reporting.set(false);
   expect(disabled.enabled).toBe(false);
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+  expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
 });
 
 it("SCR-50 ignores a replayed grant and withdraws even when the old path is obstructed", () => {
@@ -55,22 +54,21 @@ it("SCR-50 ignores a replayed grant and withdraws even when the old path is obst
     joinedAt: 1734379200000,
     homeNumber: 1,
   };
-  const reporting = new ResourceReporting(path, () => authority);
+  const reporting = new ResourceReporting(() => authority);
   const old = JSON.stringify({ version: 1, authority, enabled: true });
   writeFileSync(path, old);
   reporting.set(true);
   reporting.set(false);
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+  expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
   rmSync(path);
   mkdirSync(path);
   reporting.set(true);
   expect(reporting.set(false).enabled).toBe(false);
   expect(reporting.state().enabled).toBe(false);
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+  expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
 });
 
 it("SCR-50 notifies observers when reporting permission changes", () => {
-  const path = join(scratchDir("resource-reporting-"), "reporting.json");
   const authority = {
     homePin: "home-public-key",
     deviceId: "work-computer",
@@ -78,7 +76,7 @@ it("SCR-50 notifies observers when reporting permission changes", () => {
     joinedAt: 1734379200000,
     homeNumber: 1,
   };
-  const reporting = new ResourceReporting(path, () => authority);
+  const reporting = new ResourceReporting(() => authority);
   const states: boolean[] = [];
   const stop = reporting.subscribe(() => states.push(reporting.state().enabled));
   reporting.set(true);
@@ -89,7 +87,6 @@ it("SCR-50 notifies observers when reporting permission changes", () => {
 });
 
 it("SCR-50 notifies withdrawal if reauthorization lacks a current home", () => {
-  const path = join(scratchDir("resource-reporting-"), "reporting.json");
   const authority = {
     homePin: "home-public-key",
     deviceId: "work-computer",
@@ -98,7 +95,7 @@ it("SCR-50 notifies withdrawal if reauthorization lacks a current home", () => {
     homeNumber: 1,
   };
   let connected = true;
-  const reporting = new ResourceReporting(path, () => (connected ? authority : null));
+  const reporting = new ResourceReporting(() => (connected ? authority : null));
   reporting.set(true);
   const states: boolean[] = [];
   reporting.subscribe(() => states.push(reporting.state().enabled));
@@ -118,5 +115,5 @@ it("SCR-50 treats a damaged or unrecognized local grant as off", () => {
     homeNumber: 1,
   };
   writeFileSync(path, '{"version":2,"enabled":true}');
-  expect(new ResourceReporting(path, () => authority).state().enabled).toBe(false);
+  expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
 });

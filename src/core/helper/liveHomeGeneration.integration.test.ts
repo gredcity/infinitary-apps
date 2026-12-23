@@ -1,9 +1,10 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PrivateResourceReports } from "../computers/privateResourceReports";
+import { RESOURCE_REPORTING_FILE } from "../computers/resourceReporting";
 import { computerName } from "../devices/computerName";
 import { HOME_NUMBER_FILE } from "../devices/homeNumber";
 import { JoinedHome } from "../devices/joinedHome";
@@ -49,6 +50,10 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
     );
     const dir = scratchDir("resource-live-orders-");
     new JoinedHome(dir).join(grant, 1734379200000);
+    writeFileSync(
+      join(dir, RESOURCE_REPORTING_FILE),
+      JSON.stringify({ version: 1, enabled: true }),
+    );
     helper = startHelper({
       dataDir: dir,
       homeFolder: scratchDir("resource-live-home-"),
@@ -62,6 +67,12 @@ it("SCR-50 carries a work grant and private orders through the running helper", 
     });
     if (!helper.ok) throw new Error(helper.reason);
     await expect.poll(() => work.workSession(grant.deviceId)).toBeDefined();
+    await expect
+      .poll(async () => {
+        const answer = await askDoor(dir, { verb: "resource-reporting" });
+        return answer?.ok ? answer.resourceReporting?.enabled : undefined;
+      })
+      .toBe(false);
     await expect
       .poll(async () => (await askDoor(dir, { verb: "resource-reporting", enabled: true }))?.ok)
       .toBe(true);

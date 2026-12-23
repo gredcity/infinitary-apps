@@ -23,7 +23,7 @@ it("SCR-50 only accepts the reporting switch from the person at this computer", 
     joinedAt: 1734379200000,
     homeNumber: 1,
   };
-  const reporting = new ResourceReporting(join(folder, "resource-reporting.json"), () => authority);
+  const reporting = new ResourceReporting(() => authority);
   const yes = createLocalYes({ folder, required: () => true, computer: () => "Work computer" });
   const door = new LocalYesDoorServer({ folder, yes, resourceReporting: reporting });
   await door.open();
@@ -39,10 +39,7 @@ it("SCR-50 only accepts the reporting switch from the person at this computer", 
       resourceReporting: { enabled: true },
     });
     expect(reporting.state().enabled).toBe(true);
-    expect(
-      new ResourceReporting(join(folder, "resource-reporting.json"), () => authority).state()
-        .enabled,
-    ).toBe(false);
+    expect(new ResourceReporting(() => authority).state().enabled).toBe(false);
     expect(await askDoor(folder, { verb: "resource-reporting", enabled: false })).toMatchObject({
       ok: true,
       resourceReporting: { enabled: false },

@@ -1,8 +1,6 @@
-import { join } from "node:path";
 import { PRIVATE_RESOURCE_PRIORITIES_ORDER } from "@shared/resources";
 import { afterEach, expect, it } from "vitest";
 import { follow, home, stopHomeLinks } from "../../../tests/helpers/homeLinkHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WorkDevices } from "../placed/workDevices";
 import { PrivateResourceReports } from "./privateResourceReports";
 import { readResourcePriorities } from "./resourcePriorityRead";
@@ -13,16 +11,13 @@ afterEach(stopHomeLinks);
 it("SCR-50 clears private work priority counts on withdrawal and rejects an old response", async () => {
   const at = await home();
   const grant = await at.joinWork();
-  const reporting = new ResourceReporting(
-    join(scratchDir("private-priorities-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: grant.deviceId,
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: grant.deviceId,
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   const runs = [
     {
       id: "3e62f8b0-271d-4b04-85d3-cb049fc2e519",

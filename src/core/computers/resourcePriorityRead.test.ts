@@ -1,20 +1,15 @@
-import { join } from "node:path";
 import { expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { readResourcePriorities } from "./resourcePriorityRead";
 import { ResourceReporting } from "./resourceReporting";
 
 it("SCR-50 counts running and waiting run priorities apart, only for the current reporting grant and session", () => {
-  const reporting = new ResourceReporting(
-    join(scratchDir("priority-read-"), "permission.json"),
-    () => ({
-      homePin: "home-key",
-      deviceId: "work-device",
-      localPin: "work-key",
-      joinedAt: 1000,
-      homeNumber: 1,
-    }),
-  );
+  const reporting = new ResourceReporting(() => ({
+    homePin: "home-key",
+    deviceId: "work-device",
+    localPin: "work-key",
+    joinedAt: 1000,
+    homeNumber: 1,
+  }));
   let current = true;
   let guard: (() => boolean) | undefined;
   const session = {
