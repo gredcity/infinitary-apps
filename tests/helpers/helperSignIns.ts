@@ -456,8 +456,6 @@ export async function joined(
     const [request] = parseInvokeRequest(channel, rawArgs) as [never];
     if (channel === "inf:work:sign-in") return signIns.step(actor.deviceId, request);
     if (channel === "inf:work:sign-ins") return signIns.changed(actor.deviceId, request);
-    // A computer's resource-reporting permission, acknowledged once its work session is attached,
-    // as the real home's dispatcher does; an unacknowledged notice makes the helper reconnect.
     if (channel === "inf:work:resource-reporting" && work.workSession(actor.deviceId))
       return { ok: true };
     throw new Error(`Rejected ${channel}`);

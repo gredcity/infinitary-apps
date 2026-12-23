@@ -186,8 +186,6 @@ export function standInHome() {
     // on reaching the home and on each change (docs/managed-policy.md), not a
     // crewmate's work, so it is kept apart from the effects the tests order.
     if (channel === "inf:work:policy") return { ok: true };
-    // Likewise its resource-reporting permission, which the real home acknowledges
-    // (src/core/dispatcher.ts); an unacknowledged notice makes the helper reconnect.
     if (channel === "inf:work:resource-reporting") return { ok: true };
     if (channel === "inf:work:events") {
       const gate = gates.get(channel);

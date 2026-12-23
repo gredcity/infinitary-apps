@@ -155,9 +155,6 @@ export async function world(
   const listen = () =>
     startConnection({
       dispatch: (async (channel: string, _args: unknown, actor?: CoreActor) => {
-        // A computer's resource-reporting permission, acknowledged once its work session is
-        // attached, as the real home's dispatcher does; an unacknowledged notice makes the
-        // helper reconnect, which these tests would count as extra connections.
         if (
           channel === "inf:work:resource-reporting" &&
           actor?.kind === "device" &&
