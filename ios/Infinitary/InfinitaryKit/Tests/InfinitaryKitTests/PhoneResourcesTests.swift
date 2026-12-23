@@ -185,10 +185,10 @@ struct PhoneResourcesTests {
                 switch channel {
                 case .homeResourcePermission: return .bool(true)
                 case .homeResource: homes += 1; return home
-                case .privateResources: work += 1; return await replies.stream.first { _ in true }
+                case .privateResources: work += 1; return await replies.stream.first { @Sendable _ in true }
                 default: return nil
                 }
-            }, wait: { _ = await ticks.stream.first { _ in true } })
+            }, wait: { _ = await ticks.stream.first { @Sendable _ in true } })
         }
         defer { following.cancel(); ticks.continuation.finish(); replies.continuation.finish(); session.stop() }
         func until(_ ready: () -> Bool) async throws {
