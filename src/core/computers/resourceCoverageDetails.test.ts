@@ -137,6 +137,88 @@ it("SCR-50 treats private-only polling as active and idle checks survive wall-cl
   }
 });
 
+it("SCR-50 runs both idle checks when wall time rolls back by a full minute", async () => {
+  vi.useFakeTimers();
+  const session = { generation: Symbol(), changes: ["private-resource-reporting"] };
+  const ask = vi.fn(async (_id: string, _channel: string) => ({ status: "unavailable" }));
+  const reports = new PrivateResourceReports({
+    workSession: () => session,
+    onWorkSession: () => () => {},
+    ask,
+  });
+  try {
+    reports.heard("work", true, "enabled");
+    reports.refreshAll();
+    await vi.advanceTimersByTimeAsync(0);
+    vi.setSystemTime(Date.now() - 60_000);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(ask.mock.calls.filter(([, channel]) => channel === PRIVATE_RESOURCE_ORDER)).toHaveLength(
+      3,
+    );
+    expect(reports.view({ currentRuns: () => undefined })[0]?.details).toMatchObject({
+      missed: true,
+    });
+  } finally {
+    reports.dispose();
+    vi.useRealTimers();
+  }
+});
+
+it.each(["sampled", "unavailable"] as const)(
+  "SCR-50 treats an idle %s response overtaken by activity as active",
+  async (status) => {
+    vi.useFakeTimers();
+    const session = { generation: Symbol(), changes: ["private-resource-reporting"] };
+    let release: (value: unknown) => void = () => {};
+    const pending = new Promise<unknown>((resolve) => {
+      release = resolve;
+    });
+    let first = true;
+    const ask = vi.fn(async (_id: string, channel: string) => {
+      if (channel !== PRIVATE_RESOURCE_ORDER) return null;
+      if (first) {
+        first = false;
+        return pending;
+      }
+      return { status: "unavailable" };
+    });
+    const reports = new PrivateResourceReports({
+      workSession: () => session,
+      onWorkSession: () => () => {},
+      ask,
+    });
+    const loads = { currentRuns: () => undefined };
+    try {
+      reports.heard("work", true, "enabled");
+      await vi.advanceTimersByTimeAsync(60_000);
+      await vi.advanceTimersByTimeAsync(1_000);
+      reports.refreshAll();
+      release(
+        status === "sampled"
+          ? {
+              status,
+              sampleMs: 250,
+              logicalCpus: 8,
+              idleFraction: 0.5,
+              memoryTotalBytes: 16_000_000_000,
+            }
+          : { status },
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      if (status === "sampled") {
+        expect(reports.view(loads)[0]?.details).toMatchObject({ idle: false, failed: false });
+      } else {
+        await vi.advanceTimersByTimeAsync(59_000);
+        expect(reports.view(loads)[0]?.details).toMatchObject({ failed: true, missed: false });
+      }
+    } finally {
+      release(null);
+      reports.dispose();
+      vi.useRealTimers();
+    }
+  },
+);
+
 it("SCR-50 keeps idle report age, missed checks and current declarations only within the selected grant", async () => {
   vi.useFakeTimers();
   const session = {

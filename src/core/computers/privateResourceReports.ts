@@ -258,11 +258,11 @@ export class PrivateResourceReports {
       return;
     if (
       this.lastRefresh !== undefined &&
-      now >= this.lastRefresh &&
-      now - this.lastRefresh < RESOURCE_REFRESH_MS
+      clockNow >= this.lastRefresh &&
+      clockNow - this.lastRefresh < RESOURCE_REFRESH_MS
     )
       return;
-    this.lastRefresh = now;
+    this.lastRefresh = clockNow;
     const due = (run: { at: number; pending: boolean } | undefined) =>
       !run || (!run.pending && (now < run.at || now - run.at >= IDENTITY_REFRESH_MS));
     if (this.readHomeIdentity && this.homeAllowed() && due(this.homeIdentityRun)) {
