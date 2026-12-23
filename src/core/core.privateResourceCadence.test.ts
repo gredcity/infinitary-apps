@@ -1,5 +1,4 @@
 import { rmSync } from "node:fs";
-import { join } from "node:path";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import {
   PRIVATE_RESOURCE_IDENTITY_ORDER,
@@ -8,11 +7,13 @@ import {
 } from "@shared/resources";
 import { expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
+import { claimedPort } from "../../tests/helpers/claimedPort";
 import { connectClient } from "../../tests/helpers/connectionClient";
-import { home } from "../../tests/helpers/connectionHome";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startCore } from "./index";
+import { openHomeConnection } from "../main/homeConnection";
 import { dialLocalDoor } from "./connection/localDoor";
+import { claimLink } from "./devices/dial";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { ResourceSampler } from "./placed/resourceSampler";
 
@@ -30,8 +31,10 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     "INFINITARY_MEMORY_PRESSURE",
     "INFINITARY_RESOURCE_IDENTITY_FIXTURE",
     "INFINITARY_QUOTA_FIXTURE_DIR",
+    "INFINITARY_CONNECTION_LOOPBACK_PORT",
   ] as const;
   const previous = new Map(envNames.map((name) => [name, process.env[name]]));
+  process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(await claimedPort());
   process.env.PI_OFFLINE = "1";
   process.env.INFINITARY_RESOURCE_IDENTITY_FIXTURE = identity;
   process.env.INFINITARY_MEMORY_PRESSURE = "normal";
@@ -94,14 +97,14 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
     ]);
     const direct = await core.dispatch("inf:devices:private-resources", []);
     expect(direct[0]?.details).toBeDefined();
-    const door = join(root, "resource-door");
-    const at = await home({
-      localDoor: door,
-      dispatch: core.dispatch,
-      events: core.events,
-      privateResourceSnapshot: () => core.services.privateResourceReports.view(),
-    });
-    await at.connection.settled();
+    const door = core.paths.localDoorDir;
+    const connection = openHomeConnection(core, () => "Home Mac", {});
+    await connection.settled();
+    const joinView = async () => {
+      const invite = core.services.devices.invite({ kind: "view" });
+      await connection.settled();
+      return claimLink(invite.link, { kind: "view", name: "Test Mac" });
+    };
     const baseChanges = ["private-resource-report-ages", "private-resource-authority-revision"];
     const local = await connectClient({} as never, {
       as: "view",
@@ -113,25 +116,31 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
       open: () => dialLocalDoor(door),
       changes: [...baseChanges, "resource-coverage-details"],
     });
-    const paired = await connectClient(await at.join(), { changes: baseChanges });
-    const pairedDetails = await connectClient(await at.join(), {
+    const paired = await connectClient(await joinView(), { changes: baseChanges });
+    const pairedDetails = await connectClient(await joinView(), {
       changes: [...baseChanges, "resource-coverage-details"],
     });
     try {
-      expect((await local.invoke("inf:devices:private-resources", []))[0]?.details).toBeUndefined();
+      const localSummary = await local.invoke("inf:devices:private-resources", []);
+      expect(localSummary).toMatchObject([{ deviceId: "work" }]);
+      expect(localSummary[0]?.details).toBeUndefined();
       expect(
         (await localDetails.invoke("inf:devices:private-resources", []))[0]?.details,
       ).toBeDefined();
-      expect(
-        (await paired.invoke("inf:devices:private-resources", []))[0]?.details,
-      ).toBeUndefined();
+      const pairedSummary = await paired.invoke("inf:devices:private-resources", []);
+      expect(pairedSummary).toMatchObject([{ deviceId: "work" }]);
+      expect(pairedSummary[0]?.details).toBeUndefined();
       expect(
         (await pairedDetails.invoke("inf:devices:private-resources", []))[0]?.details,
       ).toBeDefined();
-      core.events.emit(
-        "inf:devices:private-resources",
-        core.services.privateResourceReports.view(),
-      );
+      const emitted: unknown[] = [];
+      const stopEvents = core.events.subscribe((channel, payload) => {
+        if (channel === "inf:devices:private-resources") emitted.push(payload);
+      });
+      core.services.privateResourceReports.heard("work", true, "permission-2");
+      stopEvents();
+      expect(emitted).toMatchObject([[{ deviceId: "work" }]]);
+      expect((emitted[0] as { details?: unknown }[])[0]?.details).toBeUndefined();
       for (const client of [local, localDetails, paired, pairedDetails]) {
         await waitFor(
           () => client.lives.some((live) => live.channel === "inf:devices:private-resources"),
@@ -150,7 +159,7 @@ it("SCR-50 connects active resource rounds to permitted private home and work re
         paired.close(),
         pairedDetails.close(),
       ]);
-      await at.connection.close();
+      await connection.close();
     }
     await core.dispatch("inf:devices:home-resource-permission:set", [false]);
     expect(core.services.privateResourceReports.view()[0]?.sameAsHome).toBeUndefined();
