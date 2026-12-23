@@ -480,6 +480,56 @@ describe("the outbox that paces what the home writes to a device", () => {
     expect(drained).toBe(true);
   });
 
+  it.each([false, true])(
+    "SCR-50 budgets a private update and following answer separately after withdrawal, parts %s",
+    (parts) => {
+      for (const replacement of [false, true]) {
+        const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+        out.parts = parts;
+        const blocker = "b".repeat(128);
+        const earlier = "e".repeat(256);
+        const original = "p".repeat(240);
+        let current = original;
+        const click = "c".repeat(20);
+        const refused = "r".repeat(24);
+        let authorized = true;
+        out.send(blocker);
+        out.send(earlier, undefined, "result");
+        out.currentLive("private", () => current);
+        out.send(refused, undefined, "result", () => authorized);
+        out.send(click, undefined, "result");
+        authorized = false;
+        if (replacement) {
+          current = "w".repeat(32);
+          out.currentLive("private", () => current);
+        }
+        socket.answerAll();
+        expect(framesRead(socket, parts)).toEqual(
+          replacement ? [blocker, current, click, earlier] : [blocker, current, earlier, click],
+        );
+      }
+    },
+  );
+
+  it.each([false, true])(
+    "SCR-50 finishes a private frame begun before withdrawal and then writes its replacement, parts %s",
+    (parts) => {
+      const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
+      out.parts = parts;
+      const blocker = "b".repeat(128);
+      const original = "p".repeat(240);
+      let current = original;
+      out.send(blocker);
+      out.currentLive("private", () => current);
+      socket.answer(socket.pings[0] as string);
+      expect(framesRead(socket, parts)).toEqual([blocker]);
+      current = "w".repeat(32);
+      out.currentLive("private", () => current);
+      socket.answerAll();
+      expect(framesRead(socket, parts)).toEqual([blocker, original, current]);
+    },
+  );
+
   it("SCR-50 keeps a growing private update behind an earlier long reply and ahead of later traffic", () => {
     const { socket, out } = outbox({ pieceBytes: 128, aheadTrips: 0 });
     const blocker = "b".repeat(128);
