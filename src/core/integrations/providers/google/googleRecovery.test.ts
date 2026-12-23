@@ -7,6 +7,7 @@ import {
   earlierRecord,
   googleRenewals as renewals,
   searchGoogle as search,
+  verifiedEarlierReservation,
 } from "../../../../../tests/helpers/googleEarlierSignIn";
 import { STAND_IN_ACCOUNT } from "../../../../../tests/helpers/googleStandIn";
 import { type GoogleWorldOptions, googleWorld } from "../../../../../tests/helpers/googleWorld";
@@ -22,6 +23,66 @@ afterEach(async () => {
 const fixture = (...args: GoogleWorldOptions) => googleWorld(cleanup, ...args);
 
 describe("Google earlier-key recovery", () => {
+  it("requires sign-in when an unverified saved Google key is missing", async () => {
+    const { dir, integrations, keys, google } = await fixture(
+      undefined,
+      false,
+      async (dir, google, keys) => {
+        const temporary = await keys.keys.keepHidden({
+          consumer: "google-sign-in",
+          label: "Google sign-in",
+          value: Buffer.from("synthetic-removed-key"),
+        });
+        if (!temporary || !(await keys.keys.forgetHidden(temporary, "google-sign-in")))
+          throw new Error("Could not initialize disposable Secrets");
+        earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));
+        earlierRecord(dir, "google-sign-in-2");
+      },
+    );
+    allowIntegrationReads(integrations);
+    const result = await search(integrations);
+    expect(result.refused).toBe("refused");
+    expect(result.text).toContain(m.integrationsGoogleSavedSignInUnverified());
+    expect(await keys.entries()).toEqual([]);
+    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+    expect(renewals(google)).toHaveLength(0);
+  });
+
+  it("does not use an earlier reservation for a replacement Google sign-in", async () => {
+    const { dir, integrations, keys, google } = await fixture(
+      undefined,
+      false,
+      async (dir, google, keys) => {
+        const temporary = await keys.keys.keepHidden({
+          consumer: "google-sign-in",
+          label: "Google sign-in",
+          value: Buffer.from("synthetic-removed-key"),
+        });
+        if (!temporary || !(await keys.keys.forgetHidden(temporary, "google-sign-in")))
+          throw new Error("Could not initialize disposable Secrets");
+        earlierKeys(dir, google.grantEarlier([...GOOGLE_SCOPES]));
+        earlierRecord(dir, "google-sign-in-2");
+        verifiedEarlierReservation(dir);
+        const store = new GoogleSignInStore(dir);
+        const prior = store.read();
+        if (!prior) throw new Error("Missing earlier sign-in");
+        store.write({
+          ...prior,
+          account: "replacement@example.com",
+          signedInAt: prior.signedInAt + 1,
+          key: "google-sign-in-3",
+        });
+      },
+    );
+    allowIntegrationReads(integrations);
+    const result = await search(integrations);
+    expect(result.refused).toBe("refused");
+    expect(result.text).toContain(m.integrationsGoogleSavedSignInUnverified());
+    expect(await keys.entries()).toEqual([]);
+    expect(existsSync(join(dir, "secrets", "google", "secrets.json"))).toBe(true);
+    expect(renewals(google)).toHaveLength(0);
+  });
+
   it("an interrupted earlier Google key move asks for sign-in again without claiming its ownerless entry", async () => {
     let reference = "";
     const { dir, integrations, keys, google } = await fixture(
