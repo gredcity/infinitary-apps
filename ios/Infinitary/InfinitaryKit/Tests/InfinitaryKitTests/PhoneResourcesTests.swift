@@ -91,6 +91,7 @@ struct PhoneResourcesTests {
         hold.readReports(try laptopReports(revision: 5, enabled: false), askedAt: 1000, generation: hold.workGeneration)
         let row = hold.summary(homeName: "Studio", computers: [laptop], now: 1000).rows[1]
         #expect(row.reading == "Resource reporting permission is off for this computer.")
+        #expect(row.priorities.isEmpty)
     }
 
     @Test func aReadingCountsOnlyUntilItsAgePlusTheTimeSinceItWasAskedReachesTheLimit() throws {
