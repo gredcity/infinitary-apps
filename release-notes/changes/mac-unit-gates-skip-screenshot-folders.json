@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-unit-gates-skip-screenshot-folders",
+      "reason": "The Mac-only gate check now scans only regular test files, so a leftover browser failure screenshot folder named like a test file no longer stops it with EISDIR; no app behavior changes."
+    }
+  ]
+}
