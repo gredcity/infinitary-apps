@@ -1077,6 +1077,12 @@ export function MessageList({
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
+          // A scroll bar that takes width (a Mac set to always show them or
+          // with a mouse attached, Linux, Windows) comes as the list starts
+          // to scroll by a pixel; narrowing the status line would start its
+          // height hold again and drop the card, which then fits and loses
+          // the bar (#1055). Its room is kept whether or not the list scrolls.
+          scrollbarGutter: "stable",
           padding: `${LIST_PAD_TOP}px 16px 10px`,
           display: "flex",
           flexDirection: "column",
