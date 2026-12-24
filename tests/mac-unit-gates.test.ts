@@ -1,4 +1,6 @@
-import { globSync } from "node:fs";
+import { globSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
 import { macOnlyFiles, macOnlyGates } from "./lint/macUnitGates";
@@ -13,14 +15,45 @@ import { macOnlyFiles, macOnlyGates } from "./lint/macUnitGates";
  * `remoteLogin.test.ts`'s macOS-only download cases into a file of their own.
  */
 
-/** Every file Vitest's Node projects and browser project collect, as `vitest.config.ts` includes them. */
-function testFiles(): string[] {
+/**
+ * Every file Vitest's Node projects and browser project collect, as `vitest.config.ts` includes them.
+ * Only regular files count: the browser project's ignored failure screenshots sit in folders named
+ * after their test file (`tests/browser/__screenshots__/<name>.test.tsx/`), which match the pattern too.
+ */
+function testFiles(root = "."): string[] {
   return globSync(["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"], {
-    exclude: (path) => path.includes("node_modules"),
-  }).sort();
+    cwd: root,
+    withFileTypes: true,
+    exclude: (entry) => entry.name === "node_modules",
+  })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(resolve(root), join(resolve(root, entry.parentPath), entry.name)))
+    .sort();
 }
 
 describe("Mac-only cases", () => {
+  // Bug fix: a failure screenshot folder left by an earlier local browser run made the scan read a
+  // directory and stop with EISDIR before any gate was checked.
+  it("scan test files and skip screenshot folders named like them", () => {
+    const root = mkdtempSync(join(tmpdir(), "mac-unit-gates-"));
+    try {
+      const shots = join(root, "tests/browser/__screenshots__/devicesResources.test.tsx");
+      mkdirSync(shots, { recursive: true });
+      writeFileSync(join(shots, "shows-the-reading-1.png"), "");
+      mkdirSync(join(root, "tests/browser"), { recursive: true });
+      writeFileSync(join(root, "tests/browser/devicesResources.test.tsx"), "");
+      mkdirSync(join(root, "src/core/node_modules/pkg"), { recursive: true });
+      writeFileSync(join(root, "src/core/node_modules/pkg/index.test.ts"), "");
+      writeFileSync(join(root, "src/core/outbox.test.ts"), "");
+      expect(testFiles(root)).toEqual([
+        join("src", "core", "outbox.test.ts"),
+        join("tests", "browser", "devicesResources.test.tsx"),
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("sit in files the Mac lane runs", () => {
     const listed = new Set<string>(MAC_UNIT_FILES);
     const unlisted = [...macOnlyFiles(testFiles()).keys()].filter((file) => !listed.has(file));
