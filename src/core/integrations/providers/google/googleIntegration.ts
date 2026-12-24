@@ -1013,6 +1013,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
     const earlier = clients.read();
     const generation = ++clientGeneration;
     const releaseRetired = retire([earlier?.secret]);
+    let published = false;
     try {
       // A legacy reference cannot establish ownership, even for the same client ID.
       const ref = await options.keys.keepHidden({
@@ -1031,21 +1032,23 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       }
       try {
         clients.write({ id, secret: ref });
+        published = true;
       } catch (error) {
         await options.keys.forgetHidden(ref, GOOGLE_BROKER);
         throw error;
       }
       if (earlier && earlier.secret !== ref)
         await options.keys.forgetHidden(earlier.secret, GOOGLE_BROKER);
-      if (generation !== clientGeneration) throw new Error(m.integrationsSignInCancelled());
     } finally {
       releaseRetired();
+      if (published) {
+        // Reconcile the retained client even when retiring the earlier secret fails.
+        const signedIn = store.read();
+        if (signedIn && !renewingClient(signedIn)) setHealth("needs_reauth");
+        options.changed();
+      }
     }
-    // A sign-in made with the client just replaced can no longer renew: say so
-    // now, as its next renewal would, so the row offers Sign in again.
-    const signedIn = store.read();
-    if (signedIn && !renewingClient(signedIn)) setHealth("needs_reauth");
-    options.changed();
+    if (generation !== clientGeneration) throw new Error(m.integrationsSignInCancelled());
   };
 
   return {

@@ -386,6 +386,60 @@ describe("setting up the person's own Google client", () => {
   });
 });
 
+it.each(["complete", "fail"] as const)(
+  "updates sign-in health when a competing client save fails during %s cleanup",
+  async (finish) => {
+    const { integrations, keys, dir, pushed } = await released();
+    await integrations.keepClient("google", desktopFile());
+    await integrations.signIn("google", NOTICE_ACCEPTED);
+    expect(integrations.view().integrations[0]?.health).toBe("ok");
+    const earlier = new GoogleClientStore(dir).read();
+    if (!earlier) throw new Error("Missing earlier client");
+    let release!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reached!: () => void;
+    const started = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    const original = keys.keys.forgetHidden.bind(keys.keys);
+    const held = vi.spyOn(keys.keys, "forgetHidden").mockImplementation(async (ref, consumer) => {
+      if (ref === earlier.secret) {
+        reached();
+        await waiting;
+        if (finish === "fail") throw new Error("Earlier client cleanup failed");
+      }
+      return original(ref, consumer);
+    });
+    cleanup.push(() => {
+      release();
+      held.mockRestore();
+    });
+    const replacementId = "730158442917-another-desktop.apps.googleusercontent.com";
+    const saving = expect(
+      integrations.keepClient("google", desktopFile(replacementId, "GOCSPX-another-secret")),
+    ).rejects.toThrow(
+      finish === "fail" ? "Earlier client cleanup failed" : m.integrationsSignInCancelled(),
+    );
+    await started;
+    const refused = vi.spyOn(keys.keys, "keepHidden").mockResolvedValueOnce(null);
+    cleanup.push(() => refused.mockRestore());
+    await expect(integrations.keepClient("google", desktopFile())).rejects.toThrow();
+    refused.mockRestore();
+    const before = pushed.length;
+    release();
+    await saving;
+    expect(new GoogleClientStore(dir).read()?.id).toBe(replacementId);
+    expect(integrations.view().integrations[0]?.health).toBe("needs_reauth");
+    expect(pushed.slice(before).map((view) => JSON.parse(view))).toContainEqual(
+      expect.objectContaining({
+        integrations: expect.arrayContaining([expect.objectContaining({ health: "needs_reauth" })]),
+      }),
+    );
+  },
+);
+
 it("refuses an earlier client save displaced during cleanup", async () => {
   const world = await googleWorld(
     cleanup,
