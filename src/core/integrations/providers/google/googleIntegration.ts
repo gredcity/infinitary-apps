@@ -1027,7 +1027,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       if (!ref) throw new Error(SECRETS_LOCKED);
       if (generation !== clientGeneration) {
         await options.keys.forgetHidden(ref, GOOGLE_BROKER);
-        return;
+        throw new Error(m.integrationsSignInCancelled());
       }
       try {
         clients.write({ id, secret: ref });
@@ -1037,6 +1037,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       }
       if (earlier && earlier.secret !== ref)
         await options.keys.forgetHidden(earlier.secret, GOOGLE_BROKER);
+      if (generation !== clientGeneration) throw new Error(m.integrationsSignInCancelled());
     } finally {
       releaseRetired();
     }

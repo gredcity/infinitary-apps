@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { NOTICE_ACCEPTED } from "@shared/integrations";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  googleRenewals as renewals,
+  searchGoogle as search,
+} from "../../../../../tests/helpers/googleEarlierSignIn";
 import {
   OWN_CLIENT_ID,
   OWN_CLIENT_SECRET,
@@ -379,4 +384,69 @@ describe("setting up the person's own Google client", () => {
       client: { kept: true, refused: "deleted_client" },
     });
   });
+});
+
+it("refuses an earlier client save displaced during cleanup", async () => {
+  const world = await googleWorld(
+    cleanup,
+    undefined,
+    false,
+    async (dir) => {
+      new GoogleClientStore(dir).write({ id: OWN_CLIENT_ID, secret: "google-client" });
+    },
+    undefined,
+    false,
+  );
+  const { integrations, keys, dir, google, clock } = world;
+  const file = JSON.stringify({
+    installed: { client_id: OWN_CLIENT_ID, client_secret: OWN_CLIENT_SECRET },
+  });
+  const staleFile = JSON.stringify({
+    installed: {
+      client_id: "582093176224-stale.apps.googleusercontent.com",
+      client_secret: "GOCSPX-stale-desktop-secret",
+    },
+  });
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let reached!: () => void;
+  const started = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  const original = keys.keys.forgetHidden.bind(keys.keys);
+  const held = vi.spyOn(keys.keys, "forgetHidden").mockImplementation(async (ref, consumer) => {
+    if (ref === "google-client") {
+      reached();
+      await waiting;
+    }
+    return original(ref, consumer);
+  });
+  cleanup.push(() => {
+    release();
+    held.mockRestore();
+  });
+  const saving = expect(integrations.keepClient("google", staleFile)).rejects.toThrow(
+    m.integrationsSignInCancelled(),
+  );
+  await started;
+  await integrations.keepClient("google", file);
+  const newer = new GoogleClientStore(dir).read();
+  release();
+  await saving;
+  expect(new GoogleClientStore(dir).read()).toEqual(newer);
+  expect((await keys.entries()).map((entry) => entry.ref)).toEqual([newer?.secret]);
+  await integrations.signIn("google", NOTICE_ACCEPTED);
+  clock.now += 2 * 60 * 60 * 1000;
+  allowIntegrationReads(integrations);
+  google.deliver({
+    from: "Lena <lena@example.com>",
+    subject: "Client receipt",
+    text: "Confirmed.",
+  });
+  const result = await search(integrations);
+  expect(result.refused).toBeUndefined();
+  expect(result.text).toContain("Client receipt");
+  expect(renewals(google)).toHaveLength(1);
 });

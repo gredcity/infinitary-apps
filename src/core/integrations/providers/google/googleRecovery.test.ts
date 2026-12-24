@@ -166,7 +166,9 @@ describe("Google earlier-key recovery", () => {
         client_secret: "GOCSPX-stale-desktop-secret",
       },
     });
-    const saving = integrations.keepClient("google", staleFile);
+    const saving = expect(integrations.keepClient("google", staleFile)).rejects.toThrow(
+      m.integrationsSignInCancelled(),
+    );
     await started;
     await binding.remove("google");
     await retirement;
