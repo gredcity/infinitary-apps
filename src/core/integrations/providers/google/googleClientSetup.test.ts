@@ -423,7 +423,7 @@ it.each(["complete", "fail"] as const)(
       finish === "fail" ? "Earlier client cleanup failed" : m.integrationsSignInCancelled(),
     );
     await started;
-    const refused = vi.spyOn(keys.keys, "keepHidden").mockResolvedValueOnce(null);
+    const refused = vi.spyOn(keys.keys, "keepHidden").mockResolvedValueOnce(undefined);
     cleanup.push(() => refused.mockRestore());
     await expect(integrations.keepClient("google", desktopFile())).rejects.toThrow();
     refused.mockRestore();
